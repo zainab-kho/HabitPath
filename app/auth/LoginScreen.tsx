@@ -1,5 +1,5 @@
 // @/app/auth/LoginScreen.tsx
-import { PAGE } from '@/colors'
+import { COLORS, PAGE } from '@/colors'
 import { useAuth } from '@/contexts/AuthContext'
 import { passwordPolicyError } from '@/utils/passwordPolicy'
 import { buttonStyles, globalStyles, uiStyles } from '@/styles'
@@ -136,10 +136,11 @@ export default function LoginScreen() {
                 <Text style={globalStyles.label}>EMAIL</Text>
                 <TextInput
                   style={[uiStyles.inputField, {
-                    borderColor: PAGE.auth.border[0],
+                    borderColor: PAGE.auth.primary[1],
                     marginBottom: 15,
                   }]}
                   placeholder="you@example.com"
+                  placeholderTextColor={COLORS.Placeholder}
                   value={email}
                   onChangeText={setEmail}
                   autoCapitalize="none"
@@ -153,10 +154,11 @@ export default function LoginScreen() {
                 <Text style={globalStyles.label}>PASSWORD</Text>
                 <TextInput
                   style={[uiStyles.inputField, {
-                    borderColor: PAGE.auth.border[0],
+                    borderColor: PAGE.auth.primary[1],
                     marginBottom: 15,
                   }]}
                   placeholder={isSignUp ? "8+ characters, a letter & a number" : "Password"}
+                  placeholderTextColor={COLORS.Placeholder}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
@@ -179,7 +181,7 @@ export default function LoginScreen() {
                   <Text style={{
                     fontFamily: 'p3',
                     fontSize: 13,
-                    color: PAGE.auth.border[0],
+                    color: PAGE.auth.primary[1],
                   }}>
                     Forgot Password?
                   </Text>
@@ -192,11 +194,11 @@ export default function LoginScreen() {
                   <Text style={globalStyles.label}>CONFIRM PASSWORD</Text>
                   <TextInput
                     style={[uiStyles.inputField, {
-                      borderColor: PAGE.auth.border[0],
+                      borderColor: PAGE.auth.primary[1],
                       marginBottom: 15,
                     }]}
                     placeholder="Re-enter your password"
-                    placeholderTextColor={'#000'}
+                    placeholderTextColor={COLORS.Placeholder}
                     value={confirmPassword}
                     onChangeText={setConfirmPassword}
                     secureTextEntry
@@ -252,7 +254,7 @@ export default function LoginScreen() {
                 >
                   <Text
                     style={{
-                      color: PAGE.auth.border[0],
+                      color: PAGE.auth.primary[1],
                       fontFamily: 'p1',
                       fontSize: 16,
                       textAlign: 'center',

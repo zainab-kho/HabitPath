@@ -1,5 +1,5 @@
 // @/app/auth/ResetPassword.tsx
-import { PAGE } from '@/colors'
+import { COLORS, PAGE } from '@/colors'
 import { useAuth } from '@/contexts/AuthContext'
 import { passwordPolicyError } from '@/utils/passwordPolicy'
 import { supabase } from '@/lib/supabase'
@@ -126,12 +126,13 @@ export default function ResetPassword() {
                   <Text style={globalStyles.label}>CODE</Text>
                   <TextInput
                     style={[uiStyles.inputField, {
-                      borderColor: PAGE.auth.border[0],
+                      borderColor: PAGE.auth.primary[1],
                       marginBottom: 15,
                       textAlign: 'center',
                       letterSpacing: 6,
                     }]}
                     placeholder="00000000"
+                    placeholderTextColor={COLORS.Placeholder}
                     value={code}
                     onChangeText={setCode}
                     keyboardType="number-pad"
@@ -145,10 +146,11 @@ export default function ResetPassword() {
                 <Text style={globalStyles.label}>NEW PASSWORD</Text>
                 <TextInput
                   style={[uiStyles.inputField, {
-                    borderColor: PAGE.auth.border[0],
+                    borderColor: PAGE.auth.primary[1],
                     marginBottom: 15,
                   }]}
                   placeholder="8+ characters, a letter & a number"
+                  placeholderTextColor={COLORS.Placeholder}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
@@ -160,10 +162,11 @@ export default function ResetPassword() {
                 <Text style={globalStyles.label}>CONFIRM PASSWORD</Text>
                 <TextInput
                   style={[uiStyles.inputField, {
-                    borderColor: PAGE.auth.border[0],
+                    borderColor: PAGE.auth.primary[1],
                     marginBottom: 15,
                   }]}
                   placeholder="Re-enter your password"
+                  placeholderTextColor={COLORS.Placeholder}
                   value={confirmPassword}
                   onChangeText={setConfirmPassword}
                   secureTextEntry
@@ -200,7 +203,7 @@ export default function ResetPassword() {
                   })}
                 >
                   <Text style={{
-                    color: PAGE.auth.border[0],
+                    color: PAGE.auth.primary[1],
                     fontFamily: 'p1',
                     fontSize: 15,
                     textAlign: 'center',

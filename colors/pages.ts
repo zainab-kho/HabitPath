@@ -6,8 +6,8 @@ import { REWARD_COLORS } from './rewards';
 export const PAGE = {
   auth: {
     background: ['#C9FFBF', '#FFAFBD'],
-    border: ['#55d7b0ff'],
-    primary: ['#FED0FF'],
+
+    primary: ['#FED0FF', '#55d7b0ff'],
   },
   habits: {
     border: ['#4caff6'],

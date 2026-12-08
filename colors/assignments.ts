@@ -5,7 +5,7 @@ import { PRESET_COLORS } from './presets';
 
 // the color of each progress label, so you can tell at a glance what's left to do
 export const PROGRESS_COLORS: Record<string, string> = {
-    'Not started': '#fff',
+    'Not started': '#eeebeb',
     'In progress': '#ffa5c8',
     'Will do later': '#fcbd6a',
     'Finished (not submitted)': '#99ccf6',

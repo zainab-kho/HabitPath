@@ -1,5 +1,5 @@
 // @/app/auth/ForgotPassword.tsx
-import { PAGE } from '@/colors'
+import { COLORS, PAGE } from '@/colors'
 import { useAuth } from '@/contexts/AuthContext'
 import { buttonStyles, globalStyles, uiStyles } from '@/styles'
 import { AppLinearGradient } from '@/ui/AppLinearGradient'
@@ -76,7 +76,7 @@ export default function ForgotPassword() {
                   fontSize: 14,
                   textAlign: 'center',
                 }]}>
-                  Enter your email and we&apos;ll send you a code
+                  Enter your email and we'll send you a code
                 </Text>
               </View>
 
@@ -84,10 +84,11 @@ export default function ForgotPassword() {
                 <Text style={globalStyles.label}>EMAIL</Text>
                 <TextInput
                   style={[uiStyles.inputField, {
-                    borderColor: PAGE.auth.border[0],
+                    borderColor: PAGE.auth.primary[1],
                     marginBottom: 15,
                   }]}
                   placeholder="you@example.com"
+                  placeholderTextColor={COLORS.Placeholder}
                   value={email}
                   onChangeText={setEmail}
                   autoCapitalize="none"
@@ -131,7 +132,7 @@ export default function ForgotPassword() {
                 >
                   <Text
                     style={{
-                      color: PAGE.auth.border[0],
+                      color: PAGE.auth.primary[1],
                       fontFamily: 'p1',
                       fontSize: 16,
                       textAlign: 'center',

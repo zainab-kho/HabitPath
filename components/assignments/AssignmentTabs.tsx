@@ -2,6 +2,7 @@
 import { useRouter } from 'expo-router';
 import React, { JSX, RefObject, useRef } from 'react';
 import { Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 
 import { PAGE } from '@/colors';
 import { globalStyles } from '@/styles';
@@ -19,7 +20,7 @@ interface AssignmentTabsProps {
     renderAssignmentCard: (assignment: any, editMode: boolean, onDelete: () => void) => JSX.Element;
     editMode: boolean;
     onDeleteAssignment: (assignmentId: string) => void;
-    scrollViewRef: RefObject<ScrollView | null>;
+    scrollViewRef: RefObject<ScrollViewInstance | null>;
 }
 
 export default function AssignmentTabs({
@@ -35,7 +36,7 @@ export default function AssignmentTabs({
     scrollViewRef
 }: AssignmentTabsProps) {
     const router = useRouter();
-    const localScrollRef = useRef<ScrollView>(null);
+    const localScrollRef = useRef<ScrollViewInstance>(null);
 
     const tabs = [
         { key: 'due', label: 'Due', assignments: dueAssignments },

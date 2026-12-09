@@ -17,6 +17,7 @@ import {
     View,
     Text,
 } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const TAB_WIDTH = SCREEN_WIDTH * 0.9;
@@ -25,8 +26,8 @@ export default function IconPickerPage() {
     const router = useRouter();
     const categories = Object.keys(ICON_CATEGORIES);
     const [activeTab, setActiveTab] = useState(0);
-    const scrollViewRef = useRef<ScrollView>(null);
-    const tabScrollRef = useRef<ScrollView>(null);
+    const scrollViewRef = useRef<ScrollViewInstance>(null);
+    const tabScrollRef = useRef<ScrollViewInstance>(null);
     const tabLayouts = useRef<{ x: number; width: number }[]>([]);
 
     const scrollTabIntoView = (index: number) => {

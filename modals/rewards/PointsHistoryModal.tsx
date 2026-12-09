@@ -498,7 +498,7 @@ export default function PointsHistoryModal({
               ListFooterComponent={
                 visibleCount < allHabitsWithPoints.length
                   ? <ActivityIndicator size="small" color={COLORS.Primary} style={{ marginVertical: 10 }} />
-                  : null
+                  : undefined
               }
             />
           ) : (

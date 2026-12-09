@@ -1,6 +1,5 @@
 // @/hooks/useHabits.ts
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { unstable_batchedUpdates } from 'react-native';
 
 import { useAuth } from '@/contexts/AuthContext';
 import { Habit } from '@/types/Habit';
@@ -102,15 +101,14 @@ export function useHabits(viewingDate: Date = new Date()) {
         return sum;
       }, 0);
 
-      unstable_batchedUpdates(() => {
-        setAllHabits(updatedHabits);
-        setHabits(withStatus);
-        setHabitsForDate(ds);
-        setProgressTotal(progressTotal);
-        setProgressEarned(progressEarned);
-        setProgressSkipped(progressSkipped);
-        setEarnedPoints(earned);
-      });
+      // react batches these into one render on its own
+      setAllHabits(updatedHabits);
+      setHabits(withStatus);
+      setHabitsForDate(ds);
+      setProgressTotal(progressTotal);
+      setProgressEarned(progressEarned);
+      setProgressSkipped(progressSkipped);
+      setEarnedPoints(earned);
 
       return withStatus;
     },
@@ -145,14 +143,12 @@ export function useHabits(viewingDate: Date = new Date()) {
         getTotalPoints(),
       ]);
 
-      // all state updates in one batch; no intermediate renders
-      unstable_batchedUpdates(() => {
-        applyHabitsUpdate(fresh, reset);
-        setAppStreak(streak);
-        setTotalPoints(total);
-        setInitialLoading(false);
-        setError(null);
-      });
+      // react batches these into one render on its own
+      applyHabitsUpdate(fresh, reset);
+      setAppStreak(streak);
+      setTotalPoints(total);
+      setInitialLoading(false);
+      setError(null);
     } catch (err) {
       console.error('Error loading habits:', err);
       setError('Failed to load habits');

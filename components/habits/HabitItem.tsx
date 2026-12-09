@@ -1,13 +1,15 @@
 // @/components/habits/HabitItem.tsx
 import React, { useMemo, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
-import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import Swipeable from 'react-native-gesture-handler/Swipeable';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import Swipeable, { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
+import { SharedValue } from 'react-native-reanimated';
 
 import { COLORS, HABIT_COLORS, REWARD_COLORS } from '@/colors';
 import { HABIT_ICONS, SYSTEM_ICONS } from '@/constants/icons';
 import { globalStyles, uiStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
+import SwipeActionSlide from '@/ui/SwipeActionSlide';
 import { HabitWithStatus } from '@/hooks/useHabits';
 import { formatMinutesAsTime } from '@/utils/dateUtils';
 import { getHabitCycleStart, getIncrementAmount, isTimeTrackingHabit, getWeeklyTimeTotal } from '@/utils/habitUtils';
@@ -50,7 +52,7 @@ export default function HabitItem({
   rightAction,
   statusBadge,
 }: HabitItemProps) {
-  const swipeableRef = useRef<Swipeable>(null);
+  const swipeableRef = useRef<SwipeableMethods>(null);
   const habitIconFile = HABIT_ICONS[habit.icon];
   const habitColor = habit.pathColor || COLORS.Primary;
 
@@ -167,57 +169,34 @@ export default function HabitItem({
     onIncrementUpdate?.(habit.id, newTotal);
   };
 
-  const renderRightActions = (
-    progress: Animated.AnimatedInterpolation<number>,
-    dragX: Animated.AnimatedInterpolation<number>
-  ) => {
-    const translateSkip = progress.interpolate({
-      inputRange: [0, 1],
-      outputRange: [120, 0],
-    });
-
-    const translateSnooze = progress.interpolate({
-      inputRange: [0, 1],
-      outputRange: [60, 0],
-    });
-
-    return (
-      <View style={swipeStyles.actionsContainer}>
-        <Animated.View
-          style={[
-            { transform: [{ translateX: translateSnooze }] },
-          ]}
+  // snooze and skip slide in from the right as the card is swiped open
+  const renderRightActions = (progress: SharedValue<number>) => (
+    <View style={swipeStyles.actionsContainer}>
+      <SwipeActionSlide progress={progress} startOffset={60}>
+        <Pressable
+          onPress={() => {
+            swipeableRef.current?.close();
+            if (onSnooze) onSnooze();
+          }}
+          style={swipeStyles.actionButtonInner}
         >
-          <Pressable
-            onPress={() => {
-              swipeableRef.current?.close();
-              if (onSnooze) onSnooze();
-            }}
-            style={swipeStyles.actionButtonInner}
-          >
-            <Image source={SYSTEM_ICONS.snooze} style={swipeStyles.actionIcon} />
-          </Pressable>
-        </Animated.View>
+          <Image source={SYSTEM_ICONS.snooze} style={swipeStyles.actionIcon} />
+        </Pressable>
+      </SwipeActionSlide>
 
-        <Animated.View
-          style={[
-            swipeStyles.actionButton,
-            { transform: [{ translateX: translateSkip }] },
-          ]}
+      <SwipeActionSlide progress={progress} startOffset={120} style={swipeStyles.actionButton}>
+        <Pressable
+          onPress={() => {
+            swipeableRef.current?.close();
+            if (onSkip) onSkip();
+          }}
+          style={swipeStyles.actionButtonInner}
         >
-          <Pressable
-            onPress={() => {
-              swipeableRef.current?.close();
-              if (onSkip) onSkip();
-            }}
-            style={swipeStyles.actionButtonInner}
-          >
-            <Image source={SYSTEM_ICONS.skip} style={swipeStyles.actionIcon} />
-          </Pressable>
-        </Animated.View>
-      </View>
-    );
-  };
+          <Image source={SYSTEM_ICONS.skip} style={swipeStyles.actionIcon} />
+        </Pressable>
+      </SwipeActionSlide>
+    </View>
+  );
 
   // skipped habits: muted style, no swipe actions, no checkbox
   if (isSkipped) {

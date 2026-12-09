@@ -16,6 +16,7 @@ import {
     TextInput,
     View
 } from 'react-native';
+import type { ScrollViewInstance, TextInputInstance, ViewInstance } from 'react-native';
 import uuid from 'react-native-uuid';
 
 
@@ -53,11 +54,11 @@ export default function NewHabitPage() {
     const params = useLocalSearchParams<{
         startDate?: string; editId?: string; editData?: string;
     }>();
-    const inputRef = useRef<TextInput>(null);
-    const scrollRef = useRef<ScrollView>(null);
+    const inputRef = useRef<TextInputInstance>(null);
+    const scrollRef = useRef<ScrollViewInstance>(null);
     const scrollY = useRef(0);
     const scrollViewportHeight = useRef(0);
-    const cardRef = useRef<View>(null);
+    const cardRef = useRef<ViewInstance>(null);
     // distance from the card's bottom edge to the bottom of the screen, excluding its margin
     const cardOffsetFromBottom = useRef(0);
     const [keyboardHeight, setKeyboardHeight] = useState(0);
@@ -104,7 +105,7 @@ export default function NewHabitPage() {
     const scrollToFocusedInput = () => {
         const input = TextInput.State.currentlyFocusedInput();
         // getInnerViewRef exists at runtime but is missing from the ScrollView types
-        const inner = (scrollRef.current as unknown as { getInnerViewRef?: () => View | null })?.getInnerViewRef?.();
+        const inner = (scrollRef.current as unknown as { getInnerViewRef?: () => ViewInstance | null })?.getInnerViewRef?.();
         if (!input || !inner) return;
         input.measureLayout(inner, (_x, y, _w, h) => {
             const pad = 24;

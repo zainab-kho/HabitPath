@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
         bottom: 0,
     },
     progressTextContainer: {
-        ...StyleSheet.absoluteFillObject,
+        ...StyleSheet.absoluteFill,
         justifyContent: 'center',
         alignItems: 'center',
         zIndex: 3,

@@ -15,6 +15,7 @@ import {
     TextInput,
     View,
 } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 
 export interface SongData {
     title: string;
@@ -103,7 +104,7 @@ export default function SongPickerModal({ visible, onClose, onSelect, mediaType 
     const [isLoading, setIsLoading] = useState(false);
     const [hasSearched, setHasSearched] = useState(false);
     const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const inputRef = useRef<TextInput>(null);
+    const inputRef = useRef<TextInputInstance>(null);
 
     // reset state when modal opens
     useEffect(() => {

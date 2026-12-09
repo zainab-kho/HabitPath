@@ -2,6 +2,7 @@
 import { BUTTON_COLORS, COLORS } from '@/colors';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 
 const ITEM_HEIGHT = 36;
 const VISIBLE_ITEMS = 3;
@@ -25,7 +26,7 @@ interface Props {
 export const toggleMeridiem = <T extends string>(m: T): T => (m === 'AM' ? 'PM' : 'AM') as T;
 
 export function TimeWheel({ data, selected, onSelect, wrapAfter, loop = data.length > 2 }: Props) {
-    const scrollRef = useRef<ScrollView>(null);
+    const scrollRef = useRef<ScrollViewInstance>(null);
 
     // an endless wheel is really the same list repeated many times. the wheel always
     // rests in the middle copy and quietly jumps back there after every scroll,

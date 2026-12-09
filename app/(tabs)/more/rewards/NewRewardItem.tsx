@@ -23,6 +23,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { globalStyles, uiStyles } from '@/styles';
 import { lightenColor } from '@/utils';
@@ -38,8 +39,8 @@ export default function NewRewardItem() {
   const router = useRouter();
   const { user } = useAuth();
   const scrollRef = useRef<KeyboardAwareScrollView>(null);
-  const priceInputRef = useRef<TextInput>(null);
-  const pointsInputRef = useRef<TextInput>(null);
+  const priceInputRef = useRef<TextInputInstance>(null);
+  const pointsInputRef = useRef<TextInputInstance>(null);
 
   // edit mode: reward passed from RewardDetailModal, mirrors the habit edit flow
   const params = useLocalSearchParams<{ editData?: string }>();

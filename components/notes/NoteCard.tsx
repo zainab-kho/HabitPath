@@ -1,13 +1,15 @@
 // @/components/notes/NoteCard.tsx
 import React, { useRef } from 'react';
-import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import Swipeable from 'react-native-gesture-handler/Swipeable';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import Swipeable, { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
+import { SharedValue } from 'react-native-reanimated';
 
 import { BUTTON_COLORS, PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants/icons';
 import { notePreview } from '@/lib/editor/noteContent';
 import { Note } from '@/types/Note';
 import ShadowBox from '@/ui/ShadowBox';
+import SwipeActionSlide from '@/ui/SwipeActionSlide';
 
 interface NoteCardProps {
     note: Note;
@@ -39,7 +41,7 @@ export default function NoteCard({
     onRecover,
     onDeleteForever,
 }: NoteCardProps) {
-    const swipeableRef = useRef<Swipeable>(null);
+    const swipeableRef = useRef<SwipeableMethods>(null);
 
     const closeThen = (fn?: () => void) => () => {
         swipeableRef.current?.close();
@@ -47,7 +49,7 @@ export default function NoteCard({
     };
 
     // swipe left reveals the actions on the right (same pattern as habit cards)
-    const renderRightActions = (progress: Animated.AnimatedInterpolation<number>) => {
+    const renderRightActions = (progress: SharedValue<number>) => {
         const actions = onRecover || onDeleteForever
             ? [
                 { icon: SYSTEM_ICONS.undo, onPress: closeThen(onRecover), tint: '#54d697' },
@@ -61,19 +63,13 @@ export default function NoteCard({
 
         return (
             <View style={styles.actionsContainer}>
-                {actions.map((action, i) => {
-                    const translateX = progress.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [(actions.length - i) * 60, 0],
-                    });
-                    return (
-                        <Animated.View key={i} style={{ transform: [{ translateX }] }}>
-                            <Pressable onPress={action.onPress} style={styles.actionButton}>
-                                <Image source={action.icon} style={[styles.actionIcon, { tintColor: action.tint }]} />
-                            </Pressable>
-                        </Animated.View>
-                    );
-                })}
+                {actions.map((action, i) => (
+                    <SwipeActionSlide key={i} progress={progress} startOffset={(actions.length - i) * 60}>
+                        <Pressable onPress={action.onPress} style={styles.actionButton}>
+                            <Image source={action.icon} style={[styles.actionIcon, { tintColor: action.tint }]} />
+                        </Pressable>
+                    </SwipeActionSlide>
+                ))}
             </View>
         );
     };

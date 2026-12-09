@@ -2,12 +2,11 @@
   "expo": {
     "name": "HabitPath",
     "slug": "habitpath",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/theme/app-icon.png",
     "scheme": "habitpath",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.zainabkho.habitpath",
@@ -25,7 +24,6 @@
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE"
       },
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
     },
     "web": {

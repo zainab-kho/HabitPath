@@ -13,6 +13,7 @@ import {
     Text,
     View,
 } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const TAB_WIDTH = SCREEN_WIDTH - 60; // Account for modal padding
@@ -32,7 +33,7 @@ export default function IconPickerModal({
 }: IconPickerModalProps) {
     const categories = Object.keys(ICON_CATEGORIES);
     const [activeTab, setActiveTab] = useState(0);
-    const scrollViewRef = useRef<ScrollView>(null);
+    const scrollViewRef = useRef<ScrollViewInstance>(null);
 
     const handleTabPress = (index: number) => {
         setActiveTab(index);

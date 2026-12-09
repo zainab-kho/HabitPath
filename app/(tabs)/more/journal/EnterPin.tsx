@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 
 import { PAGE } from '@/colors';
 import { supabase } from '@/lib/supabase';
@@ -17,7 +18,7 @@ export default function EnterPinPage() {
   const router = useRouter();
   // when set, the PIN unlocks only this entry instead of the whole journal
   const { entryId } = useLocalSearchParams<{ entryId?: string }>();
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);

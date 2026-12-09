@@ -3,6 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Dimensions, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 
 // hooks
 import { useAssignmentData } from '@/hooks/useAssignmentData';
@@ -30,7 +31,7 @@ const TAB_WIDTH = SCREEN_WIDTH - 40;
 export default function AllAssignments() {
     const { user } = useAuth();
     const router = useRouter();
-    const scrollViewRef = useRef<ScrollView>(null);
+    const scrollViewRef = useRef<ScrollViewInstance>(null);
 
     // data management
     const {

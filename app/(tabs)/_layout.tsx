@@ -30,7 +30,6 @@ export default function TabsLayout() {
               headerShown: false,
               animation: 'none',
               contentStyle: { backgroundColor: 'transparent' },
-              freezeOnBlur: false,
             }}
           >
             <Stack.Screen name="habits/index" />

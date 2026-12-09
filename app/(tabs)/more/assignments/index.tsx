@@ -2,6 +2,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 
 // hooks
 import { useAssignmentActions } from '@/hooks/useAssignmentActions';
@@ -52,7 +53,7 @@ export default function Assignments() {
     // drawer access shows a back button; otherwise the bottom nav
     const { from } = useLocalSearchParams<{ from?: string }>();
     const fromDrawer = from === 'drawer';
-    const scrollViewRef = useRef<ScrollView>(null);
+    const scrollViewRef = useRef<ScrollViewInstance>(null);
 
     // data management
     const {

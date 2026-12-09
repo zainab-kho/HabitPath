@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 
 import { BUTTON_COLORS } from '@/colors';
 import { supabase } from '@/lib/supabase';
@@ -14,7 +15,7 @@ type Step = 'create' | 'confirm';
 
 export default function ResetPinPage() {
   const router = useRouter();
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const [step, setStep] = useState<Step>('create');
   const [pin, setPin] = useState('');

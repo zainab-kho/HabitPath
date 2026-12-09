@@ -11,6 +11,7 @@ import {
     View,
     Image
 } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 // RN's ScrollView doesn't scroll inside these modals — use gesture-handler's
 import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
@@ -72,8 +73,8 @@ export default function JournalPage() {
     // which media picker is open (they share one modal)
     const [mediaPicker, setMediaPicker] = useState<'song' | 'book' | 'show' | null>(null);
 
-    const locationRef = useRef<TextInput>(null);
-    const inputRef = useRef<TextInput>(null);
+    const locationRef = useRef<TextInputInstance>(null);
+    const inputRef = useRef<TextInputInstance>(null);
 
 
     // autofocus for quick logging

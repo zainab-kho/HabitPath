@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     // covers the pill + box with just a spinner (matching the page gradient) while
     // the editor renders in the background; removed to reveal the finished page
     loadingCover: {
-        ...StyleSheet.absoluteFillObject,
+        ...StyleSheet.absoluteFill,
         justifyContent: 'center',
         alignItems: 'center',
     },

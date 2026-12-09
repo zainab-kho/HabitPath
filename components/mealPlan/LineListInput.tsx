@@ -1,6 +1,7 @@
 // @/components/mealPlan/LineListInput.tsx
 import React, { useEffect, useRef } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 
 import { PAGE } from '@/colors';
 import { globalStyles } from '@/styles';
@@ -34,7 +35,7 @@ interface LineListInputProps {
 // a quick list to type into: press enter and the next line appears, ready to type.
 // a line left empty removes itself when you tap away
 export function LineListInput({ lines, onChange, placeholder, numbered = false }: LineListInputProps) {
-    const inputs = useRef<Record<string, TextInput | null>>({});
+    const inputs = useRef<Record<string, TextInputInstance | null>>({});
     // the line to focus once it has been added to the screen
     const focusNext = useRef<string | null>(null);
 

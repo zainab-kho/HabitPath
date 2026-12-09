@@ -14,6 +14,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 // RN's ScrollView doesn't scroll inside these modals — use gesture-handler's
 import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
@@ -105,7 +106,7 @@ export default function JournalEntryDetail() {
   const [tempMeridiem, setTempMeridiem] = useState<'AM' | 'PM'>('AM');
 
   // journal input scroll/focus handling (same as new entry page)
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const BASE_MOODS = Object.keys(MAIN_MOOD_COLORS) as (keyof typeof MAIN_MOOD_COLORS)[];
   const displayedMoods: (keyof typeof MOOD_COLORS)[] = extraMood

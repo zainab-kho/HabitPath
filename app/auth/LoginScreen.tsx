@@ -1,9 +1,11 @@
 // @/app/auth/LoginScreen.tsx
 import { COLORS, PAGE } from '@/colors'
 import { useAuth } from '@/contexts/AuthContext'
+import { isValidEmail } from '@/utils/emailValidation'
 import { passwordPolicyError } from '@/utils/passwordPolicy'
 import { fontStyles, uiStyles } from '@/styles'
 import { AppLinearGradient } from '@/ui/AppLinearGradient'
+import PasswordRequirements from '@/components/auth/PasswordRequirements'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
@@ -32,8 +34,13 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false)
 
   const handleAuth = async () => {
-    if (!email || !password) {
+    const normalizedEmail = email.trim()
+    if (!normalizedEmail || !password) {
       Alert.alert('Error', 'Please fill in all fields')
+      return
+    }
+    if (!isValidEmail(normalizedEmail)) {
+      Alert.alert('Error', 'Please enter a valid email address')
       return
     }
 
@@ -63,14 +70,14 @@ export default function LoginScreen() {
 
     try {
       if (isSignUp) {
-        await signUp(email, password)
+        await signUp(normalizedEmail, password)
         Alert.alert(
           'Success!',
           'Account created! You can now sign in.',
           [{ text: 'OK', onPress: resetToLogin }]
         )
       } else {
-        await signIn(email, password)
+        await signIn(normalizedEmail, password)
       }
     } catch (error: any) {
       Alert.alert('Error', error.message)
@@ -155,9 +162,9 @@ export default function LoginScreen() {
                 <TextInput
                   style={[uiStyles.inputField, {
                     borderColor: PAGE.auth.primary[1],
-                    marginBottom: 15,
+                    marginBottom: isSignUp ? 0 : 15,
                   }]}
-                  placeholder={isSignUp ? "8+ characters, a letter & a number" : "Password"}
+                  placeholder='Password'
                   placeholderTextColor={COLORS.Placeholder}
                   value={password}
                   onChangeText={setPassword}
@@ -166,6 +173,7 @@ export default function LoginScreen() {
                   onSubmitEditing={isSignUp ? undefined : handleAuth}
                 />
               </View>
+              {isSignUp && <PasswordRequirements password={password} />}
 
               {/* forgot password link - only show for sign in */}
               {!isSignUp && (

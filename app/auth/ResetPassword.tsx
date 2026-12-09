@@ -1,12 +1,14 @@
 // @/app/auth/ResetPassword.tsx
-import { COLORS, PAGE } from '@/colors'
+import { BUTTON_COLORS, COLORS, PAGE } from '@/colors'
 import { useAuth } from '@/contexts/AuthContext'
 import { passwordPolicyError } from '@/utils/passwordPolicy'
 import { supabase } from '@/lib/supabase'
-import { buttonStyles, fontStyles, uiStyles } from '@/styles'
+import { fontStyles, uiStyles } from '@/styles'
 import { AppLinearGradient } from '@/ui/AppLinearGradient'
+import PasswordRequirements from '@/components/auth/PasswordRequirements'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
+import ShadowBox from '@/ui/ShadowBox'
 import {
   Alert,
   Keyboard,
@@ -31,8 +33,13 @@ export default function ResetPassword() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
 
+  const isCodeValid = !isCodeFlow || /^\d{6,10}$/.test(code.trim())
+  const isPasswordValid = password.length > 0 && !passwordPolicyError(password)
+  const canUpdatePassword =
+    !loading && isCodeValid && isPasswordValid && password === confirmPassword
+
   const handleUpdatePassword = async () => {
-    if (isCodeFlow && code.trim().length < 6) {
+    if (isCodeFlow && !isCodeValid) {
       Alert.alert('Error', 'Please enter the code from your email')
       return
     }
@@ -101,23 +108,21 @@ export default function ResetPassword() {
           >
             <View style={{
               backgroundColor: '#fff',
-              borderRadius: 20,
-              padding: 24,
               borderWidth: 1,
               borderColor: '#000',
+              borderRadius: 20,
+              padding: 30,
             }}>
-              <View style={{ marginBottom: 24, alignItems: 'center' }}>
+              <View style={{ marginBottom: 25, alignItems: 'center' }}>
                 <Text style={[fontStyles.h1, { marginBottom: 8 }]}>
                   New Password
                 </Text>
                 <Text style={[fontStyles.body, {
                   color: 'rgba(0,0,0,0.6)',
-                  fontSize: 14,
-                  textAlign: 'center',
                 }]}>
                   {isCodeFlow
-                    ? `Enter the code we emailed to ${recoveryEmail} and your new password`
-                    : 'Enter your new password below'}
+                    ? `Enter the code we emailed to ${recoveryEmail}, then choose a new password`
+                    : 'Choose a new password for your account'}
                 </Text>
               </View>
 
@@ -147,7 +152,7 @@ export default function ResetPassword() {
                 <TextInput
                   style={[uiStyles.inputField, {
                     borderColor: PAGE.auth.primary[1],
-                    marginBottom: 15,
+                    marginBottom: 0,
                   }]}
                   placeholder="8+ characters, a letter & a number"
                   placeholderTextColor={COLORS.Placeholder}
@@ -157,6 +162,7 @@ export default function ResetPassword() {
                   returnKeyType="next"
                 />
               </View>
+              <PasswordRequirements password={password} />
 
               <View style={{ gap: 10 }}>
                 <Text style={fontStyles.label}>CONFIRM PASSWORD</Text>
@@ -175,43 +181,50 @@ export default function ResetPassword() {
                 />
               </View>
 
-              <Pressable
-                onPress={handleUpdatePassword}
-                disabled={loading}
-                style={({ pressed }) => [
-                  buttonStyles.button,
-                  {
-                    backgroundColor: '#7FD1AE',
-                    width: '100%',
-                    marginTop: 8,
-                  },
-                  loading && { opacity: 0.5 },
-                  pressed && !loading && { opacity: 0.8 },
-                ]}
+              <ShadowBox
+                contentBackgroundColor={canUpdatePassword ? PAGE.auth.primary[0] : BUTTON_COLORS.Disabled}
+                style={{ width: '100%', marginTop: 8, marginBottom: 20 }}
               >
-                <Text style={[fontStyles.body, { fontSize: 16 }]}>
-                  {loading ? 'Updating...' : 'Update Password'}
-                </Text>
-              </Pressable>
+                <Pressable
+                  onPress={handleUpdatePassword}
+                  disabled={!canUpdatePassword}
+                  style={({ pressed }) => [
+                    { alignItems: 'center', paddingVertical: 8 },
+                    pressed && canUpdatePassword && { opacity: 0.8 },
+                  ]}
+                >
+                  <Text style={fontStyles.body}>
+                    {loading ? 'Updating...' : 'Update Password'}
+                  </Text>
+                </Pressable>
+              </ShadowBox>
 
-              {isCodeFlow && (
+              <View style={{
+                paddingTop: 20,
+                borderTopWidth: 1,
+                borderTopColor: 'rgba(0,0,0,0.1)',
+              }}>
+                <Text style={[fontStyles.bodyLight, {
+                  color: 'rgba(0,0,0,0.6)',
+                  textAlign: 'center',
+                }]}>
+                  Remembered your password?
+                </Text>
                 <Pressable
                   onPress={handleCancel}
                   style={({ pressed }) => ({
-                    paddingVertical: 12,
+                    paddingVertical: 8,
                     opacity: pressed ? 0.6 : 1,
                   })}
                 >
-                  <Text style={{
+                  <Text style={[fontStyles.body, {
                     color: PAGE.auth.primary[1],
-                    fontFamily: 'p1',
-                    fontSize: 15,
                     textAlign: 'center',
-                  }}>
-                    Cancel
+                  }]}>
+                    Sign In
                   </Text>
                 </Pressable>
-              )}
+              </View>
             </View>
           </ScrollView>
         </TouchableWithoutFeedback>

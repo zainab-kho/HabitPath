@@ -1,8 +1,10 @@
 // @/app/auth/ForgotPassword.tsx
-import { COLORS, PAGE } from '@/colors'
+import { BUTTON_COLORS, COLORS, PAGE } from '@/colors'
 import { useAuth } from '@/contexts/AuthContext'
-import { buttonStyles, fontStyles, uiStyles } from '@/styles'
+import { isValidEmail } from '@/utils/emailValidation'
+import { fontStyles, uiStyles } from '@/styles'
 import { AppLinearGradient } from '@/ui/AppLinearGradient'
+import ShadowBox from '@/ui/ShadowBox'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import {
@@ -25,8 +27,13 @@ export default function ForgotPassword() {
   const [loading, setLoading] = useState(false)
 
   const handleReset = async () => {
-    if (!email) {
+    const normalizedEmail = email.trim()
+    if (!normalizedEmail) {
       Alert.alert('Error', 'Please enter your email address')
+      return
+    }
+    if (!isValidEmail(normalizedEmail)) {
+      Alert.alert('Error', 'Please enter a valid email address')
       return
     }
 
@@ -34,7 +41,7 @@ export default function ForgotPassword() {
     try {
       // sends the code and flips into recovery mode — the root layout
       // routes to the ResetPassword screen, which collects the code + new password
-      await startCodeRecovery(email.trim())
+      await startCodeRecovery(normalizedEmail)
     } catch (error: any) {
       Alert.alert('Error', error.message)
     } finally {
@@ -62,19 +69,17 @@ export default function ForgotPassword() {
           >
             <View style={{
               backgroundColor: '#fff',
-              borderRadius: 20,
-              padding: 24,
               borderWidth: 1,
               borderColor: '#000',
+              borderRadius: 20,
+              padding: 30,
             }}>
-              <View style={{ marginBottom: 24, alignItems: 'center' }}>
+              <View style={{ marginBottom: 25, alignItems: 'center' }}>
                 <Text style={[fontStyles.h1, { marginBottom: 8 }]}>
                   Reset Password
                 </Text>
                 <Text style={[fontStyles.body, {
                   color: 'rgba(0,0,0,0.6)',
-                  fontSize: 14,
-                  textAlign: 'center',
                 }]}>
                   Enter your email and we'll send you a code
                 </Text>
@@ -98,31 +103,35 @@ export default function ForgotPassword() {
                 />
               </View>
 
-              <Pressable
-                onPress={handleReset}
-                disabled={loading}
-                style={({ pressed }) => [
-                  buttonStyles.button,
-                  {
-                    backgroundColor: '#FED0FF',
-                    width: '100%',
-                    marginTop: 8,
-                    marginBottom: 20,
-                  },
-                  loading && { opacity: 0.5 },
-                  pressed && !loading && { opacity: 0.8 },
-                ]}
+              <ShadowBox
+                contentBackgroundColor={loading ? BUTTON_COLORS.Disabled : PAGE.auth.primary[0]}
+                style={{ width: '100%', marginTop: 8, marginBottom: 20 }}
               >
-                <Text style={[fontStyles.body, { fontSize: 16 }]}>
-                  {loading ? 'Sending...' : 'Send Code'}
-                </Text>
-              </Pressable>
+                <Pressable
+                  onPress={handleReset}
+                  disabled={loading}
+                  style={({ pressed }) => [
+                    { alignItems: 'center', paddingVertical: 8 },
+                    pressed && !loading && { opacity: 0.8 },
+                  ]}
+                >
+                  <Text style={fontStyles.body}>
+                    {loading ? 'Sending...' : 'Send Code'}
+                  </Text>
+                </Pressable>
+              </ShadowBox>
 
               <View style={{
                 paddingTop: 20,
                 borderTopWidth: 1,
                 borderTopColor: 'rgba(0,0,0,0.1)',
               }}>
+                <Text style={[fontStyles.bodyLight, {
+                  color: 'rgba(0,0,0,0.6)',
+                  textAlign: 'center',
+                }]}>
+                  Remembered your password?
+                </Text>
                 <Pressable
                   onPress={() => router.back()}
                   style={({ pressed }) => ({
@@ -130,15 +139,11 @@ export default function ForgotPassword() {
                     opacity: pressed ? 0.6 : 1,
                   })}
                 >
-                  <Text
-                    style={{
-                      color: PAGE.auth.primary[1],
-                      fontFamily: 'p1',
-                      fontSize: 16,
-                      textAlign: 'center',
-                    }}
-                  >
-                    Back to Sign In
+                  <Text style={[fontStyles.body, {
+                    color: PAGE.auth.primary[1],
+                    textAlign: 'center',
+                  }]}>
+                    Sign In
                   </Text>
                 </Pressable>
               </View>

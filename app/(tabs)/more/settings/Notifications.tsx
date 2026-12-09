@@ -18,7 +18,7 @@ import {
     resyncRemindersForUser,
     saveNudgePrefs,
 } from '@/lib/notifications';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
@@ -91,7 +91,7 @@ export default function NotificationSettings() {
                 <PageHeader title="Notifications" showBackButton />
 
                 <ScrollView contentContainerStyle={{ paddingHorizontal: 30, paddingBottom: 70, gap: 20 }}>
-                    <Text style={[globalStyles.bodyRegular, { textAlign: 'center', opacity: 0.6 }]}>
+                    <Text style={[fontStyles.bodyLight, { textAlign: 'center', opacity: 0.6 }]}>
                         Daily nudges are skipped on days with nothing left to do.
                     </Text>
 
@@ -104,8 +104,8 @@ export default function NotificationSettings() {
                             <View key={slot} style={{ gap: 10 }}>
                                 <View style={styles.row}>
                                     <View style={{ flex: 1, paddingRight: 10 }}>
-                                        <Text style={globalStyles.body}>{NUDGE_LABELS[slot].label}</Text>
-                                        <Text style={[globalStyles.label, { opacity: 0.5 }]}>
+                                        <Text style={fontStyles.body}>{NUDGE_LABELS[slot].label}</Text>
+                                        <Text style={[fontStyles.label, { opacity: 0.5 }]}>
                                             {NUDGE_LABELS[slot].hint}
                                         </Text>
                                     </View>
@@ -119,10 +119,10 @@ export default function NotificationSettings() {
                                 {/* tap the time to open the wheel */}
                                 {enabled && (
                                     <Pressable
-                                        style={[globalStyles.bubbleLabel, { backgroundColor: COLORS.TimeLabel, alignSelf: 'flex-start' }]}
+                                        style={[fontStyles.bubbleLabel, { backgroundColor: COLORS.TimeLabel, alignSelf: 'flex-start' }]}
                                         onPress={() => setOpenSlot(isOpen ? null : slot)}
                                     >
-                                        <Text style={globalStyles.bodyRegular}>{formatReminderTime(time)}</Text>
+                                        <Text style={fontStyles.bodyLight}>{formatReminderTime(time)}</Text>
                                     </Pressable>
                                 )}
 

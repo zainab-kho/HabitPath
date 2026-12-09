@@ -1,6 +1,6 @@
 // @/components/journal/MoodPreview.tsx
 import { MOOD_COLORS, PAGE } from '@/colors';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { JournalEntry } from '@/types/JournalEntry';
 import ShadowBox from '@/ui/ShadowBox';
 import { formatLocalDate, getWeekStartDow } from '@/utils/dateUtils';
@@ -98,7 +98,7 @@ export default function MoodPreview({ entries }: MoodPreviewProps) {
         style={styles.container}
       >
         <View style={styles.header}>
-          <Text style={globalStyles.body}>Mood Tracker</Text>
+          <Text style={fontStyles.body}>Mood Tracker</Text>
         </View>
 
         <View style={styles.monthsContainer}>
@@ -114,7 +114,7 @@ export default function MoodPreview({ entries }: MoodPreviewProps) {
 
             return (
               <View key={idx} style={styles.monthColumn}>
-                <Text style={globalStyles.label}>{monthName}</Text>
+                <Text style={fontStyles.label}>{monthName}</Text>
 
                 <View style={styles.daysGrid}>
                   {/* Empty cells before the first day of the month */}

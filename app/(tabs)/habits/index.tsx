@@ -14,7 +14,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useHabits, HabitWithStatus } from '@/hooks/useHabits';
 import SnoozeHabitModal from '@/modals/habits/SnoozeHabit';
 import { STORAGE_KEYS } from '@/storage/keys';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
@@ -214,7 +214,7 @@ export default function HabitsPage() {
           >
             <Text
               style={[
-                globalStyles.bodyRegular,
+                fontStyles.bodyLight,
                 {
                   color: isViewingToday ? textColor : `${COLORS.Secondary}`,
                   fontSize: 13,

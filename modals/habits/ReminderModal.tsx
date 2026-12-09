@@ -1,7 +1,7 @@
 // @/modals/habits/ReminderModal.tsx
 import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
 import { formatReminderTime, REMINDER_PRESETS } from '@/lib/notifications';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import { pickerStyles, TimeWheel, toggleMeridiem } from '@/ui/TimeWheel';
 import React, { useEffect, useState } from 'react';
@@ -87,8 +87,8 @@ export default function ReminderModal({
                     }}
                 >
                     <View style={{ marginTop: 20, marginBottom: 15 }}>
-                        <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 5 }]}>Remind me</Text>
-                        <Text style={[globalStyles.bodyRegular, { textAlign: 'center', opacity: 0.6 }]}>
+                        <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 5 }]}>Remind me</Text>
+                        <Text style={[fontStyles.bodyLight, { textAlign: 'center', opacity: 0.6 }]}>
                             {subtitle(formatReminderTime(time))}
                         </Text>
                     </View>
@@ -120,8 +120,8 @@ export default function ReminderModal({
                                             shadowColor={selected ? '#000' : accentColor}
                                         >
                                             <View style={{ paddingVertical: 6, alignItems: 'center' }}>
-                                                <Text style={globalStyles.bodySmall}>{preset.label}</Text>
-                                                <Text style={[globalStyles.label, { opacity: 0.6 }]}>
+                                                <Text style={fontStyles.bodySmall}>{preset.label}</Text>
+                                                <Text style={[fontStyles.label, { opacity: 0.6 }]}>
                                                     {formatReminderTime(preset.time)}
                                                 </Text>
                                             </View>
@@ -137,7 +137,7 @@ export default function ReminderModal({
                         <Pressable onPress={onClose} style={{ flex: 1 }}>
                             <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={15}>
                                 <View style={{ paddingVertical: 6 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>Cancel</Text>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>Cancel</Text>
                                 </View>
                             </ShadowBox>
                         </Pressable>
@@ -145,7 +145,7 @@ export default function ReminderModal({
                         <Pressable onPress={() => onSave(time)} style={{ flex: 1 }}>
                             <ShadowBox contentBackgroundColor={BUTTON_COLORS.Save} shadowBorderRadius={15}>
                                 <View style={{ paddingVertical: 6 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>Save</Text>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>Save</Text>
                                 </View>
                             </ShadowBox>
                         </Pressable>

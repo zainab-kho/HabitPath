@@ -29,7 +29,7 @@ import SongCard from '@/components/journal/SongCard';
 import { formatDisplayDate, formatDisplayTime, formatLocalDate } from '@/utils/dateUtils';
 import { SYSTEM_ICONS } from '@/constants/icons';
 
-import { globalStyles, journalStyles } from '@/styles';
+import { fontStyles, journalStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
@@ -247,7 +247,7 @@ export default function JournalPage() {
                         marginBottom: 10,
                     }}
                 >
-                    <Text style={[globalStyles.bodyRegular, { fontSize: 13 }]}>
+                    <Text style={[fontStyles.bodyLight, { fontSize: 13 }]}>
                         {localDate}  •  {localTime}
                     </Text>
                 </Pressable>
@@ -272,7 +272,7 @@ export default function JournalPage() {
                     />
 
                     {/* mood */}
-                    <Text style={[globalStyles.body, { marginBottom: 10 }]}>Mood</Text>
+                    <Text style={[fontStyles.body, { marginBottom: 10 }]}>Mood</Text>
 
                     <View style={journalStyles.card}>
                         <View style={journalStyles.moodRow}>
@@ -304,7 +304,7 @@ export default function JournalPage() {
                     <Pressable onPress={() => setMoodModalOpen(true)}>
                         <Text
                             style={[
-                                globalStyles.label,
+                                fontStyles.label,
                                 {
                                     textAlign: 'center',
                                     opacity: 0.5,
@@ -318,12 +318,12 @@ export default function JournalPage() {
                     </Pressable>
 
                     {/* location */}
-                    <Text style={[globalStyles.body, { marginBottom: 10 }]}>Location</Text>
+                    <Text style={[fontStyles.body, { marginBottom: 10 }]}>Location</Text>
                     <View style={journalStyles.locationCard}>
                         <TextInput
                             ref={locationRef}
                             style={[
-                                globalStyles.body,
+                                fontStyles.body,
                                 {
                                     paddingHorizontal: 10,
                                     paddingVertical: 10,
@@ -340,7 +340,7 @@ export default function JournalPage() {
                     </View>
 
                     {/* journal */}
-                    <Text style={[globalStyles.body, { marginBottom: 10 }]}>Journal</Text>
+                    <Text style={[fontStyles.body, { marginBottom: 10 }]}>Journal</Text>
 
                     {/* media card previews above the text box */}
                     {song && (
@@ -369,7 +369,7 @@ export default function JournalPage() {
                             <TextInput
                                 ref={inputRef}
                                 style={[
-                                    globalStyles.body,
+                                    fontStyles.body,
                                     journalStyles.textArea,
                                     {
                                         lineHeight: 20,
@@ -448,7 +448,7 @@ export default function JournalPage() {
                         >
                             <ShadowBox contentBackgroundColor={PAGE.journal.border[0]} shadowBorderRadius={20}>
                                 <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                    <Text style={globalStyles.body}>
+                                    <Text style={fontStyles.body}>
                                         {isSaving ? 'Saving...' : 'Save'}
                                     </Text>
                                 </View>
@@ -488,7 +488,7 @@ export default function JournalPage() {
                     <Pressable style={dtStyles.card} onPress={(e) => e.stopPropagation()}>
 
                         <View style={{ marginTop: 20 }}>
-                            <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 16 }]}>
+                            <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 16 }]}>
                                 Entry Date & Time
                             </Text>
                         </View>
@@ -522,7 +522,7 @@ export default function JournalPage() {
                             <Pressable onPress={() => setDateTimeModalOpen(false)} style={{ flex: 1 }}>
                                 <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={15}>
                                     <View style={{ paddingVertical: 6 }}>
-                                        <Text style={[globalStyles.body, { textAlign: 'center' }]}>Cancel</Text>
+                                        <Text style={[fontStyles.body, { textAlign: 'center' }]}>Cancel</Text>
                                     </View>
                                 </ShadowBox>
                             </Pressable>
@@ -530,7 +530,7 @@ export default function JournalPage() {
                             <Pressable onPress={handleSaveDateTime} style={{ flex: 1 }}>
                                 <ShadowBox contentBackgroundColor={BUTTON_COLORS.Save} shadowBorderRadius={15}>
                                     <View style={{ paddingVertical: 6 }}>
-                                        <Text style={[globalStyles.body, { textAlign: 'center' }]}>Save</Text>
+                                        <Text style={[fontStyles.body, { textAlign: 'center' }]}>Save</Text>
                                     </View>
                                 </ShadowBox>
                             </Pressable>

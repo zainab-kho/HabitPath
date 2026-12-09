@@ -15,7 +15,7 @@ import {
     SELECTABLE_TABS,
 } from '@/constants/navTabs';
 import { useNavTabs } from '@/navigation/NavTabsContext';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
@@ -66,7 +66,7 @@ export default function NavBarSettings() {
                 <PageHeader title="Navigation Bar" showBackButton />
 
                 <ScrollView contentContainerStyle={{ paddingHorizontal: 30, gap: 20, paddingBottom: 120 }}>
-                    <Text style={[globalStyles.body, { textAlign: 'center', opacity: 0.7 }]}>
+                    <Text style={[fontStyles.body, { textAlign: 'center', opacity: 0.7 }]}>
                         Habits always stays first. Pick 3 more, in the order you tap them.
                     </Text>
 
@@ -96,19 +96,19 @@ export default function NavBarSettings() {
 
                     {/* fixed slot 1 */}
                     <View style={{ gap: 10 }}>
-                        <Text style={[globalStyles.bodyRegular, { opacity: 0.5, textTransform: 'uppercase', letterSpacing: 0.5 }]}>
+                        <Text style={[fontStyles.bodyLight, { opacity: 0.5, textTransform: 'uppercase', letterSpacing: 0.5 }]}>
                             Slot 1 · locked
                         </Text>
                         <View style={[styles.optionRow, { opacity: 0.55 }]}>
                             <Image source={NAV_DESTINATIONS[FIXED_TAB].icon} style={{ width: 22, height: 22 }} tintColor="#555" />
-                            <Text style={[globalStyles.body, { flex: 1 }]}>{NAV_DESTINATIONS[FIXED_TAB].label}</Text>
-                            <Text style={[globalStyles.bodyRegular, { opacity: 0.6 }]}>Always first</Text>
+                            <Text style={[fontStyles.body, { flex: 1 }]}>{NAV_DESTINATIONS[FIXED_TAB].label}</Text>
+                            <Text style={[fontStyles.bodyLight, { opacity: 0.6 }]}>Always first</Text>
                         </View>
                     </View>
 
                     {/* selectable pool */}
                     <View style={{ gap: 10 }}>
-                        <Text style={[globalStyles.bodyRegular, { opacity: 0.5, textTransform: 'uppercase', letterSpacing: 0.5 }]}>
+                        <Text style={[fontStyles.bodyLight, { opacity: 0.5, textTransform: 'uppercase', letterSpacing: 0.5 }]}>
                             Slots 2–4 · pick {CONFIGURABLE_SLOT_COUNT}
                         </Text>
 
@@ -130,7 +130,7 @@ export default function NavBarSettings() {
                                     ]}
                                 >
                                     <Image source={dest.icon} style={{ width: 22, height: 22 }} tintColor="#555" />
-                                    <Text style={[globalStyles.body, { flex: 1 }]}>{dest.label}</Text>
+                                    <Text style={[fontStyles.body, { flex: 1 }]}>{dest.label}</Text>
                                     {isSelected ? (
                                         <View style={styles.slotBadge}>
                                             {/* slot number: first pick fills slot 2 */}
@@ -155,13 +155,13 @@ export default function NavBarSettings() {
                             disabled={!canSave}
                             style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center', opacity: (canSave || saving) ? 1 : 0.5 }}
                         >
-                            <Text style={globalStyles.bodySmall}>{saving ? 'Saving…' : 'Save'}</Text>
+                            <Text style={fontStyles.bodySmall}>{saving ? 'Saving…' : 'Save'}</Text>
                         </Pressable>
                     </ShadowBox>
 
                     {/* reset to default */}
                     <Pressable onPress={onReset} style={{ alignItems: 'center', paddingVertical: 4 }}>
-                        <Text style={[globalStyles.bodyRegular, { opacity: 0.6, textDecorationLine: 'underline' }]}>
+                        <Text style={[fontStyles.bodyLight, { opacity: 0.6, textDecorationLine: 'underline' }]}>
                             Reset to default
                         </Text>
                     </Pressable>

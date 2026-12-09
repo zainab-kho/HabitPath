@@ -4,7 +4,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 
 import { BUTTON_COLORS, PAGE, PROGRESS_COLORS } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants/icons';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { Assignment } from '@/types/Assignment';
 import { Course } from '@/types/Course';
 import ShadowBox from '@/ui/ShadowBox';
@@ -108,7 +108,7 @@ const WeekPlanView: React.FC<WeekPlanViewProps> = ({
                 marginBottom: weekPlan.isCollapsed ? 0 : 15,
               }}
             >
-              <Text style={globalStyles.h4}>
+              <Text style={fontStyles.h3}>
                 {weekPlan.weekRange.label}
               </Text>
 
@@ -169,7 +169,7 @@ const WeekPlanView: React.FC<WeekPlanViewProps> = ({
                 <View key={day} style={{ marginBottom: 15, backgroundColor: PAGE.assignments.backgroundAssignment[1], padding: 10, borderRadius: 12 }}>
                   {/* day label */}
                   <View style={{ marginVertical: 10 }}>
-                    <Text style={globalStyles.body}>{day}</Text>
+                    <Text style={fontStyles.body}>{day}</Text>
                   </View>
 
                   {/* assignments for this day */}
@@ -188,7 +188,7 @@ const WeekPlanView: React.FC<WeekPlanViewProps> = ({
                         onPress={() => onOpenStatusModal(assignment)}
                       >
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                          <Text style={[globalStyles.body, { paddingVertical: 2, maxWidth: 170, overflow: 'hidden' }]}>
+                          <Text style={[fontStyles.body, { paddingVertical: 2, maxWidth: 170, overflow: 'hidden' }]}>
                             {assignment.name}
                           </Text>
 
@@ -196,7 +196,7 @@ const WeekPlanView: React.FC<WeekPlanViewProps> = ({
                             {assignment.course && (
                               <ShadowBox contentBackgroundColor={assignment.course.color || '#fff'}>
                                 <View style={{ paddingHorizontal: 10, paddingVertical: 2 }}>
-                                  <Text style={globalStyles.bodyRegular}>
+                                  <Text style={fontStyles.bodyLight}>
                                     {assignment.course.course_number}
                                   </Text>
                                 </View>
@@ -245,7 +245,7 @@ const WeekPlanView: React.FC<WeekPlanViewProps> = ({
                         paddingVertical: 5,
                         alignItems: 'center'
                       }}>
-                        <Text style={globalStyles.body}>+</Text>
+                        <Text style={fontStyles.body}>+</Text>
                       </View>
                     </ShadowBox>
                   </Pressable>

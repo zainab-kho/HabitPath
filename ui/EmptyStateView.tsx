@@ -2,7 +2,7 @@ import React from 'react';
 import { Image, ImageSourcePropType, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
 
 import { COLORS } from '@/colors';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 
 const ICON_SIZE = 30;
@@ -73,10 +73,10 @@ export default function EmptyStateView({
                         alignItems: 'center',
                         gap: 5,
                     }}>
-                        <Text style={[globalStyles.h2]}>{title}</Text>
+                        <Text style={[fontStyles.h2]}>{title}</Text>
 
                         {description && (
-                            <Text style={[globalStyles.bodyRegular, { textAlign: 'center' }]}>
+                            <Text style={[fontStyles.bodyLight, { textAlign: 'center' }]}>
                                 {description}
                             </Text>
                         )}
@@ -89,7 +89,7 @@ export default function EmptyStateView({
                                     onPress={buttonAction}
                                     style={{ paddingVertical: 6, paddingHorizontal: 12, minWidth: 100, alignItems: 'center' }}
                                 >
-                                    <Text style={globalStyles.body}>{buttonText}</Text>
+                                    <Text style={fontStyles.body}>{buttonText}</Text>
                                 </Pressable>
                             </ShadowBox>
                         )}
@@ -100,7 +100,7 @@ export default function EmptyStateView({
                                     onPress={secondButtonAction}
                                     style={{ paddingVertical: 6, paddingHorizontal: 12, minWidth: 100, alignItems: 'center' }}
                                 >
-                                    <Text style={globalStyles.body}>{secondButtonText}</Text>
+                                    <Text style={fontStyles.body}>{secondButtonText}</Text>
                                 </Pressable>
                             </ShadowBox>
                         )}

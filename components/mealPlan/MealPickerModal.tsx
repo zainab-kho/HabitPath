@@ -3,7 +3,7 @@ import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { COLORS, PAGE } from '@/colors';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { Meal, MealType } from '@/types/Meal';
 import ShadowBox from '@/ui/ShadowBox';
 
@@ -28,12 +28,12 @@ export default function MealPickerModal({ visible, mealType, meals, onPick, onCr
                 <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
 
                 <View style={styles.card}>
-                    <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 15 }]}>
+                    <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 15 }]}>
                         Add to {mealType}
                     </Text>
 
                     {matchingMeals.length === 0 ? (
-                        <Text style={[globalStyles.bodyRegular, { textAlign: 'center', opacity: 0.6, marginBottom: 15 }]}>
+                        <Text style={[fontStyles.bodyLight, { textAlign: 'center', opacity: 0.6, marginBottom: 15 }]}>
                             No saved meals for {mealType?.toLowerCase()} yet.
                         </Text>
                     ) : (
@@ -41,7 +41,7 @@ export default function MealPickerModal({ visible, mealType, meals, onPick, onCr
                             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                                 {matchingMeals.map(meal => (
                                     <Pressable key={meal.id} style={styles.mealChip} onPress={() => onPick(meal)}>
-                                        <Text style={[globalStyles.bodyRegular, { fontSize: 14 }]}>{meal.name}</Text>
+                                        <Text style={[fontStyles.bodyLight, { fontSize: 14 }]}>{meal.name}</Text>
                                     </Pressable>
                                 ))}
                             </View>
@@ -51,7 +51,7 @@ export default function MealPickerModal({ visible, mealType, meals, onPick, onCr
                     <Pressable onPress={onCreateNew}>
                         <ShadowBox contentBackgroundColor={PAGE.mealPlan.primary[0]} shadowBorderRadius={15}>
                             <View style={{ paddingVertical: 6 }}>
-                                <Text style={[globalStyles.body, { textAlign: 'center' }]}>New Meal</Text>
+                                <Text style={[fontStyles.body, { textAlign: 'center' }]}>New Meal</Text>
                             </View>
                         </ShadowBox>
                     </Pressable>

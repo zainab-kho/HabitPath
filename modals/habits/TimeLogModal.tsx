@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { Modal, Pressable, Text, TextInput, View } from 'react-native';
 
 import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE } from '@/colors';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import { formatMinutesAsTime } from '@/utils/dateUtils';
 
@@ -71,10 +71,10 @@ export default function TimeLogModal({
         >
           {/* header */}
           <View style={{ marginTop: 20, marginBottom: 15 }}>
-            <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 5 }]}>
+            <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 5 }]}>
               {habitName}
             </Text>
-            <Text style={[globalStyles.label, { textAlign: 'center', opacity: 0.6 }]}>
+            <Text style={[fontStyles.label, { textAlign: 'center', opacity: 0.6 }]}>
               LOG TIME
             </Text>
           </View>
@@ -117,7 +117,7 @@ export default function TimeLogModal({
               </View>
             </View>
 
-            <Text style={[globalStyles.label, {
+            <Text style={[fontStyles.label, {
               textAlign: 'center',
               marginTop: 8,
               opacity: 0.5,
@@ -140,14 +140,14 @@ export default function TimeLogModal({
           }}>
             {/* hours */}
             <View style={{ alignItems: 'center', gap: 6 }}>
-              <Text style={[globalStyles.label, { fontSize: 10 }]}>HOURS</Text>
+              <Text style={[fontStyles.label, { fontSize: 10 }]}>HOURS</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <ShadowBox shadowColor={PAGE.habits.primary[1]}>
                   <Pressable
                     onPress={() => setHours(prev => String(Math.max(0, (parseInt(prev) || 0) - 1)))}
                     style={{ paddingVertical: 4, paddingHorizontal: 10 }}
                   >
-                    <Text style={globalStyles.body}>-</Text>
+                    <Text style={fontStyles.body}>-</Text>
                   </Pressable>
                 </ShadowBox>
 
@@ -160,7 +160,7 @@ export default function TimeLogModal({
                     justifyContent: 'center',
                   }}>
                     <TextInput
-                      style={[globalStyles.body, { textAlign: 'center', paddingVertical: 4 }]}
+                      style={[fontStyles.body, { textAlign: 'center', paddingVertical: 4 }]}
                       keyboardType="numeric"
                       value={hours}
                       onChangeText={setHours}
@@ -174,17 +174,17 @@ export default function TimeLogModal({
                     onPress={() => setHours(prev => String((parseInt(prev) || 0) + 1))}
                     style={{ paddingVertical: 4, paddingHorizontal: 10 }}
                   >
-                    <Text style={globalStyles.body}>+</Text>
+                    <Text style={fontStyles.body}>+</Text>
                   </Pressable>
                 </ShadowBox>
               </View>
             </View>
 
-            <Text style={[globalStyles.h2, { marginTop: 16 }]}>:</Text>
+            <Text style={[fontStyles.h2, { marginTop: 16 }]}>:</Text>
 
             {/* minutes */}
             <View style={{ alignItems: 'center', gap: 6 }}>
-              <Text style={[globalStyles.label, { fontSize: 10 }]}>MINUTES</Text>
+              <Text style={[fontStyles.label, { fontSize: 10 }]}>MINUTES</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <ShadowBox shadowColor={PAGE.habits.primary[1]}>
                   <Pressable
@@ -194,7 +194,7 @@ export default function TimeLogModal({
                     })}
                     style={{ paddingVertical: 4, paddingHorizontal: 10 }}
                   >
-                    <Text style={globalStyles.body}>-</Text>
+                    <Text style={fontStyles.body}>-</Text>
                   </Pressable>
                 </ShadowBox>
 
@@ -207,7 +207,7 @@ export default function TimeLogModal({
                     justifyContent: 'center',
                   }}>
                     <TextInput
-                      style={[globalStyles.body, { textAlign: 'center', paddingVertical: 4 }]}
+                      style={[fontStyles.body, { textAlign: 'center', paddingVertical: 4 }]}
                       keyboardType="numeric"
                       value={minutes}
                       onChangeText={setMinutes}
@@ -221,7 +221,7 @@ export default function TimeLogModal({
                     onPress={() => setMinutes(prev => String((parseInt(prev) || 0) + 15))}
                     style={{ paddingVertical: 4, paddingHorizontal: 10 }}
                   >
-                    <Text style={globalStyles.body}>+</Text>
+                    <Text style={fontStyles.body}>+</Text>
                   </Pressable>
                 </ShadowBox>
               </View>
@@ -236,7 +236,7 @@ export default function TimeLogModal({
                 shadowBorderRadius={15}
               >
                 <View style={{ paddingVertical: 6 }}>
-                  <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                  <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                     Cancel
                   </Text>
                 </View>
@@ -249,7 +249,7 @@ export default function TimeLogModal({
                 shadowBorderRadius={15}
               >
                 <View style={{ paddingVertical: 6 }}>
-                  <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                  <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                     Log
                   </Text>
                 </View>

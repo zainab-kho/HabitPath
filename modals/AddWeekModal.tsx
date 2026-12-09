@@ -1,6 +1,6 @@
 // @/components/modals/AddWeekModal.tsx
 import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import React, { useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -134,13 +134,13 @@ export default function AddWeekModal({ visible, weekPlans, onClose, onSave }: Ad
                         borderColor: PAGE.assignments.primary[0],
                     }}
                 >
-                    <Text style={[globalStyles.h2, { marginBottom: 20, textAlign: 'center' }]}>
+                    <Text style={[fontStyles.h2, { marginBottom: 20, textAlign: 'center' }]}>
                         Add Week Plan
                     </Text>
 
                     <ScrollView showsVerticalScrollIndicator={false}>
                         {/* select week */}
-                        <Text style={[globalStyles.label, { marginBottom: 10 }]}>
+                        <Text style={[fontStyles.label, { marginBottom: 10 }]}>
                             SELECT WEEK
                         </Text>
 
@@ -159,7 +159,7 @@ export default function AddWeekModal({ visible, weekPlans, onClose, onSave }: Ad
                         </ShadowBox>
 
                         {/* select days */}
-                        <Text style={[globalStyles.label, { marginBottom: 10 }]}>
+                        <Text style={[fontStyles.label, { marginBottom: 10 }]}>
                             SELECT DAYS
                         </Text>
 
@@ -173,7 +173,7 @@ export default function AddWeekModal({ visible, weekPlans, onClose, onSave }: Ad
                                 }
                             >
                                 <View style={{ paddingVertical: 5 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                                         {selectedDays.length === DAYS.length ? 'Deselect All' : 'Select All'}
                                     </Text>
                                 </View>
@@ -198,7 +198,7 @@ export default function AddWeekModal({ visible, weekPlans, onClose, onSave }: Ad
                                         >
                                             <Text
                                                 style={[
-                                                    globalStyles.bodyRegular,
+                                                    fontStyles.bodyLight,
                                                     {
                                                         textAlign: 'center',
                                                         padding: 5,
@@ -222,7 +222,7 @@ export default function AddWeekModal({ visible, weekPlans, onClose, onSave }: Ad
                                 shadowBorderRadius={15}
                             >
                                 <View style={{ padding: 5 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                                         Cancel
                                     </Text>
                                 </View>
@@ -243,7 +243,7 @@ export default function AddWeekModal({ visible, weekPlans, onClose, onSave }: Ad
                                 shadowBorderRadius={15}
                             >
                                 <View style={{ padding: 5 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                                         Add Week
                                     </Text>
                                 </View>

@@ -6,7 +6,7 @@ import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
 import { CourseWithColor } from '@/hooks/useAssignmentData';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import React, { useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native';
@@ -88,13 +88,13 @@ export function ManageCoursesModal({ visible, courses, onClose, onChanged }: Man
                     }}
                     onPress={(e) => e.stopPropagation()}
                 >
-                    <Text style={[globalStyles.h4, { marginBottom: 10, textAlign: 'center' }]}>
+                    <Text style={[fontStyles.h3, { marginBottom: 10, textAlign: 'center' }]}>
                         Courses
                     </Text>
 
                     <ScrollView showsVerticalScrollIndicator={false}>
                         {courses.length === 0 ? (
-                            <Text style={[globalStyles.bodyRegular, { textAlign: 'center', opacity: 0.5, paddingVertical: 10 }]}>
+                            <Text style={[fontStyles.bodyLight, { textAlign: 'center', opacity: 0.5, paddingVertical: 10 }]}>
                                 No courses yet.
                             </Text>
                         ) : (
@@ -115,11 +115,11 @@ export function ManageCoursesModal({ visible, courses, onClose, onChanged }: Man
                                         gap: 10,
                                     }}>
                                         <View style={{ flex: 1 }}>
-                                            <Text style={globalStyles.bodySmall} numberOfLines={1}>
+                                            <Text style={fontStyles.bodySmall} numberOfLines={1}>
                                                 {course.course_number}
                                             </Text>
                                             {!!course.course_name && (
-                                                <Text style={[globalStyles.bodyRegular, { fontSize: 12, opacity: 0.7 }]} numberOfLines={1}>
+                                                <Text style={[fontStyles.bodyLight, { fontSize: 12, opacity: 0.7 }]} numberOfLines={1}>
                                                     {course.course_name}
                                                 </Text>
                                             )}
@@ -131,7 +131,7 @@ export function ManageCoursesModal({ visible, courses, onClose, onChanged }: Man
                                         >
                                             <ShadowBox contentBackgroundColor={BUTTON_COLORS.Delete} shadowBorderRadius={12} shadowOffset={{ x: 0, y: 1 }}>
                                                 <View style={{ paddingVertical: 4, paddingHorizontal: 12 }}>
-                                                    <Text style={[globalStyles.bodySmall, { fontSize: 12 }]}>
+                                                    <Text style={[fontStyles.bodySmall, { fontSize: 12 }]}>
                                                         {deletingId === course.id ? '…' : 'Delete'}
                                                     </Text>
                                                 </View>

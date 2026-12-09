@@ -3,7 +3,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 
 import { BUTTON_COLORS, PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants/icons';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import { router } from 'expo-router';
 
@@ -78,31 +78,31 @@ export function FloatingActions({
                     >
                         <Pressable onPress={onAddCourse}>
                             <View style={{ padding: 5, borderBottomWidth: 1 }}>
-                                <Text style={globalStyles.body}>Add New Course</Text>
+                                <Text style={fontStyles.body}>Add New Course</Text>
                             </View>
                         </Pressable>
 
                         <Pressable onPress={onManageCourses}>
                             <View style={{ padding: 5, borderBottomWidth: 1 }}>
-                                <Text style={globalStyles.body}>Courses</Text>
+                                <Text style={fontStyles.body}>Courses</Text>
                             </View>
                         </Pressable>
 
                         <Pressable onPress={onAddWeek}>
                             <View style={{ padding: 5, borderBottomWidth: 1 }}>
-                                <Text style={globalStyles.body}>Add New Week</Text>
+                                <Text style={fontStyles.body}>Add New Week</Text>
                             </View>
                         </Pressable>
 
                         <Pressable onPress={() => router.push('/(tabs)/more/assignments/AllAssignments')}>
                             <View style={{ padding: 5, borderBottomWidth: 1 }}>
-                                <Text style={globalStyles.body}>All Assignments</Text>
+                                <Text style={fontStyles.body}>All Assignments</Text>
                             </View>
                         </Pressable>
 
                         <Pressable onPress={onEdit}>
                             <View style={{ paddingTop: 5, paddingHorizontal: 5 }}>
-                                <Text style={globalStyles.body}>Edit</Text>
+                                <Text style={fontStyles.body}>Edit</Text>
                             </View>
                         </Pressable>
 
@@ -152,7 +152,7 @@ export function FloatingActions({
                         <Pressable onPress={onCancel} disabled={isSaving}>
                             <ShadowBox contentBackgroundColor="#f0f0f0">
                                 <View style={{ width: 150, paddingVertical: 6, alignItems: 'center' }}>
-                                    <Text style={globalStyles.body}>Cancel</Text>
+                                    <Text style={fontStyles.body}>Cancel</Text>
                                 </View>
                             </ShadowBox>
                         </Pressable>
@@ -160,7 +160,7 @@ export function FloatingActions({
                         <Pressable onPress={onSave} disabled={isSaving}>
                             <ShadowBox contentBackgroundColor={BUTTON_COLORS.Save}>
                                 <View style={{ width: 150, paddingVertical: 6, alignItems: 'center' }}>
-                                    <Text style={globalStyles.body}>{isSaving ? 'Saving...' : 'Save'}</Text>
+                                    <Text style={fontStyles.body}>{isSaving ? 'Saving...' : 'Save'}</Text>
                                 </View>
                             </ShadowBox>
                         </Pressable>

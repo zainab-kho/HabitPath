@@ -1,4 +1,4 @@
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { BUTTON_COLORS, COLORS, PAGE, REWARD_COLORS } from '@/colors';
 import { lightenColor } from '@/utils';
 import React, { useEffect, useState } from 'react';
@@ -83,7 +83,7 @@ export default function RewardDetailModal({ visible, onClose, reward, onDelete }
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
 
           <View style={{ marginTop: 20 }}>
-            <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 20 }]}>
+            <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 20 }]}>
               Reward Details
             </Text>
           </View>
@@ -104,7 +104,7 @@ export default function RewardDetailModal({ visible, onClose, reward, onDelete }
                       source={SYSTEM_ICONS.reward}
                       style={{ width: 11, height: 11, tintColor: REWARD_COLORS.Points }}
                     />
-                    <Text style={[globalStyles.label, { fontSize: 9, opacity: 1 }]}>
+                    <Text style={[fontStyles.label, { fontSize: 9, opacity: 1 }]}>
                       {reward.costPoints} pts
                     </Text>
                   </View>
@@ -144,7 +144,7 @@ export default function RewardDetailModal({ visible, onClose, reward, onDelete }
             {/* link */}
             {reward.link && (
               <View style={{ marginBottom: 20 }}>
-                <Text style={[globalStyles.label, { marginBottom: 8 }]}>LINK</Text>
+                <Text style={[fontStyles.label, { marginBottom: 8 }]}>LINK</Text>
                 <Pressable onPress={handleOpenLink}>
                   <ShadowBox contentBackgroundColor="#fff" contentBorderRadius={10}>
                     <View style={{
@@ -156,7 +156,7 @@ export default function RewardDetailModal({ visible, onClose, reward, onDelete }
                     }}>
                       <Image source={SYSTEM_ICONS.link} style={{ width: 15, height: 15 }} />
                       <Text
-                        style={[globalStyles.label, { fontSize: 13, opacity: 1, color: '#2563EB', textDecorationLine: 'underline', flex: 1 }]}
+                        style={[fontStyles.label, { fontSize: 13, opacity: 1, color: '#2563EB', textDecorationLine: 'underline', flex: 1 }]}
                         numberOfLines={1}
                       >
                         {reward.link}
@@ -170,9 +170,9 @@ export default function RewardDetailModal({ visible, onClose, reward, onDelete }
             {/* notes */}
             {reward.notes && (
               <View style={{ marginBottom: 20 }}>
-                <Text style={[globalStyles.label, { marginBottom: 8 }]}>NOTES</Text>
+                <Text style={[fontStyles.label, { marginBottom: 8 }]}>NOTES</Text>
                 <View style={styles.notesBox}>
-                  <Text style={[globalStyles.label, { fontSize: 13, lineHeight: 20, opacity: 1 }]}>
+                  <Text style={[fontStyles.label, { fontSize: 13, lineHeight: 20, opacity: 1 }]}>
                     {reward.notes}
                   </Text>
                 </View>
@@ -181,27 +181,27 @@ export default function RewardDetailModal({ visible, onClose, reward, onDelete }
 
             {/* details */}
             <View style={{ marginBottom: 10 }}>
-              <Text style={[globalStyles.label, { marginBottom: 8 }]}>DETAILS</Text>
+              <Text style={[fontStyles.label, { marginBottom: 8 }]}>DETAILS</Text>
               <View style={styles.detailRow}>
-                <Text style={[globalStyles.label, { fontSize: 13 }]}>Added</Text>
-                <Text style={[globalStyles.label, { fontSize: 13, opacity: 1 }]}>{formatRewardDate(reward.dateAdded)}</Text>
+                <Text style={[fontStyles.label, { fontSize: 13 }]}>Added</Text>
+                <Text style={[fontStyles.label, { fontSize: 13, opacity: 1 }]}>{formatRewardDate(reward.dateAdded)}</Text>
               </View>
               {reward.recurring && reward.dateClaimed && (
                 <View style={styles.detailRow}>
-                  <Text style={[globalStyles.label, { fontSize: 13 }]}>Last redeemed</Text>
-                  <Text style={[globalStyles.label, { fontSize: 13, opacity: 1 }]}>{formatRewardDate(reward.dateClaimed)}</Text>
+                  <Text style={[fontStyles.label, { fontSize: 13 }]}>Last redeemed</Text>
+                  <Text style={[fontStyles.label, { fontSize: 13, opacity: 1 }]}>{formatRewardDate(reward.dateClaimed)}</Text>
                 </View>
               )}
               <View style={styles.detailRow}>
-                <Text style={[globalStyles.label, { fontSize: 13 }]}>Cost</Text>
-                <Text style={[globalStyles.label, { fontSize: 13, opacity: 1 }]}>
+                <Text style={[fontStyles.label, { fontSize: 13 }]}>Cost</Text>
+                <Text style={[fontStyles.label, { fontSize: 13, opacity: 1 }]}>
                   ${reward.costDollars.toFixed(2)} ({reward.costPoints} points)
                 </Text>
               </View>
               {reward.isClaimed && reward.dateClaimed && (
                 <View style={styles.detailRow}>
-                  <Text style={[globalStyles.label, { fontSize: 13 }]}>Claimed</Text>
-                  <Text style={[globalStyles.label, { fontSize: 13, opacity: 1 }]}>{formatRewardDate(reward.dateClaimed)}</Text>
+                  <Text style={[fontStyles.label, { fontSize: 13 }]}>Claimed</Text>
+                  <Text style={[fontStyles.label, { fontSize: 13, opacity: 1 }]}>{formatRewardDate(reward.dateClaimed)}</Text>
                 </View>
               )}
             </View>
@@ -212,7 +212,7 @@ export default function RewardDetailModal({ visible, onClose, reward, onDelete }
               style={{ marginVertical: 20, alignSelf: 'center', opacity: 0.6 }}
               hitSlop={8}
             >
-              <Text style={globalStyles.label}>{moreOptions ? 'Less options' : 'More options'}</Text>
+              <Text style={fontStyles.label}>{moreOptions ? 'Less options' : 'More options'}</Text>
             </Pressable>
 
             {moreOptions && (
@@ -220,7 +220,7 @@ export default function RewardDetailModal({ visible, onClose, reward, onDelete }
                 <Pressable onPress={handleEdit} style={{ flex: 1 }}>
                   <ShadowBox contentBackgroundColor={BUTTON_COLORS.Quiet} shadowBorderRadius={15}>
                     <View style={{ paddingVertical: 6 }}>
-                      <Text style={[globalStyles.body, { textAlign: 'center' }]}>Edit</Text>
+                      <Text style={[fontStyles.body, { textAlign: 'center' }]}>Edit</Text>
                     </View>
                   </ShadowBox>
                 </Pressable>
@@ -228,7 +228,7 @@ export default function RewardDetailModal({ visible, onClose, reward, onDelete }
                 <Pressable onPress={handleDelete} style={{ flex: 1 }}>
                   <ShadowBox contentBackgroundColor={BUTTON_COLORS.Delete} shadowBorderRadius={15}>
                     <View style={{ paddingVertical: 6 }}>
-                      <Text style={[globalStyles.body, { textAlign: 'center' }]}>Delete</Text>
+                      <Text style={[fontStyles.body, { textAlign: 'center' }]}>Delete</Text>
                     </View>
                   </ShadowBox>
                 </Pressable>
@@ -240,7 +240,7 @@ export default function RewardDetailModal({ visible, onClose, reward, onDelete }
             <Pressable onPress={onClose} style={{ flex: 1 }}>
               <ShadowBox contentBackgroundColor={PAGE.rewards.primary[0]} shadowBorderRadius={15}>
                 <View style={{ paddingVertical: 6 }}>
-                  <Text style={[globalStyles.body, { textAlign: 'center' }]}>Done</Text>
+                  <Text style={[fontStyles.body, { textAlign: 'center' }]}>Done</Text>
                 </View>
               </ShadowBox>
             </Pressable>

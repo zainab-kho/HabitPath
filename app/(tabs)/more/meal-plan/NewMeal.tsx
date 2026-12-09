@@ -22,7 +22,7 @@ import ShadowBox from '@/ui/ShadowBox';
 
 // constants + styles
 import { BUTTON_COLORS, PAGE } from '@/colors';
-import { formStyles, globalStyles } from '@/styles';
+import { formStyles, fontStyles } from '@/styles';
 
 
 const ACCENT = PAGE.mealPlan.primary[0];
@@ -38,7 +38,7 @@ function FooterButton({ label, color, onPress, disabled }: {
         <Pressable onPress={onPress} disabled={disabled} style={{ flex: 1 }}>
             <ShadowBox contentBackgroundColor={color} shadowBorderRadius={15}>
                 <View style={{ paddingVertical: 6 }}>
-                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>{label}</Text>
+                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>{label}</Text>
                 </View>
             </ShadowBox>
         </Pressable>
@@ -171,10 +171,10 @@ export default function NewMeal() {
                     >
                         {/* name */}
                         <View>
-                            <Text style={[globalStyles.label, { marginBottom: 0 }]}>MEAL NAME</Text>
+                            <Text style={[fontStyles.label, { marginBottom: 0 }]}>MEAL NAME</Text>
                             <TextInput
                                 style={[
-                                    globalStyles.body,
+                                    fontStyles.body,
                                     { borderBottomWidth: 1, borderBottomColor: ACCENT, paddingVertical: 10 },
                                 ]}
                                 placeholder="Enter meal name..."
@@ -189,7 +189,7 @@ export default function NewMeal() {
 
                         {/* meal type. more than one can be picked, but at least one is needed */}
                         <View>
-                            <Text style={[globalStyles.label, { marginBottom: 10 }]}>MEAL TYPE</Text>
+                            <Text style={[fontStyles.label, { marginBottom: 10 }]}>MEAL TYPE</Text>
                             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                                 {typeOptions.map(type => {
                                     const isSelected = mealTypes.includes(type);
@@ -200,7 +200,7 @@ export default function NewMeal() {
                                                 shadowBorderRadius={15}
                                             >
                                                 <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                                    <Text style={globalStyles.bodySmall}>{type}</Text>
+                                                    <Text style={fontStyles.bodySmall}>{type}</Text>
                                                 </View>
                                             </ShadowBox>
                                         </Pressable>
@@ -211,7 +211,7 @@ export default function NewMeal() {
 
                         {/* ingredients. these are what the grocery list is made from */}
                         <View>
-                            <Text style={[globalStyles.label, { marginBottom: 10 }]}>INGREDIENTS (OPTIONAL)</Text>
+                            <Text style={[fontStyles.label, { marginBottom: 10 }]}>INGREDIENTS (OPTIONAL)</Text>
                             <LineListInput
                                 lines={ingredients}
                                 onChange={setIngredients}
@@ -221,10 +221,10 @@ export default function NewMeal() {
 
                         {/* recipe: a link and / or numbered steps */}
                         <View style={{ gap: 10 }}>
-                            <Text style={globalStyles.label}>RECIPE (OPTIONAL)</Text>
+                            <Text style={fontStyles.label}>RECIPE (OPTIONAL)</Text>
                             <TextInput
                                 style={[
-                                    globalStyles.body,
+                                    fontStyles.body,
                                     { borderBottomWidth: 1, borderBottomColor: ACCENT, paddingVertical: 10 },
                                 ]}
                                 placeholder="Paste a link to the recipe..."

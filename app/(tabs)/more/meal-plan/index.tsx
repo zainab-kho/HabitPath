@@ -21,7 +21,7 @@ import PageHeader from '@/ui/PageHeader';
 // constants + styles
 import { PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants/icons';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 
 // components
 import { DayMealPlan } from '@/components/mealPlan/dayMealSection';
@@ -117,7 +117,7 @@ export default function MealPlanPage() {
                 {/* day view already shows the date between the arrows */}
                 {!dayView && (
                     <View style={{ marginBottom: 6 }}>
-                        <Text style={globalStyles.body}>{formatDayLabel(date)}</Text>
+                        <Text style={fontStyles.body}>{formatDayLabel(date)}</Text>
                     </View>
                 )}
 
@@ -167,7 +167,7 @@ export default function MealPlanPage() {
                             style={[styles.viewPill, styles.viewPillLeft, dayView && styles.viewPillActive]}
                             onPress={() => setDayView(true)}
                         >
-                            <Text style={[globalStyles.bodyRegular, styles.viewPillText, dayView && { color: '#000' }]}>
+                            <Text style={[fontStyles.bodyLight, styles.viewPillText, dayView && { color: '#000' }]}>
                                 Day View
                             </Text>
                         </Pressable>
@@ -175,7 +175,7 @@ export default function MealPlanPage() {
                             style={[styles.viewPill, styles.viewPillRight, !dayView && styles.viewPillActive]}
                             onPress={() => setDayView(false)}
                         >
-                            <Text style={[globalStyles.bodyRegular, styles.viewPillText, !dayView && { color: '#000' }]}>
+                            <Text style={[fontStyles.bodyLight, styles.viewPillText, !dayView && { color: '#000' }]}>
                                 Week View
                             </Text>
                         </Pressable>
@@ -186,7 +186,7 @@ export default function MealPlanPage() {
                         <Pressable onPress={() => moveDate(-1)} hitSlop={10}>
                             <Image source={SYSTEM_ICONS.sortLeft} style={styles.navArrow} />
                         </Pressable>
-                        <Text style={globalStyles.body}>
+                        <Text style={fontStyles.body}>
                             {dayView ? formatDayLabel(selectedDate) : formatWeekLabel(weekDates)}
                         </Text>
                         <Pressable onPress={() => moveDate(1)} hitSlop={10}>

@@ -2,7 +2,7 @@
 import { COLORS, PAGE } from '@/colors'
 import { useAuth } from '@/contexts/AuthContext'
 import { passwordPolicyError } from '@/utils/passwordPolicy'
-import { buttonStyles, globalStyles, uiStyles } from '@/styles'
+import { fontStyles, uiStyles } from '@/styles'
 import { AppLinearGradient } from '@/ui/AppLinearGradient'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useRouter } from 'expo-router'
@@ -19,6 +19,7 @@ import {
   TouchableWithoutFeedback,
   View
 } from 'react-native'
+import ShadowBox from '@/ui/ShadowBox'
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -111,19 +112,17 @@ export default function LoginScreen() {
           >
             <View style={{
               backgroundColor: '#fff',
-              borderRadius: 20,
-              padding: 24,
               borderWidth: 1,
-              borderColor: '#000',
+              borderRadius: 20,
+              padding: 30,
             }}>
-              {/* Header with subtitle */}
-              <View style={{ marginBottom: 24, alignItems: 'center' }}>
-                <Text style={[globalStyles.h1, { marginBottom: 8 }]}>
+              {/* header with subtitle */}
+              <View style={{ marginBottom: 25, alignItems: 'center' }}>
+                <Text style={[fontStyles.h1, { marginBottom: 8 }]}>
                   {isSignUp ? 'Create account' : 'Welcome back'}
                 </Text>
-                <Text style={[globalStyles.body, {
+                <Text style={[fontStyles.body, {
                   color: 'rgba(0,0,0,0.6)',
-                  fontSize: 14,
                 }]}>
                   {isSignUp
                     ? 'Start your habit tracking journey'
@@ -131,14 +130,15 @@ export default function LoginScreen() {
                 </Text>
               </View>
 
-              {/* Email field */}
+              {/* email field */}
               <View style={{ gap: 10 }}>
-                <Text style={globalStyles.label}>EMAIL</Text>
+                <Text style={fontStyles.label}>EMAIL</Text>
                 <TextInput
-                  style={[uiStyles.inputField, {
-                    borderColor: PAGE.auth.primary[1],
-                    marginBottom: 15,
-                  }]}
+                  style={[
+                    uiStyles.inputField, {
+                      borderColor: PAGE.auth.primary[1],
+                      marginBottom: 15,
+                    }]}
                   placeholder="you@example.com"
                   placeholderTextColor={COLORS.Placeholder}
                   value={email}
@@ -149,9 +149,9 @@ export default function LoginScreen() {
                 />
               </View>
 
-              {/* Password field */}
+              {/* password field */}
               <View style={{ gap: 10 }}>
-                <Text style={globalStyles.label}>PASSWORD</Text>
+                <Text style={fontStyles.label}>PASSWORD</Text>
                 <TextInput
                   style={[uiStyles.inputField, {
                     borderColor: PAGE.auth.primary[1],
@@ -167,7 +167,7 @@ export default function LoginScreen() {
                 />
               </View>
 
-              {/* Forgot password link - only show for sign in */}
+              {/* forgot password link - only show for sign in */}
               {!isSignUp && (
                 <Pressable
                   onPress={() => router.push('/auth/ForgotPassword')}
@@ -178,20 +178,18 @@ export default function LoginScreen() {
                     opacity: pressed ? 0.6 : 1,
                   })}
                 >
-                  <Text style={{
-                    fontFamily: 'p3',
-                    fontSize: 13,
+                  <Text style={[fontStyles.bodyLightSmall, {
                     color: PAGE.auth.primary[1],
-                  }}>
+                  }]}>
                     Forgot Password?
                   </Text>
                 </Pressable>
               )}
 
-              {/* Confirm password - only show for sign up */}
+              {/* confirm password - only show for sign up */}
               {isSignUp && (
                 <>
-                  <Text style={globalStyles.label}>CONFIRM PASSWORD</Text>
+                  <Text style={fontStyles.label}>CONFIRM PASSWORD</Text>
                   <TextInput
                     style={[uiStyles.inputField, {
                       borderColor: PAGE.auth.primary[1],
@@ -208,40 +206,40 @@ export default function LoginScreen() {
                 </>
               )}
 
-              {/* Main action button */}
-              <Pressable
-                onPress={handleAuth}
-                disabled={loading}
-                style={({ pressed }) => [
-                  buttonStyles.button,
-                  {
-                    backgroundColor: isSignUp ? '#7FD1AE' : '#FED0FF',
-                    width: '100%',
-                    marginTop: 8,
-                    marginBottom: 20,
-                  },
-                  loading && { opacity: 0.5 },
-                  pressed && !loading && { opacity: 0.8 },
-                ]}
+              {/* main action button */}
+              <ShadowBox
+                contentBackgroundColor={isSignUp ? PAGE.auth.primary[1] : PAGE.auth.primary[0]}
+                style={{ width: '100%', marginTop: 8, marginBottom: 20 }}
               >
-                <Text style={[globalStyles.body, { fontSize: 16 }]}>
-                  {loading ? 'Loading...' : isSignUp ? 'Create Account' : 'Sign In'}
-                </Text>
-              </Pressable>
+                <Pressable
+                  onPress={handleAuth}
+                  disabled={loading}
+                  style={({ pressed }) => [
+                    {
+                      alignItems: 'center',
+                      paddingVertical: 8,
+                    },
+                    loading && { opacity: 0.5 },
+                    pressed && !loading && { opacity: 0.8 },
+                  ]}
+                >
+                  <Text style={[fontStyles.body]}>
+                    {loading ? 'Loading...' : isSignUp ? 'Create Account' : 'Sign In'}
+                  </Text>
+                </Pressable>
+              </ShadowBox>
 
-              {/* Toggle between sign in/sign up */}
+              {/* toggle between sign in/sign up */}
               <View style={{
                 paddingTop: 20,
                 borderTopWidth: 1,
                 borderTopColor: 'rgba(0,0,0,0.1)',
               }}>
                 <Text
-                  style={{
-                    fontFamily: 'p3',
-                    fontSize: 14,
+                  style={[fontStyles.bodyLight, {
                     color: 'rgba(0,0,0,0.6)',
                     textAlign: 'center',
-                  }}
+                  }]}
                 >
                   {isSignUp ? 'Already have an account?' : "Don't have an account?"}
                 </Text>
@@ -253,12 +251,10 @@ export default function LoginScreen() {
                   })}
                 >
                   <Text
-                    style={{
+                    style={[fontStyles.body, {
                       color: PAGE.auth.primary[1],
-                      fontFamily: 'p1',
-                      fontSize: 16,
                       textAlign: 'center',
-                    }}
+                    }]}
                   >
                     {isSignUp ? 'Sign In' : 'Sign Up'}
                   </Text>

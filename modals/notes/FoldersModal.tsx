@@ -5,7 +5,7 @@ import { GestureHandlerRootView, ScrollView as GHScrollView } from 'react-native
 
 import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants/icons';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { Note, NoteFolder } from '@/types/Note';
 import ShadowBox from '@/ui/ShadowBox';
 
@@ -88,7 +88,7 @@ export default function FoldersModal({
                     <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
 
                         <View style={{ marginTop: 20 }}>
-                            <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 16 }]}>
+                            <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 16 }]}>
                                 {assignMode ? 'Add to Folder' : 'Folders'}
                             </Text>
                         </View>
@@ -159,7 +159,7 @@ export default function FoldersModal({
                                         onPress={() => onSelectFolder(null)}
                                         style={styles.bottomButton}
                                     >
-                                        <Text style={globalStyles.bodySmall}>No folder</Text>
+                                        <Text style={fontStyles.bodySmall}>No folder</Text>
                                     </Pressable>
                                 </ShadowBox>
                             )}
@@ -174,7 +174,7 @@ export default function FoldersModal({
                                     <Pressable onPress={onOpenDeleted} style={styles.bottomButton}>
                                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                                             <Image source={SYSTEM_ICONS.trash} style={{ width: 15, height: 15, opacity: 0.7 }} />
-                                            <Text style={globalStyles.bodySmall}>
+                                            <Text style={fontStyles.bodySmall}>
                                                 Deleted notes{deletedCount > 0 ? ` (${deletedCount})` : ''}
                                             </Text>
                                         </View>
@@ -210,7 +210,7 @@ export default function FoldersModal({
                                     <Pressable onPress={() => setAddingFolder(true)} style={styles.bottomButton}>
                                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                                             <Image source={SYSTEM_ICONS.plus} style={{ width: 15, height: 15, opacity: 0.7 }} />
-                                            <Text style={globalStyles.bodySmall}>Add new folder</Text>
+                                            <Text style={fontStyles.bodySmall}>Add new folder</Text>
                                         </View>
                                     </Pressable>
                                 </ShadowBox>

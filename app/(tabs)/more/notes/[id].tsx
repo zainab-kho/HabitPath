@@ -11,7 +11,7 @@ import {
 import { TASKLIST_BACKSPACE_FIX_JS } from "@/lib/editor/taskListBackspaceFix";
 import { getCachedNote, upsertCachedNote } from "@/lib/notes/notesCache";
 import { createNote, getNote, updateNoteContent } from "@/lib/supabase/queries/notes";
-import { globalStyles } from "@/styles";
+import { fontStyles } from "@/styles";
 import { AppLinearGradient } from "@/ui/AppLinearGradient";
 import { NoteToolbar } from "@/ui/NoteToolbar";
 import PageContainer from "@/ui/PageContainer";
@@ -245,7 +245,7 @@ function NoteEditor({
                     {/* date / time pill — last edited; tap to dismiss the keyboard */}
                     <Pressable onPress={dismissKeyboard} style={styles.topDismiss}>
                         <View style={styles.datePill}>
-                            <Text style={[globalStyles.bodyRegular, { fontSize: 13 }]}>
+                            <Text style={[fontStyles.bodyLight, { fontSize: 13 }]}>
                                 {localDate}  •  {localTime}
                             </Text>
                         </View>

@@ -13,7 +13,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE, REWARD_COLORS } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants/icons';
 import ShadowBox from '@/ui/ShadowBox';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { HabitWithStatus } from '@/hooks/useHabits';
 import { saveHabitStartDate, saveTempSelectedDays } from '@/hooks/useDailyHabitOverrides';
 import { getWeekDatesForDate, getHabitDate, parseLocalDate, formatLocalDate, daysBetween } from '@/utils/dateUtils';
@@ -233,10 +233,10 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                 >
                     {/* header */}
                     <View style={{ paddingTop: 20, paddingBottom: 12, paddingHorizontal: 20 }}>
-                        <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 4 }]}>
+                        <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 4 }]}>
                             {habit.name}
                         </Text>
-                        <Text style={[globalStyles.label, { textAlign: 'center', opacity: 0.5, textTransform: 'uppercase' }]}>
+                        <Text style={[fontStyles.label, { textAlign: 'center', opacity: 0.5, textTransform: 'uppercase' }]}>
                             {frequencyLabel}
                         </Text>
                     </View>
@@ -304,19 +304,19 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                     <View style={{ paddingHorizontal: 20, paddingVertical: 14, gap: 12 }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                             <Image source={SYSTEM_ICONS.stats} style={{ width: ICON_SIZE, height: ICON_SIZE, tintColor: ICON_TINT }} />
-                            <Text style={[globalStyles.body, { fontSize: 14, opacity: 0.7 }]}>
+                            <Text style={[fontStyles.body, { fontSize: 14, opacity: 0.7 }]}>
                                 {formatLastCompleted(habit.completionHistory?.length ? [...habit.completionHistory].sort().at(-1) : undefined)}
                             </Text>
                         </View>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                             <Image source={SYSTEM_ICONS.calendar} style={{ width: ICON_SIZE, height: ICON_SIZE, tintColor: ICON_TINT }} />
-                            <Text style={[globalStyles.body, { fontSize: 14, opacity: 0.7 }]}>
+                            <Text style={[fontStyles.body, { fontSize: 14, opacity: 0.7 }]}>
                                 {getNextAssignedDate(habit, resetHour, resetMin)}
                             </Text>
                         </View>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                             <Image source={SYSTEM_ICONS.repeat} style={{ width: ICON_SIZE, height: ICON_SIZE, tintColor: ICON_TINT }} />
-                            <Text style={[globalStyles.body, { fontSize: 14, opacity: 0.7 }]}>
+                            <Text style={[fontStyles.body, { fontSize: 14, opacity: 0.7 }]}>
                                 {frequencyLabel}
                                 {habit.selectedDays && habit.selectedDays.length > 0 && habit.selectedDays.length < 7
                                     ? `  ·  ${daysLabel}`
@@ -337,7 +337,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                     onPress={() => { onUndoIncrement(habit.id); onClose(); }}
                                     style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}
                                 >
-                                    <Text style={globalStyles.body}>Undo Increment</Text>
+                                    <Text style={fontStyles.body}>Undo Increment</Text>
                                 </Pressable>
                             </ShadowBox>
                         </View>
@@ -348,7 +348,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                         onPress={() => setShowMore(!showMore)}
                         style={{ alignSelf: 'center', paddingVertical: 8, marginBottom: showMore ? 15 : 0 }}
                     >
-                        <Text style={[globalStyles.bodyRegular, { fontSize: 13, opacity: 0.5 }]}>
+                        <Text style={[fontStyles.bodyLight, { fontSize: 13, opacity: 0.5 }]}>
                             {showMore ? 'Less options' : 'More options'}
                         </Text>
                     </Pressable>
@@ -373,7 +373,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                         <Image source={SYSTEM_ICONS.write} style={{ width: ICON_SIZE, height: ICON_SIZE }} />
                                     </View>
                                 </ShadowBox>
-                                <Text style={[globalStyles.label, { fontSize: 10, opacity: 0.6 }]}>Edit</Text>
+                                <Text style={[fontStyles.label, { fontSize: 10, opacity: 0.6 }]}>Edit</Text>
                             </Pressable>
                             <Pressable onPress={handleDuplicate} style={{ alignItems: 'center', gap: 6 }}>
                                 <ShadowBox
@@ -386,7 +386,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                         <Image source={SYSTEM_ICONS.duplicate} style={{ width: ICON_SIZE, height: ICON_SIZE }} />
                                     </View>
                                 </ShadowBox>
-                                <Text style={[globalStyles.label, { fontSize: 10, opacity: 0.6 }]}>Duplicate</Text>
+                                <Text style={[fontStyles.label, { fontSize: 10, opacity: 0.6 }]}>Duplicate</Text>
                             </Pressable>
                             <Pressable onPress={handleArchive} style={{ alignItems: 'center', gap: 6 }}>
                                 <ShadowBox
@@ -399,7 +399,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                         <Image source={SYSTEM_ICONS.archive} style={{ width: ICON_SIZE, height: ICON_SIZE }} />
                                     </View>
                                 </ShadowBox>
-                                <Text style={[globalStyles.label, { fontSize: 10, opacity: 0.6 }]}>Archive</Text>
+                                <Text style={[fontStyles.label, { fontSize: 10, opacity: 0.6 }]}>Archive</Text>
                             </Pressable>
                             <Pressable onPress={handleDelete} style={{ alignItems: 'center', gap: 6 }}>
                                 <ShadowBox
@@ -412,7 +412,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                         <Image source={SYSTEM_ICONS.trash} style={{ width: ICON_SIZE, height: ICON_SIZE }} />
                                     </View>
                                 </ShadowBox>
-                                <Text style={[globalStyles.label, { fontSize: 10, opacity: 0.6 }]}>Delete</Text>
+                                <Text style={[fontStyles.label, { fontSize: 10, opacity: 0.6 }]}>Delete</Text>
                             </Pressable>
                         </View>
                     )}
@@ -426,7 +426,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                         contentBackgroundColor={BUTTON_COLORS.Quiet}
                                     >
                                         <View style={{ paddingVertical: 5, paddingHorizontal: 10, alignItems: 'center' }}>
-                                            <Text style={[globalStyles.body, { fontSize: 14 }]}>
+                                            <Text style={[fontStyles.body, { fontSize: 14 }]}>
                                                 {habit.tempSelectedDays && habit.tempSelectedDaysWeek
                                                     ? `Moved to ${formatSelectedDays(habit.tempSelectedDays)} this week. Change date?`
                                                     : 'Move to a different day this week'}
@@ -436,7 +436,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                 </Pressable>
                             ) : (
                                 <View style={{ gap: 20, marginTop: 10 }}>
-                                    <Text style={[globalStyles.label, { fontSize: 10, opacity: 0.5, textAlign: 'center', textTransform: 'uppercase' }]}>
+                                    <Text style={[fontStyles.label, { fontSize: 10, opacity: 0.5, textAlign: 'center', textTransform: 'uppercase' }]}>
                                         Do it this week on:
                                     </Text>
                                     <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 8 }}>
@@ -470,7 +470,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                                         shadowColor={isOriginal ? '#000' : COLORS.Accent}
                                                     >
                                                         <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                                            <Text style={[globalStyles.bodySmall, { fontSize: 13 }]}>
+                                                            <Text style={[fontStyles.bodySmall, { fontSize: 13 }]}>
                                                                 {DAY_ABBREV[day]}
                                                             </Text>
                                                         </View>
@@ -487,7 +487,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                                         shadowColor={COLORS.Accent}
                                         >
                                             <View style={{ paddingVertical: 5, paddingHorizontal: 16, alignItems: 'center' }}>
-                                                <Text style={[globalStyles.body, { fontSize: 13 }]}>Cancel</Text>
+                                                <Text style={[fontStyles.body, { fontSize: 13 }]}>Cancel</Text>
                                             </View>
                                         </ShadowBox>
                                     </Pressable>
@@ -504,7 +504,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                 <Pressable onPress={() => setMovingDay(true)}>
                                     <ShadowBox contentBackgroundColor={BUTTON_COLORS.Quiet}>
                                         <View style={{ paddingVertical: 5, paddingHorizontal: 10, alignItems: 'center' }}>
-                                            <Text style={[globalStyles.body, { fontSize: 14 }]}>
+                                            <Text style={[fontStyles.body, { fontSize: 14 }]}>
                                                 Move to a different day
                                             </Text>
                                         </View>
@@ -512,7 +512,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                 </Pressable>
                             ) : (
                                 <View style={{ gap: 20, marginTop: 10 }}>
-                                    <Text style={[globalStyles.label, { fontSize: 10, opacity: 0.5, textAlign: 'center', textTransform: 'uppercase' }]}>
+                                    <Text style={[fontStyles.label, { fontSize: 10, opacity: 0.5, textAlign: 'center', textTransform: 'uppercase' }]}>
                                         Do it on:
                                     </Text>
                                     <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 8 }}>
@@ -543,7 +543,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                                             shadowColor={isCurrent ? '#000' : COLORS.Accent}
                                                         >
                                                             <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                                                <Text style={[globalStyles.bodySmall, { fontSize: 13 }]}>
+                                                                <Text style={[fontStyles.bodySmall, { fontSize: 13 }]}>
                                                                     {DAY_ABBREV[day]}
                                                                 </Text>
                                                             </View>
@@ -561,7 +561,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                             shadowColor={COLORS.Accent}
                                         >
                                             <View style={{ paddingVertical: 5, paddingHorizontal: 16, alignItems: 'center' }}>
-                                                <Text style={[globalStyles.body, { fontSize: 13 }]}>Cancel</Text>
+                                                <Text style={[fontStyles.body, { fontSize: 13 }]}>Cancel</Text>
                                             </View>
                                         </ShadowBox>
                                     </Pressable>
@@ -578,7 +578,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                 <Pressable onPress={() => setMovingDay(true)}>
                                     <ShadowBox contentBackgroundColor={BUTTON_COLORS.Quiet}>
                                         <View style={{ paddingVertical: 5, paddingHorizontal: 10, alignItems: 'center' }}>
-                                            <Text style={[globalStyles.body, { fontSize: 14 }]}>
+                                            <Text style={[fontStyles.body, { fontSize: 14 }]}>
                                                 Move to a different day
                                             </Text>
                                         </View>
@@ -586,7 +586,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                 </Pressable>
                             ) : (
                                 <View style={{ gap: 20, marginTop: 10 }}>
-                                    <Text style={[globalStyles.label, { fontSize: 10, opacity: 0.5, textAlign: 'center', textTransform: 'uppercase' }]}>
+                                    <Text style={[fontStyles.label, { fontSize: 10, opacity: 0.5, textAlign: 'center', textTransform: 'uppercase' }]}>
                                         Repeat every {habit.customInterval ?? 1} days from:
                                     </Text>
                                     <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 8 }}>
@@ -627,7 +627,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                                             shadowColor={isCurrent ? '#000' : COLORS.Accent}
                                                         >
                                                             <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                                                <Text style={[globalStyles.bodySmall, { fontSize: 13 }]}>
+                                                                <Text style={[fontStyles.bodySmall, { fontSize: 13 }]}>
                                                                     {DAY_ABBREV[day]}
                                                                 </Text>
                                                             </View>
@@ -645,7 +645,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                                             shadowColor={COLORS.Accent}
                                         >
                                             <View style={{ paddingVertical: 5, paddingHorizontal: 16, alignItems: 'center' }}>
-                                                <Text style={[globalStyles.body, { fontSize: 13 }]}>Cancel</Text>
+                                                <Text style={[fontStyles.body, { fontSize: 13 }]}>Cancel</Text>
                                             </View>
                                         </ShadowBox>
                                     </Pressable>

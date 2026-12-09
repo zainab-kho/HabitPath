@@ -8,7 +8,7 @@ import { GestureHandlerRootView, ScrollView as GHScrollView } from 'react-native
 import { ASSIGNMENT_TYPE_COLORS, BUTTON_COLORS, COLORS, PAGE, PROGRESS_COLORS } from '@/colors';
 import { ASSIGNMENT_PROGRESS, ASSIGNMENT_TYPES } from '@/constants/assignments';
 import { supabase } from '@/lib/supabase';
-import { globalStyles, uiStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import { Course } from '@/types/Course';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
@@ -206,7 +206,7 @@ export default function NewAssignment() {
                         borderRadius: 20,
                         padding: 30,
                     }}>
-                        <Text style={[globalStyles.label, { marginBottom: 10 }]}>
+                        <Text style={[fontStyles.label, { marginBottom: 10 }]}>
                             ASSIGNMENT NAME
                         </Text>
 
@@ -225,7 +225,7 @@ export default function NewAssignment() {
                         />
 
                         {/* COURSE DROPDOWN */}
-                        {/* <Text style={[globalStyles.label, { marginBottom: 10 }]}>
+                        {/* <Text style={[fontStyles.label, { marginBottom: 10 }]}>
                             COURSE
                         </Text> */}
 
@@ -241,7 +241,7 @@ export default function NewAssignment() {
                                 <Text
                                     numberOfLines={1}
                                     ellipsizeMode="tail"
-                                    style={globalStyles.body}
+                                    style={fontStyles.body}
                                 >
                                     {selectedCourse
                                         ? `${selectedCourse.course_number}`
@@ -251,7 +251,7 @@ export default function NewAssignment() {
                         </ShadowBox>
 
                         {/* TYPE DROPDOWN */}
-                        <Text style={[globalStyles.label, { marginBottom: 10 }]}>
+                        <Text style={[fontStyles.label, { marginBottom: 10 }]}>
                             TYPE
                         </Text>
 
@@ -286,7 +286,7 @@ export default function NewAssignment() {
                                         }
                                     >
                                         <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                            <Text style={globalStyles.bodySmall}>{assignmentType}</Text>
+                                            <Text style={fontStyles.bodySmall}>{assignmentType}</Text>
                                         </View>
                                     </ShadowBox>
                                 </Pressable>
@@ -295,7 +295,7 @@ export default function NewAssignment() {
 
 
                         {/* PROGRESS DROPDOWN */}
-                        <Text style={[globalStyles.label, { marginBottom: 10 }]}>
+                        <Text style={[fontStyles.label, { marginBottom: 10 }]}>
                             PROGRESS
                         </Text>
 
@@ -330,7 +330,7 @@ export default function NewAssignment() {
                                         }
                                     >
                                         <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                            <Text style={globalStyles.bodySmall}>{progressOption}</Text>
+                                            <Text style={fontStyles.bodySmall}>{progressOption}</Text>
                                         </View>
                                     </ShadowBox>
                                 </Pressable>
@@ -339,7 +339,7 @@ export default function NewAssignment() {
 
 
                         {/* DUE DATE */}
-                        <Text style={[globalStyles.label, { marginBottom: 10 }]}>
+                        <Text style={[fontStyles.label, { marginBottom: 10 }]}>
                             DUE DATE
                         </Text>
 
@@ -371,7 +371,7 @@ export default function NewAssignment() {
                             alignItems: 'center',
                             marginBottom: 10,
                         }}>
-                            <Text style={globalStyles.bodySmall}>Add due time?</Text>
+                            <Text style={fontStyles.bodySmall}>Add due time?</Text>
                             <Switch
                                 value={hasDueTime}
                                 onValueChange={setHasDueTime}
@@ -389,7 +389,7 @@ export default function NewAssignment() {
                                     <Pressable
                                         onPress={() => setShowTimePicker(prev => !prev)}
                                         style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}>
-                                        <Text style={globalStyles.body}>
+                                        <Text style={fontStyles.body}>
                                             {hour}:{minute} {meridiem}
                                         </Text>
                                     </Pressable>
@@ -410,7 +410,7 @@ export default function NewAssignment() {
                             <Pressable onPress={() => router.back()} style={{ flex: 1, maxWidth: 100 }}>
                                 <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={20}>
                                     <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                        <Text style={globalStyles.body}>Cancel</Text>
+                                        <Text style={fontStyles.body}>Cancel</Text>
                                     </View>
                                 </ShadowBox>
                             </Pressable>
@@ -419,7 +419,7 @@ export default function NewAssignment() {
                                 <Pressable onPress={handleDelete} style={{ flex: 1, maxWidth: 100 }}>
                                     <ShadowBox contentBackgroundColor={BUTTON_COLORS.Delete} shadowBorderRadius={20}>
                                         <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                            <Text style={globalStyles.body}>Delete</Text>
+                                            <Text style={fontStyles.body}>Delete</Text>
                                         </View>
                                     </ShadowBox>
                                 </Pressable>
@@ -432,7 +432,7 @@ export default function NewAssignment() {
                             >
                                 <ShadowBox contentBackgroundColor={BUTTON_COLORS.Save} shadowBorderRadius={20}>
                                     <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                        <Text style={globalStyles.body}>
+                                        <Text style={fontStyles.body}>
                                             {isSaving ? 'Saving...' : 'Save'}
                                         </Text>
                                     </View>
@@ -454,7 +454,7 @@ export default function NewAssignment() {
                             <Pressable style={pickerModal.card} onPress={(e) => e.stopPropagation()}>
 
                                 <View style={{ marginTop: 20 }}>
-                                    <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 16 }]}>
+                                    <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 16 }]}>
                                         Select Course
                                     </Text>
                                 </View>
@@ -481,7 +481,7 @@ export default function NewAssignment() {
                                                     shadowColor={isSelected ? '#000' : PAGE.assignments.primary[1]}
                                                 >
                                                     <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
-                                                        <Text numberOfLines={1} ellipsizeMode="tail" style={globalStyles.bodySmall}>
+                                                        <Text numberOfLines={1} ellipsizeMode="tail" style={fontStyles.bodySmall}>
                                                             {course.course_number} - {course.course_name}
                                                         </Text>
                                                     </View>

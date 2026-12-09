@@ -30,7 +30,7 @@ import ShadowBox from '@/ui/ShadowBox';
 // constants + styles
 import { PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants/icons';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 
 const ACCENT = PAGE.mealPlan.primary[0];
 const NEW_MEAL_PATH = '/(tabs)/more/meal-plan/NewMeal';
@@ -161,8 +161,8 @@ export default function MealsPage() {
                             <View style={styles.mealRow}>
                                 {/* tap the meal to edit it */}
                                 <Pressable style={{ flex: 1 }} onPress={() => openEditMeal(meal)}>
-                                    <Text style={[globalStyles.body, {marginBottom: 5}]}>{meal.name}</Text>
-                                    <Text style={globalStyles.label}>
+                                    <Text style={[fontStyles.body, {marginBottom: 5}]}>{meal.name}</Text>
+                                    <Text style={fontStyles.label}>
                                         {meal.mealTypes.join(' · ').toUpperCase()}
                                         {meal.ingredients.length > 0 &&
                                             `  ·  ${meal.ingredients.length} INGREDIENT${meal.ingredients.length === 1 ? '' : 'S'}`}
@@ -189,7 +189,7 @@ export default function MealsPage() {
 
                 {/* the sections on each day of the plan: drag to reorder, remove, or add your own */}
                 <View style={{ marginBottom: 20 }}>
-                    <Text style={[globalStyles.label, { marginBottom: 10 }]}>SECTIONS ON YOUR MEAL PLAN</Text>
+                    <Text style={[fontStyles.label, { marginBottom: 10 }]}>SECTIONS ON YOUR MEAL PLAN</Text>
 
                     <View style={styles.sectionsBox}>
                         {/* hold the ≡ handle and drag to reorder */}
@@ -204,7 +204,7 @@ export default function MealsPage() {
                                         <Text style={styles.dragHandle}>≡</Text>
                                     </Sortable.Handle>
 
-                                    <Text style={[globalStyles.bodySmall, { flex: 1 }]} numberOfLines={1}>{section}</Text>
+                                    <Text style={[fontStyles.bodySmall, { flex: 1 }]} numberOfLines={1}>{section}</Text>
 
                                     <Pressable onPress={() => removeSection(section)} disabled={sections.length === 1} hitSlop={6}>
                                         <Text style={[styles.sectionAction, sections.length === 1 && { opacity: 0.2 }]}>✕</Text>
@@ -226,7 +226,7 @@ export default function MealsPage() {
                         {/* type your own, like "Work break" */}
                         <View style={styles.addSectionRow}>
                             <TextInput
-                                style={[globalStyles.bodySmall, { flex: 1, paddingVertical: 6 }]}
+                                style={[fontStyles.bodySmall, { flex: 1, paddingVertical: 6 }]}
                                 placeholder="Add your own, like Work break..."
                                 placeholderTextColor="rgba(0,0,0,0.4)"
                                 value={newSectionName}
@@ -238,7 +238,7 @@ export default function MealsPage() {
                                 selectionColor={PAGE.mealPlan.primary[1]}
                             />
                             <Pressable onPress={() => addSection(newSectionName)} hitSlop={8}>
-                                <Text style={[globalStyles.h2, { opacity: newSectionName.trim() ? 1 : 0.3 }]}>+</Text>
+                                <Text style={[fontStyles.h2, { opacity: newSectionName.trim() ? 1 : 0.3 }]}>+</Text>
                             </Pressable>
                         </View>
                     </View>
@@ -248,14 +248,14 @@ export default function MealsPage() {
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
                             {suggestedSections.map(type => (
                                 <Pressable key={type} style={styles.suggestionChip} onPress={() => addSection(type)}>
-                                    <Text style={[globalStyles.bodyRegular, { fontSize: 13 }]}>+ {type}</Text>
+                                    <Text style={[fontStyles.bodyLight, { fontSize: 13 }]}>+ {type}</Text>
                                 </Pressable>
                             ))}
                         </View>
                     )}
                 </View>
 
-                <Text style={[globalStyles.label, { marginBottom: 10 }]}>SAVED MEALS</Text>
+                <Text style={[fontStyles.label, { marginBottom: 10 }]}>SAVED MEALS</Text>
                 {renderMeals()}
             </PageContainer>
             </GestureHandlerRootView>

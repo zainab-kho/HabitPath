@@ -1,6 +1,6 @@
 // @/components/ui/SimpleCalendar.tsx
 import { SYSTEM_ICONS } from '@/constants/icons';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { formatLocalDate, getWeekDatesForDate, getWeekStartDow } from '@/utils/dateUtils';
 import React, { useMemo, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
@@ -117,7 +117,7 @@ export default function SimpleCalendar({ selectedDate, onSelectDate, selectedDat
                         style={{ width: 20, height: 20 }}
                     />
                 </Pressable>
-                <Text style={globalStyles.body}>{monthName}</Text>
+                <Text style={fontStyles.body}>{monthName}</Text>
                 <Pressable onPress={nextMonth} style={{ padding: 8 }}>
                     <Image
                         source={SYSTEM_ICONS.sortRight}
@@ -132,7 +132,7 @@ export default function SimpleCalendar({ selectedDate, onSelectDate, selectedDat
                     ['S', 'M', 'T', 'W', 'T', 'F', 'S'][(weekStartDow + i) % 7]
                 ).map((day, i) => (
                     <View key={i} style={{ flex: 1, alignItems: 'center' }}>
-                        <Text style={[globalStyles.label, { fontSize: 11, opacity: 0.6 }]}>
+                        <Text style={[fontStyles.label, { fontSize: 11, opacity: 0.6 }]}>
                             {day}
                         </Text>
                     </View>
@@ -197,7 +197,7 @@ export default function SimpleCalendar({ selectedDate, onSelectDate, selectedDat
                             >
                                 <Text
                                     style={[
-                                        globalStyles.bodyRegular,
+                                        fontStyles.bodyLight,
                                         { fontSize: 13 },
                                         selected && { fontWeight: 'bold' },
                                         disabled && { opacity: 0.25 },

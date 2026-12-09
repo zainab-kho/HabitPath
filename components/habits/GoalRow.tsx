@@ -8,7 +8,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { COLORS, HABIT_COLORS, REWARD_COLORS } from '@/colors';
 import { HABIT_ICONS, SYSTEM_ICONS } from '@/constants/icons';
-import { globalStyles, uiStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import { Habit } from '@/types/Habit';
 import ShadowBox from '@/ui/ShadowBox';
 import { formatDisplayDateString, formatLocalDate, parseLocalDate } from '@/utils/dateUtils';
@@ -75,7 +75,7 @@ export default function GoalRow({ habit, onPress, nextDate, todayStr }: GoalRowP
                     </View>
 
                     <View style={styles.textSection}>
-                        <Text style={[globalStyles.body, { fontSize: 15 }]}>{habit.name}</Text>
+                        <Text style={[fontStyles.body, { fontSize: 15 }]}>{habit.name}</Text>
 
                         <View style={styles.badgesRow}>
                             {/* unscheduled habits live on the inbox page */}

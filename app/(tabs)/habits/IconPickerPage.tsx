@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PAGE } from '@/colors';
 import { HabitIcon, ICON_CATEGORIES } from '@/constants/icons';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
@@ -73,7 +73,7 @@ export default function IconPickerPage() {
                             }}
                         >
                             <Text style={[
-                                globalStyles.body,
+                                fontStyles.body,
                                 styles.tabText,
                                 { opacity: activeTab === index ? 1 : 0.4 },
                             ]}>

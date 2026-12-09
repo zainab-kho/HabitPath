@@ -27,7 +27,7 @@ import { Reward } from '@/types/Reward';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import EmptyStateView from '@/ui/EmptyStateView';
 import { lightenColor } from '@/utils';
@@ -246,7 +246,7 @@ export default function RewardsPage() {
                             <ShadowBox shadowColor={PAGE.rewards.primary[0]}>
                                 <View style={s.statsCard}>
 
-                                    <Text style={[globalStyles.body, { marginBottom: 15, alignSelf: 'center' }]}>
+                                    <Text style={[fontStyles.body, { marginBottom: 15, alignSelf: 'center' }]}>
                                         Points Summary
                                     </Text>
                                     <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
@@ -260,11 +260,11 @@ export default function RewardsPage() {
                                             >
                                                 <View style={[s.statBadge]}>
                                                     <Image source={SYSTEM_ICONS.reward} style={{ width: 15, height: 15, tintColor: REWARD_COLORS.Points }} />
-                                                    <Text style={globalStyles.body}>{availablePoints}</Text>
+                                                    <Text style={fontStyles.body}>{availablePoints}</Text>
                                                 </View>
                                             </ShadowBox>
 
-                                            <Text style={[globalStyles.label, { fontSize: 11 }]}>AVAILABLE</Text>
+                                            <Text style={[fontStyles.label, { fontSize: 11 }]}>AVAILABLE</Text>
                                         </Pressable>
 
                                         {/* total */}
@@ -276,10 +276,10 @@ export default function RewardsPage() {
                                             >
                                                 <View style={[s.statBadge]}>
                                                     <Image source={SYSTEM_ICONS.reward} style={{ width: 15, height: 15, tintColor: REWARD_COLORS.Points }} />
-                                                    <Text style={globalStyles.body}>{totalEarnedAllTime}</Text>
+                                                    <Text style={fontStyles.body}>{totalEarnedAllTime}</Text>
                                                 </View>
                                             </ShadowBox>
-                                            <Text style={[globalStyles.label, { fontSize: 11 }]}>TOTAL</Text>
+                                            <Text style={[fontStyles.label, { fontSize: 11 }]}>TOTAL</Text>
                                         </Pressable>
 
                                         {/* redeemed */}
@@ -291,10 +291,10 @@ export default function RewardsPage() {
                                             >
                                                 <View style={[s.statBadge]}>
                                                     <Image source={SYSTEM_ICONS.reward} style={{ width: 15, height: 15, tintColor: REWARD_COLORS.Points }} />
-                                                    <Text style={globalStyles.body}>{redeemedPoints}</Text>
+                                                    <Text style={fontStyles.body}>{redeemedPoints}</Text>
                                                 </View>
                                             </ShadowBox>
-                                            <Text style={[globalStyles.label, { fontSize: 11 }]}>REDEEMED</Text>
+                                            <Text style={[fontStyles.label, { fontSize: 11 }]}>REDEEMED</Text>
                                         </Pressable>
                                     </View>
                                 </View>
@@ -314,7 +314,7 @@ export default function RewardsPage() {
                             ) : (
                                 <>
                             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 15 }}>
-                                <Text style={globalStyles.body}>My Wishlist ({unclaimedRewards.length})</Text>
+                                <Text style={fontStyles.body}>My Wishlist ({unclaimedRewards.length})</Text>
                             </View>
 
                             <View style={{marginBottom: 50}}>
@@ -340,7 +340,7 @@ export default function RewardsPage() {
                                                                     source={SYSTEM_ICONS.reward}
                                                                     style={{ width: 11, height: 11, tintColor: REWARD_COLORS.Points }}
                                                                 />
-                                                                <Text style={[globalStyles.label, { fontSize: 9, opacity: 1 }]}>
+                                                                <Text style={[fontStyles.label, { fontSize: 9, opacity: 1 }]}>
                                                                     {reward.costPoints} pts
                                                                 </Text>
                                                             </View>
@@ -393,7 +393,7 @@ export default function RewardsPage() {
                                                         shadowBorderRadius={100}
                                                     >
                                                         <View style={{ paddingVertical: 7, paddingHorizontal: 10, alignItems: 'center' }}>
-                                                            <Text style={[globalStyles.label, { fontSize: 11, opacity: 1, color: '#000' }]}>
+                                                            <Text style={[fontStyles.label, { fontSize: 11, opacity: 1, color: '#000' }]}>
                                                                 {canAfford ? 'Redeem' : `Need ${reward.costPoints - availablePoints} more`}
                                                             </Text>
                                                         </View>

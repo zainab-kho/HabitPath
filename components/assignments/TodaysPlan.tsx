@@ -5,7 +5,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { BUTTON_COLORS, PAGE, PROGRESS_COLORS } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants/icons';
 import { AssignmentWithCourse } from '@/hooks/useAssignmentData';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { formatLocalDate, getTodayWeekday } from '@/utils/dateUtils';
 
 interface TodaysPlanProps {
@@ -57,7 +57,7 @@ export function TodaysPlan({ assignments, editMode, onDelete, onStatusPress }: T
       overflow: 'hidden',
     }}>
       <View style={{ margin: 7, alignItems: 'center' }}>
-        <Text style={globalStyles.h4}>{getTodayWeekday()}</Text>
+        <Text style={fontStyles.h3}>{getTodayWeekday()}</Text>
       </View>
 
       {assignments.map(a => {
@@ -80,7 +80,7 @@ export function TodaysPlan({ assignments, editMode, onDelete, onStatusPress }: T
                 <Pressable onPress={() => toggleCompleted(a.id!)}>
                   <Text
                     style={[
-                      globalStyles.body,
+                      fontStyles.body,
                       {
                         paddingVertical: 2,
                         textDecorationLine: isCompleted ? 'line-through' : 'none',
@@ -94,8 +94,8 @@ export function TodaysPlan({ assignments, editMode, onDelete, onStatusPress }: T
 
                 <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'flex-end' }}>
                   <Pressable onPress={() => onStatusPress(a)}>
-                    <View style={[globalStyles.bubbleLabel, { backgroundColor: PROGRESS_COLORS[a.progress] }]}>
-                      <Text style={globalStyles.label}>{a.progress}</Text>
+                    <View style={[fontStyles.bubbleLabel, { backgroundColor: PROGRESS_COLORS[a.progress] }]}>
+                      <Text style={fontStyles.label}>{a.progress}</Text>
                     </View>
                   </Pressable>
 

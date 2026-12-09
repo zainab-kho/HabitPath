@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import HabitItem from '@/components/habits/HabitItem';
 import { HabitWithStatus, useHabits } from '@/hooks/useHabits';
 import { supabase } from '@/lib/supabase';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { Habit } from '@/types/Habit';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
@@ -114,7 +114,7 @@ export default function InboxPage() {
           <Pressable onPress={onAction}>
             <ShadowBox contentBackgroundColor={actionColor} shadowBorderRadius={20}>
               <View style={{ paddingVertical: 5, paddingHorizontal: 14, alignItems: 'center' }}>
-                <Text style={globalStyles.body}>{actionLabel}</Text>
+                <Text style={fontStyles.body}>{actionLabel}</Text>
               </View>
             </ShadowBox>
           </Pressable>
@@ -184,8 +184,8 @@ export default function InboxPage() {
             <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
 
               <View style={{ marginTop: 20 }}>
-                <Text style={[globalStyles.h2, { textAlign: 'center' }]}>Schedule Habit</Text>
-                <Text style={[globalStyles.label, { textAlign: 'center', marginTop: 4, marginBottom: 16 }]}>
+                <Text style={[fontStyles.h2, { textAlign: 'center' }]}>Schedule Habit</Text>
+                <Text style={[fontStyles.label, { textAlign: 'center', marginTop: 4, marginBottom: 16 }]}>
                   {schedulingHabit?.name}
                 </Text>
               </View>
@@ -200,7 +200,7 @@ export default function InboxPage() {
                 </ShadowBox>
 
                 <View style={{ gap: 10 }}>
-                  <Text style={globalStyles.label}>TIME OF DAY</Text>
+                  <Text style={fontStyles.label}>TIME OF DAY</Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                     {TIME_OPTIONS.map((time) => {
                       const isSelected = scheduleTime === time;
@@ -213,7 +213,7 @@ export default function InboxPage() {
                             shadowColor={isSelected ? '#000' : HABIT_COLORS.TimeOfDay}
                           >
                             <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                              <Text style={globalStyles.bodySmall}>{time}</Text>
+                              <Text style={fontStyles.bodySmall}>{time}</Text>
                             </View>
                           </ShadowBox>
                         </Pressable>
@@ -227,7 +227,7 @@ export default function InboxPage() {
                 <Pressable onPress={() => setSchedulingHabit(null)} style={{ flex: 1 }}>
                   <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={15}>
                     <View style={{ paddingVertical: 6 }}>
-                      <Text style={[globalStyles.body, { textAlign: 'center' }]}>Cancel</Text>
+                      <Text style={[fontStyles.body, { textAlign: 'center' }]}>Cancel</Text>
                     </View>
                   </ShadowBox>
                 </Pressable>
@@ -235,7 +235,7 @@ export default function InboxPage() {
                 <Pressable onPress={saving ? undefined : handleSaveSchedule} style={{ flex: 1, opacity: saving ? 0.5 : 1 }}>
                   <ShadowBox contentBackgroundColor={BUTTON_COLORS.Save} shadowBorderRadius={15}>
                     <View style={{ paddingVertical: 6 }}>
-                      <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                      <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                         {saving ? 'Saving...' : 'Save'}
                       </Text>
                     </View>

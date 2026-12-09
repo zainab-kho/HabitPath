@@ -24,7 +24,7 @@ import { TimeWheel, toggleMeridiem } from '@/ui/TimeWheel';
 
 // constants + styles
 import { BUTTON_COLORS, PAGE, PRESET_COLORS } from '@/colors';
-import { formStyles, globalStyles } from '@/styles';
+import { formStyles, fontStyles } from '@/styles';
 
 
 // time wheel values. minutes go in steps of 5
@@ -66,9 +66,9 @@ function ToggleRow({ label, description, value, onValueChange }: {
     return (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
             <View style={{ flex: 1 }}>
-                <Text style={globalStyles.bodySmall}>{label}</Text>
+                <Text style={fontStyles.bodySmall}>{label}</Text>
                 {description && (
-                    <Text style={[globalStyles.bodyRegular, { opacity: 0.6 }]}>{description}</Text>
+                    <Text style={[fontStyles.bodyLight, { opacity: 0.6 }]}>{description}</Text>
                 )}
             </View>
             <Switch
@@ -92,7 +92,7 @@ function FooterButton({ label, color, onPress, disabled }: {
         <Pressable onPress={onPress} disabled={disabled} style={{ flex: 1 }}>
             <ShadowBox contentBackgroundColor={color} shadowBorderRadius={15}>
                 <View style={{ paddingVertical: 6 }}>
-                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>{label}</Text>
+                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>{label}</Text>
                 </View>
             </ShadowBox>
         </Pressable>
@@ -262,10 +262,10 @@ export default function NewCountdown() {
                     >
                         {/* name */}
                         <View>
-                            <Text style={[globalStyles.label, { marginBottom: 0 }]}>COUNTDOWN NAME</Text>
+                            <Text style={[fontStyles.label, { marginBottom: 0 }]}>COUNTDOWN NAME</Text>
                             <TextInput
                                 style={[
-                                    globalStyles.body,
+                                    fontStyles.body,
                                     { borderBottomWidth: 1, borderBottomColor: ACCENT, paddingVertical: 10 },
                                 ]}
                                 placeholder="e.g. Graduation"
@@ -280,7 +280,7 @@ export default function NewCountdown() {
 
                         {/* date. past days can't be picked */}
                         <View>
-                            <Text style={[globalStyles.label, { marginBottom: 10 }]}>DATE</Text>
+                            <Text style={[fontStyles.label, { marginBottom: 10 }]}>DATE</Text>
                             <View style={{ margin: 2 }}>
                                 <ShadowBox>
                                     <SimpleCalendar
@@ -306,7 +306,7 @@ export default function NewCountdown() {
                                         onPress={() => setShowTimePicker(prev => !prev)}
                                         style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}
                                     >
-                                        <Text style={globalStyles.body}>{hour}:{minute} {meridiem}</Text>
+                                        <Text style={fontStyles.body}>{hour}:{minute} {meridiem}</Text>
                                     </Pressable>
                                 </ShadowBox>
                             )}
@@ -333,7 +333,7 @@ export default function NewCountdown() {
                             {/* tap the time to change it */}
                             {remindMe && (
                                 <Pressable onPress={() => setShowReminderModal(true)} style={{ alignSelf: 'flex-start' }}>
-                                    <Text style={[globalStyles.label, { opacity: 0.6 }]}>
+                                    <Text style={[fontStyles.label, { opacity: 0.6 }]}>
                                         AT {formatReminderTime(reminderTime)}
                                     </Text>
                                 </Pressable>
@@ -350,7 +350,7 @@ export default function NewCountdown() {
 
                         {/* card color. same picker as the new reward page */}
                         <View style={{ gap: 10 }}>
-                            <Text style={globalStyles.label}>CARD COLOR</Text>
+                            <Text style={fontStyles.label}>CARD COLOR</Text>
                             <ColorPicker
                                 selected={color}
                                 onSelect={setColor}

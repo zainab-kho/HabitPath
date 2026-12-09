@@ -1,7 +1,7 @@
 // @/app/auth/ForgotPassword.tsx
 import { COLORS, PAGE } from '@/colors'
 import { useAuth } from '@/contexts/AuthContext'
-import { buttonStyles, globalStyles, uiStyles } from '@/styles'
+import { buttonStyles, fontStyles, uiStyles } from '@/styles'
 import { AppLinearGradient } from '@/ui/AppLinearGradient'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
@@ -68,10 +68,10 @@ export default function ForgotPassword() {
               borderColor: '#000',
             }}>
               <View style={{ marginBottom: 24, alignItems: 'center' }}>
-                <Text style={[globalStyles.h1, { marginBottom: 8 }]}>
+                <Text style={[fontStyles.h1, { marginBottom: 8 }]}>
                   Reset Password
                 </Text>
-                <Text style={[globalStyles.body, {
+                <Text style={[fontStyles.body, {
                   color: 'rgba(0,0,0,0.6)',
                   fontSize: 14,
                   textAlign: 'center',
@@ -81,7 +81,7 @@ export default function ForgotPassword() {
               </View>
 
               <View style={{ gap: 10 }}>
-                <Text style={globalStyles.label}>EMAIL</Text>
+                <Text style={fontStyles.label}>EMAIL</Text>
                 <TextInput
                   style={[uiStyles.inputField, {
                     borderColor: PAGE.auth.primary[1],
@@ -113,7 +113,7 @@ export default function ForgotPassword() {
                   pressed && !loading && { opacity: 0.8 },
                 ]}
               >
-                <Text style={[globalStyles.body, { fontSize: 16 }]}>
+                <Text style={[fontStyles.body, { fontSize: 16 }]}>
                   {loading ? 'Sending...' : 'Send Code'}
                 </Text>
               </Pressable>

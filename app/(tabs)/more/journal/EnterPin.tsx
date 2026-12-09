@@ -5,7 +5,7 @@ import type { TextInputInstance } from 'react-native';
 
 import { PAGE } from '@/colors';
 import { supabase } from '@/lib/supabase';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
@@ -74,8 +74,8 @@ export default function EnterPinPage() {
         <PageHeader title={entryId ? 'Unlock Entry' : 'Unlock Journal'} showBackButton />
 
         <Pressable style={styles.wrapper} onPress={() => inputRef.current?.focus()}>
-          <Text style={[globalStyles.h2, { textAlign: 'center' }]}>Enter PIN</Text>
-          <Text style={[globalStyles.body, { opacity: 0.7, textAlign: 'center' }]}>
+          <Text style={[fontStyles.h2, { textAlign: 'center' }]}>Enter PIN</Text>
+          <Text style={[fontStyles.body, { opacity: 0.7, textAlign: 'center' }]}>
             {checking ? 'Checking…' : 'Type your 4-digit PIN'}
           </Text>
 
@@ -87,7 +87,7 @@ export default function EnterPinPage() {
           </View>
 
           {!!error && (
-            <Text style={[globalStyles.body, { color: PAGE.journal.primary[0], textAlign: 'center' }]}>
+            <Text style={[fontStyles.body, { color: PAGE.journal.primary[0], textAlign: 'center' }]}>
               {error}
             </Text>
           )}

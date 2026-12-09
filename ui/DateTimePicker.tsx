@@ -1,7 +1,7 @@
 import { BUTTON_COLORS, COLORS } from '@/colors'
 import { TIME_OPTIONS } from '@/constants/habits'
 import { SYSTEM_ICONS } from '@/constants/icons'
-import { buttonStyles, globalStyles } from '@/styles'
+import { buttonStyles, fontStyles } from '@/styles'
 import React, { useEffect, useState } from 'react'
 import {
   Image,
@@ -93,7 +93,7 @@ export default function DateTimePicker({
           <Pressable onPress={() => { }} style={styles.sheetContainer}>
             <View style={styles.sheet}>
 
-              <Text style={[globalStyles.h2, styles.title]}>
+              <Text style={[fontStyles.h2, styles.title]}>
                 {showCalendar ? 'Select Date' : 'Date & Time'}
               </Text>
 
@@ -101,7 +101,7 @@ export default function DateTimePicker({
                 <ScrollView style={{ maxHeight: 500 }} showsVerticalScrollIndicator={false}>
                   {/* time Section */}
                   <View style={styles.section}>
-                    <Text style={[globalStyles.label]}>TIME</Text>
+                    <Text style={[fontStyles.label]}>TIME</Text>
                     <View style={styles.optionsGrid}>
                       {TIME_OPTIONS.map((time) => (
                         <Pressable
@@ -114,7 +114,7 @@ export default function DateTimePicker({
                         >
                           <Text
                             style={[
-                              globalStyles.body,
+                              fontStyles.body,
                               styles.optionText,
                               selectedTime === time && styles.optionTextSelected,
                             ]}
@@ -128,7 +128,7 @@ export default function DateTimePicker({
 
                   {/* date Section */}
                   <View style={styles.section}>
-                    <Text style={[globalStyles.label]}>DATE</Text>
+                    <Text style={[fontStyles.label]}>DATE</Text>
                     <View style={styles.optionsGrid}>
                       <Pressable
                         style={[
@@ -139,7 +139,7 @@ export default function DateTimePicker({
                       >
                         <Text
                           style={[
-                            globalStyles.body,
+                            fontStyles.body,
                             styles.optionText,
                             getPrettyDate(selectedDate) === 'Today' && styles.optionTextSelected,
                           ]}
@@ -157,7 +157,7 @@ export default function DateTimePicker({
                       >
                         <Text
                           style={[
-                            globalStyles.body,
+                            fontStyles.body,
                             styles.optionText,
                             getPrettyDate(selectedDate) === 'Tomorrow' && styles.optionTextSelected,
                           ]}
@@ -174,7 +174,7 @@ export default function DateTimePicker({
                           source={SYSTEM_ICONS.calendar}
                           style={{ width: 16, height: 16, }}
                         />
-                        <Text style={[globalStyles.body, styles.optionText,]}>
+                        <Text style={[fontStyles.body, styles.optionText,]}>
                           Custom
                         </Text>
                       </Pressable>
@@ -195,10 +195,10 @@ export default function DateTimePicker({
               {/* Action Buttons */}
               <View style={styles.actions}>
                 <Pressable style={buttonStyles.button} onPress={handleClose}>
-                  <Text style={[globalStyles.body]}>Cancel</Text>
+                  <Text style={[fontStyles.body]}>Cancel</Text>
                 </Pressable>
                 <Pressable style={[buttonStyles.button, { backgroundColor: BUTTON_COLORS.Save }]} onPress={handleSave}>
-                  <Text style={[globalStyles.body]}>Save</Text>
+                  <Text style={[fontStyles.body]}>Save</Text>
                 </Pressable>
               </View>
             </View>
@@ -266,7 +266,7 @@ function Calendar({ selectedDate, onSelectDate, onBack }: CalendarProps) {
         <Pressable onPress={previousMonth} style={calendarStyles.navButton}>
           <Image source={SYSTEM_ICONS.sortLeft} style={calendarStyles.navIcon} />
         </Pressable>
-        <Text style={[globalStyles.body, calendarStyles.monthText]}>{monthName}</Text>
+        <Text style={[fontStyles.body, calendarStyles.monthText]}>{monthName}</Text>
         <Pressable onPress={nextMonth} style={calendarStyles.navButton}>
           <Image source={SYSTEM_ICONS.sortRight} style={calendarStyles.navIcon} />
         </Pressable>
@@ -275,7 +275,7 @@ function Calendar({ selectedDate, onSelectDate, onBack }: CalendarProps) {
       {/* Weekday Headers */}
       <View style={calendarStyles.weekdays}>
         {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, i) => (
-          <Text key={i} style={[globalStyles.body, calendarStyles.weekdayText]}>
+          <Text key={i} style={[fontStyles.body, calendarStyles.weekdayText]}>
             {day}
           </Text>
         ))}
@@ -306,7 +306,7 @@ function Calendar({ selectedDate, onSelectDate, onBack }: CalendarProps) {
               >
                 <Text
                   style={[
-                    globalStyles.body,
+                    fontStyles.body,
                     calendarStyles.dayText,
                     selected && calendarStyles.selectedDayText,
                   ]}
@@ -321,7 +321,7 @@ function Calendar({ selectedDate, onSelectDate, onBack }: CalendarProps) {
 
       {/* Back Button */}
       <Pressable style={[buttonStyles.button, { backgroundColor: BUTTON_COLORS.Cancel }]} onPress={onBack}>
-        <Text style={globalStyles.body}>Back to Options</Text>
+        <Text style={fontStyles.body}>Back to Options</Text>
       </Pressable>
     </View>
   )

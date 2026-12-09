@@ -6,7 +6,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 
 import { BUTTON_COLORS, COLORS } from '@/colors';
 import { supabase } from '@/lib/supabase';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
@@ -252,19 +252,19 @@ export default function SettingsPage() {
                     gap: 20,
                 }}>
                     {/* <View style={{gap: 10}} */}
-                    <Text style={[globalStyles.h4, { textAlign: 'center' }]}>
+                    <Text style={[fontStyles.h3, { textAlign: 'center' }]}>
                         Preferences
                     </Text>
 
                     {/* time selection row */}
                     <View style={settingsStyle.row}>
-                        <Text style={globalStyles.body}>End of day time</Text>
+                        <Text style={fontStyles.body}>End of day time</Text>
 
                         <Pressable
-                            style={[globalStyles.bubbleLabel, { backgroundColor: COLORS.TimeLabel }]}
+                            style={[fontStyles.bubbleLabel, { backgroundColor: COLORS.TimeLabel }]}
                             onPress={() => setShowTimePicker(prev => !prev)}
                         >
-                            <Text style={globalStyles.bodyRegular}>{hour}:{minute} {meridiem}</Text>
+                            <Text style={fontStyles.bodyLight}>{hour}:{minute} {meridiem}</Text>
                         </Pressable>
                     </View>
 
@@ -295,7 +295,7 @@ export default function SettingsPage() {
                                         paddingHorizontal: 15
                                     }}
                                 >
-                                    <Text style={globalStyles.bodySmall}>Done</Text>
+                                    <Text style={fontStyles.bodySmall}>Done</Text>
                                 </Pressable>
                             </ShadowBox>
                         </View>
@@ -303,13 +303,13 @@ export default function SettingsPage() {
 
                     {/* week start day */}
                     <View style={settingsStyle.row}>
-                        <Text style={globalStyles.body}>Week starts on</Text>
+                        <Text style={fontStyles.body}>Week starts on</Text>
 
                         <Pressable
-                            style={[globalStyles.bubbleLabel, { backgroundColor: COLORS.TimeLabel }]}
+                            style={[fontStyles.bubbleLabel, { backgroundColor: COLORS.TimeLabel }]}
                             onPress={() => setShowWeekStartPicker(prev => !prev)}
                         >
-                            <Text style={globalStyles.bodyRegular}>{weekStartDay}</Text>
+                            <Text style={fontStyles.bodyLight}>{weekStartDay}</Text>
                         </Pressable>
                     </View>
 
@@ -326,7 +326,7 @@ export default function SettingsPage() {
                                             shadowColor={isSelected ? '#000' : COLORS.TimeLabel}
                                         >
                                             <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                                <Text style={globalStyles.bodySmall}>{day.slice(0, 3)}</Text>
+                                                <Text style={fontStyles.bodySmall}>{day.slice(0, 3)}</Text>
                                             </View>
                                         </ShadowBox>
                                     </Pressable>
@@ -345,7 +345,7 @@ export default function SettingsPage() {
                             onPress={() => router.push('/more/settings/NavBar')}
                             style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center' }}
                         >
-                            <Text style={globalStyles.bodySmall}>Customize Navigation bar</Text>
+                            <Text style={fontStyles.bodySmall}>Customize Navigation bar</Text>
                         </Pressable>
                     </ShadowBox>
 
@@ -359,11 +359,11 @@ export default function SettingsPage() {
                             onPress={() => router.push('/more/settings/Notifications')}
                             style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center' }}
                         >
-                            <Text style={globalStyles.bodySmall}>Notifications</Text>
+                            <Text style={fontStyles.bodySmall}>Notifications</Text>
                         </Pressable>
                     </ShadowBox>
 
-                    <Text style={[globalStyles.h4, { textAlign: 'center', marginTop: 10 }]}>
+                    <Text style={[fontStyles.h3, { textAlign: 'center', marginTop: 10 }]}>
                         Data
                     </Text>
 
@@ -377,7 +377,7 @@ export default function SettingsPage() {
                             onPress={handleClearWishlist}
                             style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center' }}
                         >
-                            <Text style={globalStyles.bodySmall}>Clear Wishlist</Text>
+                            <Text style={fontStyles.bodySmall}>Clear Wishlist</Text>
                         </Pressable>
                     </ShadowBox>
 
@@ -391,7 +391,7 @@ export default function SettingsPage() {
                             onPress={handleResetPointsBalance}
                             style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center' }}
                         >
-                            <Text style={globalStyles.bodySmall}>Reset Points Balance</Text>
+                            <Text style={fontStyles.bodySmall}>Reset Points Balance</Text>
                         </Pressable>
                     </ShadowBox>
 
@@ -405,7 +405,7 @@ export default function SettingsPage() {
                             onPress={openExchangeModal}
                             style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center' }}
                         >
-                            <Text style={globalStyles.bodySmall}>Points Exchange Rate</Text>
+                            <Text style={fontStyles.bodySmall}>Points Exchange Rate</Text>
                         </Pressable>
                     </ShadowBox>
 
@@ -419,11 +419,11 @@ export default function SettingsPage() {
                             onPress={() => setShowFeedbackModal(true)}
                             style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center' }}
                         >
-                            <Text style={globalStyles.bodySmall}>Send Feedback</Text>
+                            <Text style={fontStyles.bodySmall}>Send Feedback</Text>
                         </Pressable>
                     </ShadowBox>
 
-                    <Text style={[globalStyles.h4, { textAlign: 'center', marginTop: 10 }]}>
+                    <Text style={[fontStyles.h3, { textAlign: 'center', marginTop: 10 }]}>
                         Security
                     </Text>
 
@@ -437,7 +437,7 @@ export default function SettingsPage() {
                             onPress={() => router.push('/more/journal/SetUpEncryption')}
                             style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center' }}
                         >
-                            <Text style={globalStyles.bodySmall}>Journal Encryption</Text>
+                            <Text style={fontStyles.bodySmall}>Journal Encryption</Text>
                         </Pressable>
                     </ShadowBox>
 
@@ -451,7 +451,7 @@ export default function SettingsPage() {
                             onPress={() => router.push('/more/settings/EditPin')}
                             style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center' }}
                         >
-                            <Text style={globalStyles.bodySmall}>Edit Pin</Text>
+                            <Text style={fontStyles.bodySmall}>Edit Pin</Text>
                         </Pressable>
                     </ShadowBox>
 
@@ -461,11 +461,11 @@ export default function SettingsPage() {
                             onPress={handleResetPassword}
                             style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center' }}
                         >
-                            <Text style={globalStyles.bodySmall}>Reset Password</Text>
+                            <Text style={fontStyles.bodySmall}>Reset Password</Text>
                         </Pressable>
                     </ShadowBox>
 
-                    <Text style={[globalStyles.h4, { textAlign: 'center', marginTop: 10 }]}>
+                    <Text style={[fontStyles.h3, { textAlign: 'center', marginTop: 10 }]}>
                         About
                     </Text>
 
@@ -479,7 +479,7 @@ export default function SettingsPage() {
                             onPress={() => router.push('/more/settings/Credentials')}
                             style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center' }}
                         >
-                            <Text style={globalStyles.bodySmall}>Credentials</Text>
+                            <Text style={fontStyles.bodySmall}>Credentials</Text>
                         </Pressable>
                     </ShadowBox>
 
@@ -496,7 +496,7 @@ export default function SettingsPage() {
                                 paddingVertical: 5,
                                 paddingHorizontal: 15
                             }}>
-                            <Text style={globalStyles.body}>Sign Out</Text>
+                            <Text style={fontStyles.body}>Sign Out</Text>
                         </Pressable>
                     </ShadowBox>
                 </ScrollView>

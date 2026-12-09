@@ -5,7 +5,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { COLORS, PAGE, REWARD_COLORS } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants/icons';
 import { getCountdownParts, getDaysLeft, getProgressPct } from '@/lib/countdown/countdownMath';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { Countdown } from '@/types/Countdown';
 import ShadowBox from '@/ui/ShadowBox';
 
@@ -21,9 +21,9 @@ function TimeBox({ value, label }: { value: number; label: string }) {
     return (
         <View style={styles.timeUnit}>
             <View style={styles.timeBox}>
-                <Text style={globalStyles.body}>{value}</Text>
+                <Text style={fontStyles.body}>{value}</Text>
             </View>
-            <Text style={globalStyles.label}>{label}</Text>
+            <Text style={fontStyles.label}>{label}</Text>
         </View>
     );
 }
@@ -96,11 +96,11 @@ function CountdownCardBase({ countdown, now, onPress }: CountdownCardProps) {
                     {/* the badge floats in the corner so it doesn't push the title off center */}
                     {!parts.isDone && <DaysLeftBadge daysLeft={getDaysLeft(target, now)} />}
 
-                    <Text style={[globalStyles.h4, styles.title]}>{countdown.title}</Text>
-                    <Text style={[globalStyles.label, { marginBottom: 10 }]}>{dateLabel}</Text>
+                    <Text style={[fontStyles.h3, styles.title]}>{countdown.title}</Text>
+                    <Text style={[fontStyles.label, { marginBottom: 10 }]}>{dateLabel}</Text>
 
                     {parts.isDone ? (
-                        <Text style={globalStyles.body}>YOU DID IT!</Text>
+                        <Text style={fontStyles.body}>YOU DID IT!</Text>
                     ) : (
                         <>
                             {showDaysRow && (

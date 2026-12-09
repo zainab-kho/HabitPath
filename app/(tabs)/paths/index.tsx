@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useHabits } from '@/hooks/useHabits';
 import { supabase } from '@/lib/supabase';
 import NewPathModal from '@/modals/NewPathModal';
-import { globalStyles, uiStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import { Habit } from '@/types/Habit';
 import { Path } from '@/types/Path';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
@@ -389,7 +389,7 @@ function PathCard({ path, habits, onPress, week, todayStr, now, resetHour, reset
 
                     <View style={styles.cardContent}>
                         <View style={styles.cardHeader}>
-                            <Text style={globalStyles.h4} numberOfLines={1}>
+                            <Text style={fontStyles.h3} numberOfLines={1}>
                                 {path.name}
                             </Text>
 
@@ -493,7 +493,7 @@ function DailySummary({
                     borderColor: '#000',
                     backgroundColor: PAGE.path.primary[1],
                 }}>
-                    <Text style={[globalStyles.bodyRegular, { fontSize: 13 }]}>
+                    <Text style={[fontStyles.bodyLight, { fontSize: 13 }]}>
                         {doneWeekOccurrences}/{totalWeekOccurrences} done this week
                     </Text>
                 </View>
@@ -666,7 +666,7 @@ export default function Paths() {
                         {inactivePaths.length > 0 && (
                             <View style={{ marginTop: 20 }}>
                                 <Pressable onPress={() => setShowInactive(!showInactive)}>
-                                    <Text style={[globalStyles.label, { textAlign: 'center', opacity: 0.4, fontSize: 12 }]}>
+                                    <Text style={[fontStyles.label, { textAlign: 'center', opacity: 0.4, fontSize: 12 }]}>
                                         {showInactive ? 'Hide' : 'Show'} Paused & Archived ({inactivePaths.length})
                                     </Text>
                                 </Pressable>

@@ -145,7 +145,7 @@ struct SelectCountdownIntent: WidgetConfigurationIntent {
 }
 
 // ─── font ────────────────────────────────────────────────────────────────────
-// the app's body font (apercu medium, the same one globalStyles.body uses).
+// the app's body font (apercu medium, the same one fontStyles.body uses).
 // the font file sits in this folder so it gets bundled with the widget
 
 enum AppFont {

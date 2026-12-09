@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { BUTTON_COLORS } from '@/colors';
 import { supabase } from '@/lib/supabase';
-import { globalStyles, uiStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
@@ -107,7 +107,7 @@ export default function SettingsPage() {
                     alignSelf: 'center'
                 }}>
 
-                    <Text style={[globalStyles.h4, { textAlign: 'center' }]}>Please enter your email and password to reset your pin</Text>
+                    <Text style={[fontStyles.h3, { textAlign: 'center' }]}>Please enter your email and password to reset your pin</Text>
                     <View style={{ gap: 20 }}>
                         <TextInput
                             style={uiStyles.inputField}
@@ -141,11 +141,11 @@ export default function SettingsPage() {
                                 disabled={checking || !email.trim() || !password}
                                 style={{ paddingVertical: 6, paddingHorizontal: 15, alignItems: 'center', opacity: (checking || !email.trim() || !password) ? 0.6 : 1 }}
                             >
-                                <Text style={globalStyles.body}>{checking ? 'Checking...' : 'Continue'}</Text>
+                                <Text style={fontStyles.body}>{checking ? 'Checking...' : 'Continue'}</Text>
                             </Pressable>
                         </ShadowBox>
 
-                        {!!errorMsg && <Text style={[globalStyles.body, { color: BUTTON_COLORS.Delete, textAlign: 'center' }]}>{errorMsg}</Text>}
+                        {!!errorMsg && <Text style={[fontStyles.body, { color: BUTTON_COLORS.Delete, textAlign: 'center' }]}>{errorMsg}</Text>}
 
                     </View>
                 </View>

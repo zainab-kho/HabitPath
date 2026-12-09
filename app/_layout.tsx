@@ -77,9 +77,9 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
-    p1: require('@/assets/fonts/Apercu/apercu_bold_pro.otf'),
-    p2: require('@/assets/fonts/Apercu/apercu_medium_pro.otf'),
-    p3: require('@/assets/fonts/Apercu/apercu_regular_pro.otf'),
+    apercu_bold: require('@/assets/fonts/Apercu/apercu_bold_pro.otf'),
+    apercu_med: require('@/assets/fonts/Apercu/apercu_medium_pro.otf'),
+    apercu_reg: require('@/assets/fonts/Apercu/apercu_regular_pro.otf'),
     label: require('@/assets/fonts/Inter/Inter-Medium.otf'),
   });
 

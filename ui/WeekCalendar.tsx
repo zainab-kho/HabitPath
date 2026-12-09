@@ -1,7 +1,7 @@
 // @/components/ui/WeekCalendar.tsx
 import { PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants/icons';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import React, { useMemo, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 
@@ -116,7 +116,7 @@ export default function WeekCalendar({
                     <Image source={SYSTEM_ICONS.sortLeft} style={{ width: 20, height: 20 }} />
                 </Pressable>
 
-                <Text style={globalStyles.body}>{monthName}</Text>
+                <Text style={fontStyles.body}>{monthName}</Text>
 
                 <Pressable onPress={() => setCurrentMonth(new Date(year, month + 1))}>
                     <Image source={SYSTEM_ICONS.sortRight} style={{ width: 20, height: 20 }} />
@@ -129,7 +129,7 @@ export default function WeekCalendar({
                     ['S', 'M', 'T', 'W', 'T', 'F', 'S'][(gridStartDay + i) % 7]
                 ).map((day, i) => (
                     <View key={i} style={{ flex: 1, alignItems: 'center' }}>
-                        <Text style={[globalStyles.label, { fontSize: 11, opacity: 0.6 }]}>
+                        <Text style={[fontStyles.label, { fontSize: 11, opacity: 0.6 }]}>
                             {day}
                         </Text>
                     </View>
@@ -175,7 +175,7 @@ export default function WeekCalendar({
 
                             <Text
                                 style={[
-                                    globalStyles.bodyRegular,
+                                    fontStyles.bodyLight,
                                     { fontSize: 13 },
                                     muted && { opacity: 0.4 },
                                     isPast && { opacity: 0.3 }, // dim past weeks

@@ -2,7 +2,7 @@
 import { isHabitActiveToday } from '@/utils/habitUtils';
 import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
 import { HABIT_ICONS } from '@/constants/icons';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { Habit } from '@/types/Habit';
 import ShadowBox from '@/ui/ShadowBox';
 import { getHabitDate, formatDisplayDateString } from '@/utils/dateUtils';
@@ -62,16 +62,16 @@ const HabitCard = React.memo(function HabitCard({ habit, isChecked, inPath, path
                     </View>
 
                     <View style={{ flex: 1, gap: 6 }}>
-                        <Text style={[globalStyles.body, { fontSize: 15 }]} numberOfLines={1}>{habit.name}</Text>
+                        <Text style={[fontStyles.body, { fontSize: 15 }]} numberOfLines={1}>{habit.name}</Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                            <View style={[globalStyles.bubbleLabel, { backgroundColor: PAGE.path.primary[0], borderColor: COLORS.Primary }]}>
-                                <Text style={globalStyles.label}>
+                            <View style={[fontStyles.bubbleLabel, { backgroundColor: PAGE.path.primary[0], borderColor: COLORS.Primary }]}>
+                                <Text style={fontStyles.label}>
                                     {isRecurringHabit(habit) ? `↻ ${habit.frequency}` : '1×'}
                                 </Text>
                             </View>
                             {dueLabel && (
-                                <View style={[globalStyles.bubbleLabel, { backgroundColor: '#97AFB9', borderColor: COLORS.Primary }]}>
-                                    <Text style={globalStyles.label}>{dueLabel}</Text>
+                                <View style={[fontStyles.bubbleLabel, { backgroundColor: '#97AFB9', borderColor: COLORS.Primary }]}>
+                                    <Text style={fontStyles.label}>{dueLabel}</Text>
                                 </View>
                             )}
                         </View>
@@ -186,7 +186,7 @@ export default function AddHabitsToPathModal({
         if (habits.length === 0) return null;
         return (
             <View key={title} style={{ marginBottom: 16 }}>
-                <Text style={[globalStyles.body, { marginBottom: 10, opacity: 0.7, fontWeight: 'bold' }]}>
+                <Text style={[fontStyles.body, { marginBottom: 10, opacity: 0.7, fontWeight: 'bold' }]}>
                     {title} ({habits.length})
                 </Text>
                 {habits.map(h => (
@@ -225,10 +225,10 @@ export default function AddHabitsToPathModal({
                     onPress={e => e.stopPropagation()}
                 >
                     <View style={{ marginTop: 20, marginBottom: 10 }}>
-                        <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 5 }]}>
+                        <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 5 }]}>
                             Add Habits
                         </Text>
-                        <Text style={[globalStyles.bodyRegular, { textAlign: 'center', opacity: 0.6 }]}>
+                        <Text style={[fontStyles.bodyLight, { textAlign: 'center', opacity: 0.6 }]}>
                             {selected.size > 0 ? `${selected.size} selected` : 'Select habits for this path'}
                         </Text>
                     </View>
@@ -241,7 +241,7 @@ export default function AddHabitsToPathModal({
                             {renderSection('One-time (upcoming)', oneTimeFuture)}
 
                             {!hasAny && (
-                                <Text style={[globalStyles.body, { textAlign: 'center', opacity: 0.5, marginTop: 20 }]}>
+                                <Text style={[fontStyles.body, { textAlign: 'center', opacity: 0.5, marginTop: 20 }]}>
                                     No habits available to add
                                 </Text>
                             )}
@@ -252,7 +252,7 @@ export default function AddHabitsToPathModal({
                         <Pressable onPress={handleCancel} style={{ flex: 1 }}>
                             <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={15}>
                                 <View style={{ paddingVertical: 6 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>Cancel</Text>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>Cancel</Text>
                                 </View>
                             </ShadowBox>
                         </Pressable>
@@ -263,7 +263,7 @@ export default function AddHabitsToPathModal({
                                 shadowBorderRadius={15}
                             >
                                 <View style={{ paddingVertical: 6 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                                         {changedCount > 0 ? `Save (${changedCount} change${changedCount > 1 ? 's' : ''})` : 'Save'}
                                     </Text>
                                 </View>

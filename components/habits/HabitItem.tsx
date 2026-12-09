@@ -7,7 +7,7 @@ import { SharedValue } from 'react-native-reanimated';
 
 import { COLORS, HABIT_COLORS, REWARD_COLORS } from '@/colors';
 import { HABIT_ICONS, SYSTEM_ICONS } from '@/constants/icons';
-import { globalStyles, uiStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import SwipeActionSlide from '@/ui/SwipeActionSlide';
 import { HabitWithStatus } from '@/hooks/useHabits';
@@ -224,7 +224,7 @@ export default function HabitItem({
                     )}
                   </View>
                   <View style={styles.textSection}>
-                    <Text style={[globalStyles.body, styles.habitName]}>
+                    <Text style={[fontStyles.body, styles.habitName]}>
                       {habit.name}
                     </Text>
                     <View style={styles.badgesRow}>
@@ -310,7 +310,7 @@ export default function HabitItem({
 
               {/* name and badges */}
               <View style={styles.textSection}>
-                <Text style={[globalStyles.body, styles.habitName]}>
+                <Text style={[fontStyles.body, styles.habitName]}>
                   {habit.name}
                 </Text>
 

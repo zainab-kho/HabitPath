@@ -33,7 +33,7 @@ import { DEFAULT_REMINDER_TIME, ensureNotificationPermission, formatReminderTime
 import ReminderModal from '@/modals/habits/ReminderModal';
 import { CUSTOM_TYPES, FREQUENCIES, REWARD_OPTIONS, TIME_OPTIONS, TimeOfDay, WEEK_DAYS } from '@/constants/habits';
 import { SYSTEM_ICONS } from '@/constants/icons';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
@@ -587,7 +587,7 @@ export default function NewHabitPage() {
                                 <TextInput
                                     ref={inputRef}
                                     style={[
-                                        globalStyles.body,
+                                        fontStyles.body,
                                         {
                                             flex: 1,
                                             borderBottomWidth: 1,
@@ -608,7 +608,7 @@ export default function NewHabitPage() {
                             </View>
 
                             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                                <Text style={globalStyles.bodySmall}>Goal for the week?</Text>
+                                <Text style={fontStyles.bodySmall}>Goal for the week?</Text>
                                 <Switch
                                     value={isWeeklyGoal}
                                     onValueChange={handleWeeklyGoalChange}
@@ -619,7 +619,7 @@ export default function NewHabitPage() {
 
                             {/* start date */}
                             <View style={{ gap: 10 }}>
-                                <Text style={[globalStyles.label]}>START DATE</Text>
+                                <Text style={[fontStyles.label]}>START DATE</Text>
 
                                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                                     {(['today', 'tomorrow', 'custom', 'none'] as const).map((option) => {
@@ -673,7 +673,7 @@ export default function NewHabitPage() {
                                                     shadowColor={isSelected ? '#000' : PAGE.habits.primary[0]}
                                                 >
                                                     <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                                        <Text style={globalStyles.bodySmall}>{label}</Text>
+                                                        <Text style={fontStyles.bodySmall}>{label}</Text>
                                                     </View>
                                                 </ShadowBox>
                                             </Pressable>
@@ -705,7 +705,7 @@ export default function NewHabitPage() {
 
                             {/* rewards */}
                             <View style={{ gap: 10 }}>
-                                <Text style={[globalStyles.label]}>
+                                <Text style={[fontStyles.label]}>
                                     REWARD POINTS
                                 </Text>
                                 <Pressable onPress={() => setShowRewardsPicker(!showRewardsPicker)}>
@@ -727,7 +727,7 @@ export default function NewHabitPage() {
                                                 source={SYSTEM_ICONS.reward}
                                                 style={{ width: 17, height: 17, tintColor: REWARD_COLORS.Points }}
                                             />
-                                            <Text style={globalStyles.bodySmall}>
+                                            <Text style={fontStyles.bodySmall}>
                                                 {rewardPoints} {rewardPoints === 1 ? 'point' : 'points'}
                                             </Text>
                                         </View>
@@ -775,7 +775,7 @@ export default function NewHabitPage() {
                                                         paddingVertical: 6,
                                                         alignItems: 'center',
                                                     }}>
-                                                        <Text style={globalStyles.label} numberOfLines={1}>
+                                                        <Text style={fontStyles.label} numberOfLines={1}>
                                                             {points} pts
                                                         </Text>
                                                     </View>
@@ -789,7 +789,7 @@ export default function NewHabitPage() {
                             {/* scheduling */}
                             <View style={{ gap: 10 }}>
                                 {/* frequency */}
-                                <Text style={[globalStyles.label]}>
+                                <Text style={[fontStyles.label]}>
                                     FREQUENCY
                                 </Text>
                                 <View style={{
@@ -833,7 +833,7 @@ export default function NewHabitPage() {
                                                         paddingHorizontal: 12,
                                                     }}>
                                                         <Text style={[
-                                                            globalStyles.bodySmall
+                                                            fontStyles.bodySmall
                                                         ]}>
                                                             {isWeekGoalSelection ? 'Weekly Goal' : freq}
                                                         </Text>
@@ -857,7 +857,7 @@ export default function NewHabitPage() {
                                         month, or on the weekday-of-month that date falls on (e.g. 3rd Tue) */}
                                     {selectedFrequency === 'Monthly' && (
                                         <>
-                                            <Text style={globalStyles.label}>REPEATS ON</Text>
+                                            <Text style={fontStyles.label}>REPEATS ON</Text>
                                             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                                                 {([
                                                     { mode: 'dayOfMonth' as const, label: 'Specific date' },
@@ -886,7 +886,7 @@ export default function NewHabitPage() {
                                                                 shadowColor={isSelected ? '#000' : HABIT_COLORS.Frequency}
                                                             >
                                                                 <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                                                    <Text style={globalStyles.bodySmall}>{label}</Text>
+                                                                    <Text style={fontStyles.bodySmall}>{label}</Text>
                                                                 </View>
                                                             </ShadowBox>
                                                         </Pressable>
@@ -896,7 +896,7 @@ export default function NewHabitPage() {
 
                                             {/* current selection — tap to change */}
                                             <Pressable onPress={() => { setShowCalendar(false); setShowEndCalendar(false); setShowMonthlyCalendar(true); }}>
-                                                <Text style={globalStyles.bodySmall}>
+                                                <Text style={fontStyles.bodySmall}>
                                                     {monthlyMode === 'dayOfMonth'
                                                         ? `Every month on day ${monthlyDay}`
                                                         : `Every month on the ${nthWeekLabel(monthlyWeek)} ${monthlyWeekday}`}
@@ -927,7 +927,7 @@ export default function NewHabitPage() {
                                     {/* custom frequency sub-type */}
                                     {selectedFrequency === 'Custom' && (
                                         <>
-                                            <Text style={globalStyles.label}>REPEAT TYPE</Text>
+                                            <Text style={fontStyles.label}>REPEAT TYPE</Text>
                                             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                                                 {CUSTOM_TYPES.filter(t => !isWeeklyGoal || t !== 'Daily').map((type) => {
                                                     const typeValue = type.toLowerCase() as 'daily' | 'weekly' | 'monthly';
@@ -941,7 +941,7 @@ export default function NewHabitPage() {
                                                                 shadowColor={isSelected ? '#000' : HABIT_COLORS.Frequency}
                                                             >
                                                                 <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                                                    <Text style={globalStyles.bodySmall}>{type}</Text>
+                                                                    <Text style={fontStyles.bodySmall}>{type}</Text>
                                                                 </View>
                                                             </ShadowBox>
                                                         </Pressable>
@@ -949,7 +949,7 @@ export default function NewHabitPage() {
                                                 })}
                                             </View>
 
-                                            <Text style={globalStyles.label}>
+                                            <Text style={fontStyles.label}>
                                                 EVERY {customInterval} {customType === 'daily' ? (customInterval === 1 ? 'DAY' : 'DAYS') : customType === 'weekly' ? (customInterval === 1 ? 'WEEK' : 'WEEKS') : (customInterval === 1 ? 'MONTH' : 'MONTHS')}
                                             </Text>
                                             <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10 }}>
@@ -958,7 +958,7 @@ export default function NewHabitPage() {
                                                         onPress={() => setCustomInterval(prev => Math.max(1, prev - 1))}
                                                         style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
                                                     >
-                                                        <Text style={globalStyles.body}>-</Text>
+                                                        <Text style={fontStyles.body}>-</Text>
                                                     </Pressable>
                                                 </ShadowBox>
 
@@ -967,7 +967,7 @@ export default function NewHabitPage() {
                                                         paddingVertical: 2, width: 100, borderRadius: 20, justifyContent: 'center'
                                                     }}>
                                                         <TextInput
-                                                            style={[globalStyles.body, { textAlign: 'center' }]}
+                                                            style={[fontStyles.body, { textAlign: 'center' }]}
                                                             keyboardType="numeric"
                                                             value={customInterval.toString()}
                                                             onChangeText={text => setCustomInterval(Math.max(1, Number(text) || 1))}
@@ -981,7 +981,7 @@ export default function NewHabitPage() {
                                                         onPress={() => setCustomInterval(prev => prev + 1)}
                                                         style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
                                                     >
-                                                        <Text style={globalStyles.body}>+</Text>
+                                                        <Text style={fontStyles.body}>+</Text>
                                                     </Pressable>
                                                 </ShadowBox>
                                             </View>
@@ -991,7 +991,7 @@ export default function NewHabitPage() {
                                     {/* weekly days selector — shared between Weekly and Custom Weekly */}
                                     {!isWeeklyGoal && (selectedFrequency === 'Weekly' || (selectedFrequency === 'Custom' && customType === 'weekly')) && (
                                         <>
-                                            <Text style={globalStyles.label}>
+                                            <Text style={fontStyles.label}>
                                                 SELECT DAYS
                                             </Text>
                                             <View style={{
@@ -1028,7 +1028,7 @@ export default function NewHabitPage() {
                                                                     alignItems: 'center',
                                                                 }}>
                                                                     <Text style={[
-                                                                        globalStyles.bodySmall,
+                                                                        fontStyles.bodySmall,
                                                                         { fontSize: 13 },
                                                                     ]}>
                                                                         {dayAbbrev}
@@ -1049,7 +1049,7 @@ export default function NewHabitPage() {
                                                 paddingVertical: 4,
                                                 paddingHorizontal: 2,
                                             }}>
-                                                <Text style={globalStyles.bodySmall}>Add end date?</Text>
+                                                <Text style={fontStyles.bodySmall}>Add end date?</Text>
                                                 <Switch
                                                     value={addEndDate}
                                                     onValueChange={(val) => {
@@ -1076,7 +1076,7 @@ export default function NewHabitPage() {
                                                     setShowMonthlyCalendar(false);
                                                     setShowEndCalendar(true);
                                                 }}>
-                                                    <Text style={globalStyles.bodySmall}>
+                                                    <Text style={fontStyles.bodySmall}>
                                                         Ends {getCustomDateLabel(endDate ?? startDate)}
                                                     </Text>
                                                 </Pressable>
@@ -1101,7 +1101,7 @@ export default function NewHabitPage() {
 
                             {!isWeeklyGoal && <View style={{ gap: 10 }}>
                                 {/* time of day */}
-                                <Text style={[globalStyles.label]}>
+                                <Text style={[fontStyles.label]}>
                                     TIME OF DAY
                                 </Text>
                                 <View style={{
@@ -1141,7 +1141,7 @@ export default function NewHabitPage() {
                                                     paddingHorizontal: 12,
                                                 }}>
                                                     <Text style={[
-                                                        globalStyles.bodySmall
+                                                        fontStyles.bodySmall
                                                     ]}>
                                                         {time}
                                                     </Text>
@@ -1155,7 +1155,7 @@ export default function NewHabitPage() {
                             <View style={{ gap: 10 }}>
 
                                 {/* paths */}
-                                <Text style={[globalStyles.label]}>
+                                <Text style={[fontStyles.label]}>
                                     PATHS
                                 </Text>
                                 <View style={{
@@ -1164,7 +1164,7 @@ export default function NewHabitPage() {
                                     gap: 8,
                                 }}>
                                     {paths.length === 0 ? (
-                                        <Text style={[globalStyles.label, { opacity: 0.4 }]}>No paths yet</Text>
+                                        <Text style={[fontStyles.label, { opacity: 0.4 }]}>No paths yet</Text>
                                     ) : (
                                         paths.map((path) => {
                                             const selected = selectedPathId === path.id;
@@ -1178,7 +1178,7 @@ export default function NewHabitPage() {
                                                         shadowColor={selected ? '#000' : colorHex}
                                                     >
                                                         <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                                            <Text style={globalStyles.bodySmall}>{path.name}</Text>
+                                                            <Text style={fontStyles.bodySmall}>{path.name}</Text>
                                                         </View>
                                                     </ShadowBox>
                                                 </Pressable>
@@ -1196,7 +1196,7 @@ export default function NewHabitPage() {
                                         alignSelf: 'center',
                                         opacity: 0.6,
                                     }}>
-                                    <Text style={globalStyles.label}>{moreOptions ? 'Less options' : 'More options'}</Text>
+                                    <Text style={fontStyles.label}>{moreOptions ? 'Less options' : 'More options'}</Text>
                                 </Pressable>
 
                                 {moreOptions && (
@@ -1209,7 +1209,7 @@ export default function NewHabitPage() {
                                                     justifyContent: 'space-between',
                                                     alignItems: 'center',
                                                 }}>
-                                                    <Text style={globalStyles.body}>Remind me</Text>
+                                                    <Text style={fontStyles.body}>Remind me</Text>
                                                     <Switch
                                                         trackColor={{ true: PAGE.habits.primary[1] }}
                                                         value={remindMe}
@@ -1227,7 +1227,7 @@ export default function NewHabitPage() {
                                                 {/* tap the time to change it */}
                                                 {remindMe && (
                                                     <Pressable onPress={() => setShowReminderModal(true)} style={{ alignSelf: 'flex-start' }}>
-                                                        <Text style={[globalStyles.label, { opacity: 0.6 }]}>
+                                                        <Text style={[fontStyles.label, { opacity: 0.6 }]}>
                                                             AT {formatReminderTime(reminderTime)}
                                                         </Text>
                                                     </Pressable>
@@ -1241,7 +1241,7 @@ export default function NewHabitPage() {
                                                 alignItems: 'center',
                                                 marginBottom: 10,
                                             }}>
-                                                <Text style={globalStyles.body}>Keep until finished?</Text>
+                                                <Text style={fontStyles.body}>Keep until finished?</Text>
                                                 <Switch
                                                     trackColor={{ true: PAGE.habits.primary[1] }}
                                                     value={keepUntil}
@@ -1256,7 +1256,7 @@ export default function NewHabitPage() {
                                                 alignItems: 'center',
                                                 marginBottom: 10,
                                             }}>
-                                                <Text style={globalStyles.body}>Track in increments?</Text>
+                                                <Text style={fontStyles.body}>Track in increments?</Text>
                                                 <Switch
                                                     trackColor={{ true: PAGE.habits.primary[1] }}
                                                     value={increment}
@@ -1269,7 +1269,7 @@ export default function NewHabitPage() {
                                                 <View style={{ gap: 30 }}>
                                                     <View style={{ gap: 10 }}>
 
-                                                        <Text style={globalStyles.label}>INCREMENT TYPE</Text>
+                                                        <Text style={fontStyles.label}>INCREMENT TYPE</Text>
                                                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                                                             {['None', 'Time', 'Minutes', 'Miles', 'Sips'].map((type) => (
                                                                 <Pressable key={type} onPress={() => setIncrementType(type as Habit['incrementType'])}>
@@ -1280,7 +1280,7 @@ export default function NewHabitPage() {
                                                                         shadowColor={incrementType === type ? '#000' : PAGE.habits.primary[1]}
                                                                     >
                                                                         <View style={{ paddingVertical: 6, paddingHorizontal: 10 }}>
-                                                                            <Text style={globalStyles.bodySmall}>{type}</Text>
+                                                                            <Text style={fontStyles.bodySmall}>{type}</Text>
                                                                         </View>
                                                                     </ShadowBox>
                                                                 </Pressable>
@@ -1291,22 +1291,22 @@ export default function NewHabitPage() {
                                                     {/* Weekly time goal (only for Time type) */}
                                                     {incrementType === 'Time' && (
                                                         <View style={{ gap: 10 }}>
-                                                            <Text style={globalStyles.label}>WEEKLY TIME GOAL</Text>
-                                                            <Text style={[globalStyles.label, { opacity: 0.5, fontSize: 11 }]}>
+                                                            <Text style={fontStyles.label}>WEEKLY TIME GOAL</Text>
+                                                            <Text style={[fontStyles.label, { opacity: 0.5, fontSize: 11 }]}>
                                                                 Set the total hours and minutes you want to log each week.
                                                             </Text>
 
                                                             <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 5 }}>
                                                                 {/* hours */}
                                                                 <View style={{ alignItems: 'center', gap: 6 }}>
-                                                                    <Text style={[globalStyles.label, { fontSize: 10 }]}>HOURS</Text>
+                                                                    <Text style={[fontStyles.label, { fontSize: 10 }]}>HOURS</Text>
                                                                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                                                                         <ShadowBox shadowColor={PAGE.habits.primary[1]}>
                                                                             <Pressable
                                                                                 onPress={() => setTimeGoalHours(prev => Math.max(0, prev - 1))}
                                                                                 style={{ paddingVertical: 4, paddingHorizontal: 10 }}
                                                                             >
-                                                                                <Text style={globalStyles.body}>-</Text>
+                                                                                <Text style={fontStyles.body}>-</Text>
                                                                             </Pressable>
                                                                         </ShadowBox>
 
@@ -1319,7 +1319,7 @@ export default function NewHabitPage() {
                                                                                 justifyContent: 'center',
                                                                             }}>
                                                                                 <TextInput
-                                                                                    style={[globalStyles.body, { textAlign: 'center' }]}
+                                                                                    style={[fontStyles.body, { textAlign: 'center' }]}
                                                                                     keyboardType="numeric"
                                                                                     value={timeGoalHours.toString()}
                                                                                     onChangeText={text => setTimeGoalHours(Number(text) || 0)}
@@ -1333,17 +1333,17 @@ export default function NewHabitPage() {
                                                                                 onPress={() => setTimeGoalHours(prev => prev + 1)}
                                                                                 style={{ paddingVertical: 4, paddingHorizontal: 10 }}
                                                                             >
-                                                                                <Text style={globalStyles.body}>+</Text>
+                                                                                <Text style={fontStyles.body}>+</Text>
                                                                             </Pressable>
                                                                         </ShadowBox>
                                                                     </View>
                                                                 </View>
 
-                                                                <Text style={[globalStyles.h2, { marginTop: 16 }]}>:</Text>
+                                                                <Text style={[fontStyles.h2, { marginTop: 16 }]}>:</Text>
 
                                                                 {/* minutes */}
                                                                 <View style={{ alignItems: 'center', gap: 6 }}>
-                                                                    <Text style={[globalStyles.label, { fontSize: 10 }]}>MINUTES</Text>
+                                                                    <Text style={[fontStyles.label, { fontSize: 10 }]}>MINUTES</Text>
                                                                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                                                                         <ShadowBox shadowColor={PAGE.habits.primary[1]}>
                                                                             <Pressable
@@ -1353,7 +1353,7 @@ export default function NewHabitPage() {
                                                                                 })}
                                                                                 style={{ paddingVertical: 4, paddingHorizontal: 10 }}
                                                                             >
-                                                                                <Text style={globalStyles.body}>-</Text>
+                                                                                <Text style={fontStyles.body}>-</Text>
                                                                             </Pressable>
                                                                         </ShadowBox>
 
@@ -1366,7 +1366,7 @@ export default function NewHabitPage() {
                                                                                 justifyContent: 'center',
                                                                             }}>
                                                                                 <TextInput
-                                                                                    style={[globalStyles.body, { textAlign: 'center' }]}
+                                                                                    style={[fontStyles.body, { textAlign: 'center' }]}
                                                                                     keyboardType="numeric"
                                                                                     value={timeGoalMinutes.toString()}
                                                                                     onChangeText={text => setTimeGoalMinutes(Number(text) || 0)}
@@ -1380,7 +1380,7 @@ export default function NewHabitPage() {
                                                                                 onPress={() => setTimeGoalMinutes(prev => prev + 15)}
                                                                                 style={{ paddingVertical: 4, paddingHorizontal: 10 }}
                                                                             >
-                                                                                <Text style={globalStyles.body}>+</Text>
+                                                                                <Text style={fontStyles.body}>+</Text>
                                                                             </Pressable>
                                                                         </ShadowBox>
                                                                     </View>
@@ -1392,7 +1392,7 @@ export default function NewHabitPage() {
                                                     {incrementType !== 'Time' && (
                                                         <View style={{ gap: 30 }}>
                                                             <View style={{ gap: 30 }}>
-                                                                <Text style={globalStyles.label}>INCREMENT AMOUNT</Text>
+                                                                <Text style={fontStyles.label}>INCREMENT AMOUNT</Text>
 
                                                                 <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10 }}>
                                                                     <ShadowBox shadowColor={PAGE.habits.primary[1]}>
@@ -1404,7 +1404,7 @@ export default function NewHabitPage() {
                                                                                 alignItems: 'center',
                                                                                 justifyContent: 'center'
                                                                             }}>
-                                                                            <Text style={globalStyles.body}>-</Text>
+                                                                            <Text style={fontStyles.body}>-</Text>
                                                                         </Pressable>
                                                                     </ShadowBox>
 
@@ -1416,7 +1416,7 @@ export default function NewHabitPage() {
                                                                             justifyContent: 'center'
                                                                         }}>
                                                                             <TextInput
-                                                                                style={[globalStyles.body, { textAlign: 'center' }]}
+                                                                                style={[fontStyles.body, { textAlign: 'center' }]}
                                                                                 keyboardType="numeric"
                                                                                 value={incrementStep.toString()}
                                                                                 onChangeText={text => setincrementStep(Number(text))}
@@ -1434,14 +1434,14 @@ export default function NewHabitPage() {
                                                                                 alignItems: 'center',
                                                                                 justifyContent: 'center'
                                                                             }}>
-                                                                            <Text style={globalStyles.body}>+</Text>
+                                                                            <Text style={fontStyles.body}>+</Text>
                                                                         </Pressable>
                                                                     </ShadowBox>
                                                                 </View>
                                                             </View>
 
                                                             <View style={{ gap: 30 }}>
-                                                                <Text style={globalStyles.label}>INCREMENT GOAL (OPTIONAL)</Text>
+                                                                <Text style={fontStyles.label}>INCREMENT GOAL (OPTIONAL)</Text>
 
                                                                 <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10 }}>
                                                                     <ShadowBox shadowColor={PAGE.habits.primary[0]}>
@@ -1453,7 +1453,7 @@ export default function NewHabitPage() {
                                                                                 alignItems: 'center',
                                                                                 justifyContent: 'center'
                                                                             }}>
-                                                                            <Text style={globalStyles.body}>-</Text>
+                                                                            <Text style={fontStyles.body}>-</Text>
                                                                         </Pressable>
                                                                     </ShadowBox>
 
@@ -1465,7 +1465,7 @@ export default function NewHabitPage() {
                                                                             justifyContent: 'center'
                                                                         }}>
                                                                             <TextInput
-                                                                                style={[globalStyles.body, { textAlign: 'center' }]}
+                                                                                style={[fontStyles.body, { textAlign: 'center' }]}
                                                                                 keyboardType="numeric"
                                                                                 value={incrementGoal.toString()}
                                                                                 onChangeText={text => setIncrementGoal(Number(text))}
@@ -1483,7 +1483,7 @@ export default function NewHabitPage() {
                                                                                 alignItems: 'center',
                                                                                 justifyContent: 'center'
                                                                             }}>
-                                                                            <Text style={globalStyles.body}>+</Text>
+                                                                            <Text style={fontStyles.body}>+</Text>
                                                                         </Pressable>
                                                                     </ShadowBox>
                                                                 </View>
@@ -1506,7 +1506,7 @@ export default function NewHabitPage() {
                                 shadowBorderRadius={15}
                             >
                                 <View style={{ paddingVertical: 6 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                                         Cancel
                                     </Text>
                                 </View>
@@ -1525,7 +1525,7 @@ export default function NewHabitPage() {
                                 shadowBorderRadius={15}
                             >
                                 <View style={{ paddingVertical: 6 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                                         {isSaving ? 'Saving...' : 'Save'}
                                     </Text>
                                 </View>

@@ -17,7 +17,7 @@ import { BUTTON_COLORS } from '@/colors';
 import { passphraseStrength, generateRandomPassword } from '@/lib/crypto/journalCrypto';
 import * as Vault from '@/lib/crypto/journalVault';
 import { migrateJournalEntries } from '@/lib/journal/migrateJournal';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
@@ -175,7 +175,7 @@ export default function SetUpEncryption() {
           {/* ── CREATE ─────────────────────────────────────────────── */}
           {screen === 'create' && (
             <>
-              <Text style={[globalStyles.h4, styles.heading]}>Lock your journal</Text>
+              <Text style={[fontStyles.h3, styles.heading]}>Lock your journal</Text>
               <Text style={styles.body}>
                 Here&apos;s a strong passphrase we made for you — it&apos;s the only thing that can
                 open your entries. Keep it, shuffle for a new one, or type your own strong one.
@@ -184,7 +184,7 @@ export default function SetUpEncryption() {
 
               <View style={styles.field}>
                 <View style={styles.fieldHead}>
-                  <Text style={globalStyles.label}>YOUR PASSPHRASE</Text>
+                  <Text style={fontStyles.label}>YOUR PASSPHRASE</Text>
                   <View style={{ flexDirection: 'row', gap: 16 }}>
                     <Pressable onPress={() => setShowPass(v => !v)}>
                       <Text style={styles.link}>{showPass ? 'Hide' : 'Show'}</Text>
@@ -229,7 +229,7 @@ export default function SetUpEncryption() {
           {/* ── RECOVERY KEY ───────────────────────────────────────── */}
           {screen === 'recovery' && (
             <>
-              <Text style={[globalStyles.h4, styles.heading]}>Save your recovery key</Text>
+              <Text style={[fontStyles.h3, styles.heading]}>Save your recovery key</Text>
               <Text style={styles.body}>
                 This is your only backup if you forget your passphrase. Write it down or save it in
                 a password manager. We can&apos;t show it again.
@@ -257,14 +257,14 @@ export default function SetUpEncryption() {
           {/* ── UNLOCK (passphrase) ────────────────────────────────── */}
           {screen === 'unlock' && (
             <>
-              <Text style={[globalStyles.h4, styles.heading]}>Unlock on this device</Text>
+              <Text style={[fontStyles.h3, styles.heading]}>Unlock on this device</Text>
               <Text style={styles.body}>
                 Your journal is encrypted. Enter your passphrase once to unlock it here — after that
                 it opens normally on this device.
               </Text>
 
               <View style={styles.field}>
-                <Text style={globalStyles.label}>PASSPHRASE</Text>
+                <Text style={fontStyles.label}>PASSPHRASE</Text>
                 <TextInput
                   style={styles.input}
                   value={unlockPass}
@@ -291,11 +291,11 @@ export default function SetUpEncryption() {
           {/* ── UNLOCK (recovery key) ──────────────────────────────── */}
           {screen === 'unlockRecovery' && (
             <>
-              <Text style={[globalStyles.h4, styles.heading]}>Use your recovery key</Text>
+              <Text style={[fontStyles.h3, styles.heading]}>Use your recovery key</Text>
               <Text style={styles.body}>Paste or type the recovery key you saved at setup.</Text>
 
               <View style={styles.field}>
-                <Text style={globalStyles.label}>RECOVERY KEY</Text>
+                <Text style={fontStyles.label}>RECOVERY KEY</Text>
                 <TextInput
                   style={[styles.input, styles.mono, { minHeight: 80 }]}
                   value={recoveryInput}
@@ -322,7 +322,7 @@ export default function SetUpEncryption() {
           {screen === 'ready' && (
             <>
               <View style={{ paddingTop: 24, gap: 8, alignItems: 'center' }}>
-                <Text style={[globalStyles.h4, styles.heading]}>Encryption is on</Text>
+                <Text style={[fontStyles.h3, styles.heading]}>Encryption is on</Text>
                 <Text style={styles.body}>
                   Your journal is unlocked on this device and opens normally. Entries are protected
                   everywhere else.
@@ -350,7 +350,7 @@ export default function SetUpEncryption() {
           {/* ── REGENERATE RECOVERY KEY ────────────────────────────── */}
           {screen === 'regen' && (
             <>
-              <Text style={[globalStyles.h4, styles.heading]}>New recovery key</Text>
+              <Text style={[fontStyles.h3, styles.heading]}>New recovery key</Text>
               <Text style={styles.body}>
                 Enter your passphrase to confirm, and we&apos;ll issue a fresh recovery key.
                 Your old recovery key stops working immediately — the new one is shown once,
@@ -358,7 +358,7 @@ export default function SetUpEncryption() {
               </Text>
 
               <View style={styles.field}>
-                <Text style={globalStyles.label}>PASSPHRASE</Text>
+                <Text style={fontStyles.label}>PASSPHRASE</Text>
                 <TextInput
                   style={styles.input}
                   value={regenPass}
@@ -406,7 +406,7 @@ function Button({ label, onPress, disabled }: { label: string; onPress: () => vo
         disabled={disabled}
         style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center' }}
       >
-        <Text style={globalStyles.bodySmall}>{label}</Text>
+        <Text style={fontStyles.bodySmall}>{label}</Text>
       </Pressable>
     </ShadowBox>
   );

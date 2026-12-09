@@ -5,7 +5,7 @@
 import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { submitFeedback } from '@/lib/supabase/queries/feedback';
-import { globalStyles, uiStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import React, { useEffect, useState } from 'react';
 import {
@@ -63,10 +63,10 @@ export default function FeedbackModal({ visible, onClose, page = null }: Props) 
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
         <View style={styles.card}>
           <View style={{ marginTop: 20, paddingHorizontal: 20 }}>
-            <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 6 }]}>
+            <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 6 }]}>
               Send Feedback
             </Text>
-            <Text style={[globalStyles.bodyRegular, { textAlign: 'center', opacity: 0.6, fontSize: 13, marginBottom: 16 }]}>
+            <Text style={[fontStyles.bodyLight, { textAlign: 'center', opacity: 0.6, fontSize: 13, marginBottom: 16 }]}>
               Found a bug or have an idea? Tell me about it!
             </Text>
 
@@ -81,7 +81,7 @@ export default function FeedbackModal({ visible, onClose, page = null }: Props) 
             />
 
             {page && (
-              <Text style={[globalStyles.label, { marginTop: 8 }]}>
+              <Text style={[fontStyles.label, { marginTop: 8 }]}>
                 PAGE: {page.toUpperCase()}
               </Text>
             )}
@@ -91,7 +91,7 @@ export default function FeedbackModal({ visible, onClose, page = null }: Props) 
             <Pressable onPress={onClose} style={{ flex: 1 }} disabled={sending}>
               <ShadowBox contentBackgroundColor={BUTTON_COLORS.Quiet} shadowBorderRadius={15}>
                 <View style={{ paddingVertical: 6 }}>
-                  <Text style={[globalStyles.body, { textAlign: 'center' }]}>Cancel</Text>
+                  <Text style={[fontStyles.body, { textAlign: 'center' }]}>Cancel</Text>
                 </View>
               </ShadowBox>
             </Pressable>
@@ -102,7 +102,7 @@ export default function FeedbackModal({ visible, onClose, page = null }: Props) 
                 style={{ opacity: sending || !message.trim() ? 0.5 : 1 }}
               >
                 <View style={{ paddingVertical: 6 }}>
-                  <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                  <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                     {sending ? 'Sending…' : 'Send'}
                   </Text>
                 </View>

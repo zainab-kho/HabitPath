@@ -6,7 +6,7 @@ import { useHabits } from '@/hooks/useHabits';
 import { supabase } from '@/lib/supabase';
 import { loadHabitsFromSupabase } from '@/lib/supabase/queries/habit';
 import AddHabitsToPathModal from '@/modals/AddHabitsToPathModal';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { Habit } from '@/types/Habit';
 import { Path } from '@/types/Path';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
@@ -607,7 +607,7 @@ export default function PathDetail() {
           {/* trends */}
           <View style={styles.trendRow}>
             <View style={[styles.trendBubble, { backgroundColor: colorHex + '22' }]}>
-              <Text style={[globalStyles.bodySmall, { fontSize: 13 }]}>
+              <Text style={[fontStyles.bodySmall, { fontSize: 13 }]}>
                 {thisWeek} this week
               </Text>
               {(thisWeek > 0 || lastWeek > 0) && (
@@ -616,14 +616,14 @@ export default function PathDetail() {
                     source={weekDiff > 0 ? SYSTEM_ICONS.trendUp : weekDiff < 0 ? SYSTEM_ICONS.trendDown : SYSTEM_ICONS.trendUp}
                     style={[styles.trendIcon, { tintColor: weekDiff > 0 ? '#2bb471' : weekDiff < 0 ? '#bc2d2d' : '#999' }]}
                   />
-                  <Text style={[globalStyles.bodySmall, { color: weekDiff > 0 ? '#2bb471' : weekDiff < 0 ? '#bc2d2d' : '#999' }]}>
+                  <Text style={[fontStyles.bodySmall, { color: weekDiff > 0 ? '#2bb471' : weekDiff < 0 ? '#bc2d2d' : '#999' }]}>
                     {weekDiff === 0 ? '0%' : lastWeek === 0 ? 'New' : `${Math.round(Math.abs(weekDiff / lastWeek) * 100)}%`}
                   </Text>
                 </View>
               )}
             </View>
             <View style={[styles.trendBubble, { backgroundColor: colorHex }]}>
-              <Text style={[globalStyles.bodyRegular, { fontSize: 13 }]}>
+              <Text style={[fontStyles.bodyLight, { fontSize: 13 }]}>
                 {thisMonth} this month
               </Text>
               {(thisMonth > 0 || lastMonth > 0) && (
@@ -632,7 +632,7 @@ export default function PathDetail() {
                     source={monthDiff > 0 ? SYSTEM_ICONS.trendUp : monthDiff < 0 ? SYSTEM_ICONS.trendDown : SYSTEM_ICONS.trendUp}
                     style={[styles.trendIcon, { tintColor: monthDiff > 0 ? '#2bb471' : monthDiff < 0 ? '#bc2d2d' : '#999' }]}
                   />
-                  <Text style={[globalStyles.bodySmall, { color: monthDiff > 0 ? '#2bb471' : monthDiff < 0 ? '#bc2d2d' : '#999' }]}>
+                  <Text style={[fontStyles.bodySmall, { color: monthDiff > 0 ? '#2bb471' : monthDiff < 0 ? '#bc2d2d' : '#999' }]}>
                     {monthDiff === 0 ? '0%' : lastMonth === 0 ? 'New' : `${Math.round(Math.abs(monthDiff / lastMonth) * 100)}%`}
                   </Text>
                 </View>
@@ -696,7 +696,7 @@ export default function PathDetail() {
                     {showingSelectedDay ? (
                       <Pressable onPress={() => setSelectedDay(null)} hitSlop={8}>
                         <ShadowBox>
-                          <Text style={[globalStyles.body, { fontSize: 10, paddingHorizontal: 10, paddingVertical: 3 }]}>CLEAR</Text>
+                          <Text style={[fontStyles.body, { fontSize: 10, paddingHorizontal: 10, paddingVertical: 3 }]}>CLEAR</Text>
                         </ShadowBox>
                       </Pressable>
                     ) : (
@@ -705,7 +705,7 @@ export default function PathDetail() {
                           <Pressable onPress={() => setShowArchived(true)}>
                             <ShadowBox contentBackgroundColor="#f0f0f0" shadowBorderRadius={15} shadowOffset={{ x: 0, y: 3 }}>
                               <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                <Text style={[globalStyles.bodySmall]}>Archived</Text>
+                                <Text style={[fontStyles.bodySmall]}>Archived</Text>
                               </View>
                             </ShadowBox>
                           </Pressable>
@@ -713,7 +713,7 @@ export default function PathDetail() {
                         <Pressable onPress={() => setShowAddHabits(true)}>
                           <ShadowBox contentBackgroundColor={colorHex} shadowBorderRadius={15} shadowOffset={{ x: 0, y: 3 }}>
                             <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                              <Text style={[globalStyles.bodySmall]}>Edit</Text>
+                              <Text style={[fontStyles.bodySmall]}>Edit</Text>
                             </View>
                           </ShadowBox>
                         </Pressable>
@@ -725,7 +725,7 @@ export default function PathDetail() {
                 {showingSelectedDay ? (
                   displayHabits.length === 0 ? (
                       <View style={[styles.card, { alignItems: 'center', paddingVertical: 24 }]}>
-                        <Text style={[globalStyles.label, { opacity: 0.5 }]}>
+                        <Text style={[fontStyles.label, { opacity: 0.5 }]}>
                           No habits scheduled for this day
                         </Text>
                       </View>
@@ -756,19 +756,19 @@ export default function PathDetail() {
                             </View>
 
                             <View style={{ flex: 1, gap: 6 }}>
-                              <Text style={[globalStyles.body, { fontSize: 15 }]} numberOfLines={1}>
+                              <Text style={[fontStyles.body, { fontSize: 15 }]} numberOfLines={1}>
                                 {habit.name}
                               </Text>
                               {isPastDay && !isDone && (
                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                                   <View style={[
-                                    globalStyles.bubbleLabel,
+                                    fontStyles.bubbleLabel,
                                     {
                                       backgroundColor: isSkipped ? '#F6EC6C' : '#97AFB9',
                                       borderColor: isSkipped ? '#F6EC6C' : '#97AFB9',
                                     },
                                   ]}>
-                                    <Text style={[globalStyles.label, { opacity: 1, color: '#000' }]}>
+                                    <Text style={[fontStyles.label, { opacity: 1, color: '#000' }]}>
                                       {isSkipped ? 'Skipped' : 'Missed'}
                                     </Text>
                                   </View>
@@ -789,7 +789,7 @@ export default function PathDetail() {
                     style={{ marginBottom: 12 }}
                   >
                     <View style={[styles.card, { alignItems: 'center', paddingVertical: 24 }]}>
-                      <Text style={[globalStyles.label, { opacity: 0.5 }]}>
+                      <Text style={[fontStyles.label, { opacity: 0.5 }]}>
                         No habits for this path yet! Add a habit to get started.
                       </Text>
                     </View>
@@ -821,18 +821,18 @@ export default function PathDetail() {
                           </View>
 
                           <View style={{ flex: 1, gap: 6 }}>
-                            <Text style={[globalStyles.body, { fontSize: 15 }]} numberOfLines={1}>
+                            <Text style={[fontStyles.body, { fontSize: 15 }]} numberOfLines={1}>
                               {habit.name}
                             </Text>
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                              <View style={[globalStyles.bubbleLabel, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex}]}>
-                                <Text style={globalStyles.label}>
+                              <View style={[fontStyles.bubbleLabel, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex}]}>
+                                <Text style={fontStyles.label}>
                                   {habit.frequency === 'Weekly Goal' ? 'Week Goal' : isRecurring(habit) ? `↻ ${habit.frequency}` : '1×'}
                                 </Text>
                               </View>
                               {nextDueLabel(habit) && (
-                                <View style={[globalStyles.bubbleLabel, { backgroundColor: '#97AFB9', borderColor: colorHex }]}>
-                                  <Text style={globalStyles.label}>{nextDueLabel(habit)}</Text>
+                                <View style={[fontStyles.bubbleLabel, { backgroundColor: '#97AFB9', borderColor: colorHex }]}>
+                                  <Text style={fontStyles.label}>{nextDueLabel(habit)}</Text>
                                 </View>
                               )}
                             </View>
@@ -878,7 +878,7 @@ export default function PathDetail() {
                         <Image source={SYSTEM_ICONS.calendar} style={{ width: 30, height: 30 }} />
                       </View>
                       <View style={{ gap: 6 }}>
-                        <Text style={[globalStyles.body, { fontSize: 15 }]}>{weekRangeLabel}</Text>
+                        <Text style={[fontStyles.body, { fontSize: 15 }]}>{weekRangeLabel}</Text>
                         <View style={{
                           flexDirection: 'row',
                           alignItems: 'center',
@@ -924,7 +924,7 @@ export default function PathDetail() {
                       marginHorizontal: 10,
                     }}
                   >
-                    <Text style={globalStyles.body}>{weekRangeLabel}</Text>
+                    <Text style={fontStyles.body}>{weekRangeLabel}</Text>
                     <Image
                       source={SYSTEM_ICONS.sort}
                       style={{
@@ -967,16 +967,16 @@ export default function PathDetail() {
                         )}
                       </View>
                       <View style={{ flex: 1, gap: 6 }}>
-                        <Text style={[globalStyles.body, { fontSize: 15 }]} numberOfLines={1}>
+                        <Text style={[fontStyles.body, { fontSize: 15 }]} numberOfLines={1}>
                           {habit.name}
                         </Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                          <View style={[globalStyles.bubbleLabel, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex }]}>
-                            <Text style={globalStyles.label}>Week Goal</Text>
+                          <View style={[fontStyles.bubbleLabel, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex }]}>
+                            <Text style={fontStyles.label}>Week Goal</Text>
                           </View>
                           {nextDueLabel(habit) && (
-                            <View style={[globalStyles.bubbleLabel, { backgroundColor: '#97AFB9', borderColor: colorHex }]}>
-                              <Text style={globalStyles.label}>{nextDueLabel(habit)}</Text>
+                            <View style={[fontStyles.bubbleLabel, { backgroundColor: '#97AFB9', borderColor: colorHex }]}>
+                              <Text style={fontStyles.label}>{nextDueLabel(habit)}</Text>
                             </View>
                           )}
                         </View>
@@ -1019,16 +1019,16 @@ export default function PathDetail() {
                         )}
                       </View>
                       <View style={{ flex: 1, gap: 6 }}>
-                        <Text style={[globalStyles.body, { fontSize: 15 }]} numberOfLines={1}>{habit.name}</Text>
+                        <Text style={[fontStyles.body, { fontSize: 15 }]} numberOfLines={1}>{habit.name}</Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                          <View style={[globalStyles.bubbleLabel, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex }]}>
-                            <Text style={globalStyles.label}>
+                          <View style={[fontStyles.bubbleLabel, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex }]}>
+                            <Text style={fontStyles.label}>
                               {habit.frequency === 'Weekly Goal' ? 'Week Goal' : isRecurring(habit) ? `↻ ${habit.frequency}` : '1×'}
                             </Text>
                           </View>
                           {nextDueLabel(habit) && (
-                            <View style={[globalStyles.bubbleLabel, { backgroundColor: '#97AFB9', borderColor: colorHex  }]}>
-                              <Text style={globalStyles.label}>{nextDueLabel(habit)}</Text>
+                            <View style={[fontStyles.bubbleLabel, { backgroundColor: '#97AFB9', borderColor: colorHex  }]}>
+                              <Text style={fontStyles.label}>{nextDueLabel(habit)}</Text>
                             </View>
                           )}
                         </View>
@@ -1040,7 +1040,7 @@ export default function PathDetail() {
                           shadowOffset={{ x: 0, y: 3 }}
                         >
                           <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                            <Text style={[globalStyles.bodySmall]}>Add</Text>
+                            <Text style={[fontStyles.bodySmall]}>Add</Text>
                           </View>
                         </ShadowBox>
                       </Pressable>
@@ -1059,7 +1059,7 @@ export default function PathDetail() {
                 shadowBorderRadius={20}
               >
                 <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                  <Text style={globalStyles.body}>
+                  <Text style={fontStyles.body}>
                     {path.paused ? 'Unpause' : 'Pause'}
                   </Text>
                 </View>
@@ -1069,7 +1069,7 @@ export default function PathDetail() {
             <Pressable onPress={handleToggleArchive} style={{ flex: 1, maxWidth: 100 }}>
               <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={20}>
                 <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                  <Text style={globalStyles.body}>
+                  <Text style={fontStyles.body}>
                     {path.archived_at ? 'Unarchive' : 'Archive'}
                   </Text>
                 </View>
@@ -1079,7 +1079,7 @@ export default function PathDetail() {
             <Pressable onPress={handleDeletePath} style={{ flex: 1, maxWidth: 100 }}>
               <ShadowBox contentBackgroundColor={BUTTON_COLORS.Delete} shadowBorderRadius={20}>
                 <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                  <Text style={globalStyles.body}>Delete</Text>
+                  <Text style={fontStyles.body}>Delete</Text>
                 </View>
               </ShadowBox>
             </Pressable>
@@ -1117,8 +1117,8 @@ export default function PathDetail() {
               onPress={(e) => e.stopPropagation()}
             >
               <View style={{ marginTop: 20, marginBottom: 10 }}>
-                <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 5 }]}>Archived</Text>
-                <Text style={[globalStyles.bodyRegular, { textAlign: 'center', opacity: 0.6 }]}>
+                <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 5 }]}>Archived</Text>
+                <Text style={[fontStyles.bodyLight, { textAlign: 'center', opacity: 0.6 }]}>
                   Completed or past one-time habits
                 </Text>
               </View>
@@ -1148,15 +1148,15 @@ export default function PathDetail() {
                             }
                           </View>
                           <View style={{ flex: 1, gap: 6 }}>
-                            <Text style={[globalStyles.body, { fontSize: 15 }]} numberOfLines={1}>{habit.name}</Text>
+                            <Text style={[fontStyles.body, { fontSize: 15 }]} numberOfLines={1}>{habit.name}</Text>
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                              <View style={[globalStyles.bubbleLabel, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex }]}>
-                                <Text style={globalStyles.label}>
+                              <View style={[fontStyles.bubbleLabel, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex }]}>
+                                <Text style={fontStyles.label}>
                                   {habit.frequency === 'Weekly Goal' ? 'Week Goal' : isRecurring(habit) ? `↻ ${habit.frequency}` : '1×'}
                                 </Text>
                               </View>
-                              <View style={[globalStyles.bubbleLabel, { backgroundColor: HABIT_COLORS.Progress, borderColor: HABIT_COLORS.Progress }]}>
-                                <Text style={[globalStyles.label, { opacity: 1 }]}>
+                              <View style={[fontStyles.bubbleLabel, { backgroundColor: HABIT_COLORS.Progress, borderColor: HABIT_COLORS.Progress }]}>
+                                <Text style={[fontStyles.label, { opacity: 1 }]}>
                                   {completedDate
                                     ? `${formatDisplayDateString(completedDate)}`
                                     : formatDisplayDateString(habit.startDate)}
@@ -1175,7 +1175,7 @@ export default function PathDetail() {
                 <Pressable onPress={() => setShowArchived(false)} style={{ flex: 1 }}>
                   <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={15}>
                     <View style={{ paddingVertical: 6 }}>
-                      <Text style={[globalStyles.body, { textAlign: 'center' }]}>Close</Text>
+                      <Text style={[fontStyles.body, { textAlign: 'center' }]}>Close</Text>
                     </View>
                   </ShadowBox>
                 </Pressable>

@@ -2,7 +2,7 @@
 import { BUTTON_COLORS, COLORS, PAGE, PATH_COLOR_OPTIONS, PathColorKey } from '@/colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
-import { globalStyles, uiStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import ColorPicker from '@/ui/ColorPicker';
 import ShadowBox from '@/ui/ShadowBox';
 import React, { useState } from 'react';
@@ -66,17 +66,17 @@ export default function NewPathModal({ visible, onClose, onCreated }: NewPathMod
                 <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
 
                     <View style={{ marginTop: 20 }}>
-                        <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 20 }]}>
+                        <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 20 }]}>
                             New Path
                         </Text>
                     </View>
 
                     <View style={{ paddingHorizontal: 3 }}>
                         <View style={{ paddingHorizontal: 20 }}>
-                            <Text style={[globalStyles.label, { marginBottom: 8 }]}>NAME</Text>
+                            <Text style={[fontStyles.label, { marginBottom: 8 }]}>NAME</Text>
                             <View style={[uiStyles.inputField, { marginBottom: 24 }]}>
                                 <TextInput
-                                    style={globalStyles.body}
+                                    style={fontStyles.body}
                                     placeholder="e.g. Health & Fitness"
                                     placeholderTextColor="#aaa"
                                     value={name}
@@ -85,7 +85,7 @@ export default function NewPathModal({ visible, onClose, onCreated }: NewPathMod
                                 />
                             </View>
 
-                            <Text style={[globalStyles.label, { marginBottom: 12 }]}>COLOR</Text>
+                            <Text style={[fontStyles.label, { marginBottom: 12 }]}>COLOR</Text>
                             <View style={{ marginBottom: 20 }}>
                                 <ColorPicker
                                     selected={selectedColor}
@@ -101,7 +101,7 @@ export default function NewPathModal({ visible, onClose, onCreated }: NewPathMod
                         <Pressable onPress={handleClose} style={{ flex: 1 }}>
                             <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={15}>
                                 <View style={{ paddingVertical: 6 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>Cancel</Text>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>Cancel</Text>
                                 </View>
                             </ShadowBox>
                         </Pressable>
@@ -112,7 +112,7 @@ export default function NewPathModal({ visible, onClose, onCreated }: NewPathMod
                                 shadowBorderRadius={15}
                             >
                                 <View style={{ paddingVertical: 6 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                                         Save
                                     </Text>
                                 </View>

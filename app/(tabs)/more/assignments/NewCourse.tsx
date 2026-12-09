@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 
 import { BUTTON_COLORS, PAGE, PRESET_COLORS } from '@/colors';
 import { supabase } from '@/lib/supabase';
-import { globalStyles, uiStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
@@ -115,7 +115,7 @@ export default function NewCourse() {
                         borderRadius: 20,
                         padding: 30,
                     }}>
-                        <Text style={[globalStyles.label, {
+                        <Text style={[fontStyles.label, {
                             marginBottom: 10,
                         }]}>COURSE NAME</Text>
 
@@ -132,7 +132,7 @@ export default function NewCourse() {
                             selectionColor={PAGE.assignments.primary[1]}
                         />
 
-                        <Text style={[globalStyles.label, {
+                        <Text style={[fontStyles.label, {
                             marginBottom: 10,
                         }]}>COURSE NUMBER</Text>
 
@@ -149,7 +149,7 @@ export default function NewCourse() {
                             selectionColor={PAGE.assignments.primary[1]}
                         />
 
-                        <Text style={[globalStyles.label, {
+                        <Text style={[fontStyles.label, {
                             marginBottom: 10,
                         }]}>INSTRUCTOR</Text>
 
@@ -166,7 +166,7 @@ export default function NewCourse() {
                             selectionColor={PAGE.assignments.primary[1]}
                         />
 
-                        <Text style={[globalStyles.label, {
+                        <Text style={[fontStyles.label, {
                             marginBottom: 10,
                             marginTop: 10,
                         }]}>COLOR</Text>
@@ -179,7 +179,7 @@ export default function NewCourse() {
                             />
                         </View>
 
-                        <Text style={[globalStyles.label, {
+                        <Text style={[fontStyles.label, {
                             marginBottom: 10,
                         }]}>SCHEDULE</Text>
 
@@ -191,7 +191,7 @@ export default function NewCourse() {
                                 marginBottom: 10,
                             }}
                         >
-                            <Text style={globalStyles.bodySmall}>Do you have a set schedule?</Text>
+                            <Text style={fontStyles.bodySmall}>Do you have a set schedule?</Text>
 
                             <Switch
                                 value={hasSchedule}
@@ -203,7 +203,7 @@ export default function NewCourse() {
 
                         {hasSchedule && (
                             <View style={{ marginTop: 10 }}>
-                                <Text style={[globalStyles.label, { marginBottom: 8 }]}>
+                                <Text style={[fontStyles.label, { marginBottom: 8 }]}>
                                     SELECT DAYS
                                 </Text>
 
@@ -229,7 +229,7 @@ export default function NewCourse() {
                                                     shadowColor={selected ? '#000' : PAGE.assignments.primary[0]}
                                                 >
                                                     <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                                        <Text style={globalStyles.bodySmall}>{day}</Text>
+                                                        <Text style={fontStyles.bodySmall}>{day}</Text>
                                                     </View>
                                                 </ShadowBox>
                                             </Pressable>
@@ -237,7 +237,7 @@ export default function NewCourse() {
                                     })}
                                 </View>
 
-                                <Text style={[globalStyles.label, { marginTop: 15 }]}>
+                                <Text style={[fontStyles.label, { marginTop: 15 }]}>
                                     START TIME
                                 </Text>
 
@@ -247,7 +247,7 @@ export default function NewCourse() {
                                     <Pressable
                                         onPress={() => showHourTimeWheel(prev => !prev)}
                                         style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}>
-                                        <Text style={globalStyles.body}>{startHour}:{startMinute} {startMeridem}</Text>
+                                        <Text style={fontStyles.body}>{startHour}:{startMinute} {startMeridem}</Text>
                                     </Pressable>
                                 </ShadowBox>
 
@@ -261,7 +261,7 @@ export default function NewCourse() {
                                 )}
 
 
-                                <Text style={[globalStyles.label, { marginTop: 15 }]}>
+                                <Text style={[fontStyles.label, { marginTop: 15 }]}>
                                     END TIME
                                 </Text>
 
@@ -271,7 +271,7 @@ export default function NewCourse() {
                                     <Pressable
                                         onPress={() => showMinTimeWheel(prev => !prev)}
                                         style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}>
-                                        <Text style={globalStyles.body}>{endHour}:{endMinute} {endMeridem}</Text>
+                                        <Text style={fontStyles.body}>{endHour}:{endMinute} {endMeridem}</Text>
                                     </Pressable>
                                 </ShadowBox>
 
@@ -290,7 +290,7 @@ export default function NewCourse() {
                             <Pressable onPress={() => router.back()} style={{ flex: 1, maxWidth: 100 }}>
                                 <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={20}>
                                     <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                        <Text style={globalStyles.body}>Cancel</Text>
+                                        <Text style={fontStyles.body}>Cancel</Text>
                                     </View>
                                 </ShadowBox>
                             </Pressable>
@@ -302,7 +302,7 @@ export default function NewCourse() {
                             >
                                 <ShadowBox contentBackgroundColor={BUTTON_COLORS.Save} shadowBorderRadius={20}>
                                     <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                        <Text style={globalStyles.body}>
+                                        <Text style={fontStyles.body}>
                                             {isSaving ? 'Saving...' : 'Save'}
                                         </Text>
                                     </View>

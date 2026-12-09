@@ -25,7 +25,7 @@ import {
 } from 'react-native';
 import type { TextInputInstance } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { globalStyles, uiStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import { lightenColor } from '@/utils';
 import { formatLocalDate } from '@/utils/dateUtils';
 
@@ -218,7 +218,7 @@ export default function NewRewardItem() {
                   <View style={{ marginBottom: 10 }}>
                     <TextInput
                       style={[
-                        globalStyles.body,
+                        fontStyles.body,
                         {
                           flex: 1,
                           borderBottomWidth: 1,
@@ -237,7 +237,7 @@ export default function NewRewardItem() {
                   </View>
 
                   <View style={{ gap: 10 }}>
-                    <Text style={globalStyles.label}>ADD A PHOTO</Text>
+                    <Text style={fontStyles.label}>ADD A PHOTO</Text>
 
                     {photoUri ? (
                       <View style={{ alignItems: 'center', gap: 10, backgroundColor: PAGE.rewards.primary[0] + '95', paddingVertical: 15, borderRadius: 15 }}>
@@ -252,7 +252,7 @@ export default function NewRewardItem() {
                           <ShadowBox
                             contentBackgroundColor={BUTTON_COLORS.Delete}
                             style={{ width: 55, alignContent: 'center' }}>
-                            <Text style={[globalStyles.body, { fontSize: 10, paddingHorizontal: 10, paddingVertical: 3, textAlign: 'center' }]}>CLEAR</Text>
+                            <Text style={[fontStyles.body, { fontSize: 10, paddingHorizontal: 10, paddingVertical: 3, textAlign: 'center' }]}>CLEAR</Text>
                           </ShadowBox>
                         </Pressable>
                       </View>
@@ -271,7 +271,7 @@ export default function NewRewardItem() {
                             paddingHorizontal: 15,
                           }}>
                             <Image source={SYSTEM_ICONS.photo} style={{ width: 17, height: 17 }} />
-                            <Text style={globalStyles.bodySmall}>Choose a photo</Text>
+                            <Text style={fontStyles.bodySmall}>Choose a photo</Text>
                           </View>
                         </ShadowBox>
                       </Pressable>
@@ -281,7 +281,7 @@ export default function NewRewardItem() {
 
                 {/* cost of reward */}
                 <View style={{ gap: 10 }}>
-                  <Text style={globalStyles.label}>COST OF REWARD</Text>
+                  <Text style={fontStyles.label}>COST OF REWARD</Text>
 
                   <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10, marginTop: 10 }}>
                     <ShadowBox shadowColor={PAGE.rewards.primary[0]}>
@@ -289,7 +289,7 @@ export default function NewRewardItem() {
                         onPress={() => setRewardPrice(prev => Math.max(0, parseInt(prev) - 1).toString())}
                         style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
                       >
-                        <Text style={globalStyles.body}>-</Text>
+                        <Text style={fontStyles.body}>-</Text>
                       </Pressable>
                     </ShadowBox>
 
@@ -300,10 +300,10 @@ export default function NewRewardItem() {
                         onPress={() => priceInputRef.current?.focus()}
                         style={{ paddingVertical: 2, width: 100, borderRadius: 20, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}
                       >
-                        <Text style={[globalStyles.body, price <= 0 && { color: COLORS.Placeholder }]}>$</Text>
+                        <Text style={[fontStyles.body, price <= 0 && { color: COLORS.Placeholder }]}>$</Text>
                         <TextInput
                           ref={priceInputRef}
-                          style={[globalStyles.body, { textAlign: 'left', padding: 0 }]}
+                          style={[fontStyles.body, { textAlign: 'left', padding: 0 }]}
                           keyboardType="number-pad"
                           placeholder='0'
                           placeholderTextColor={COLORS.Placeholder}
@@ -324,24 +324,24 @@ export default function NewRewardItem() {
                         }
                         style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
                       >
-                        <Text style={globalStyles.body}>+</Text>
+                        <Text style={fontStyles.body}>+</Text>
                       </Pressable>
                     </ShadowBox>
                   </View>
 
                   {price > 0 && (
-                    <View style={[globalStyles.bubbleLabel, {
+                    <View style={[fontStyles.bubbleLabel, {
                       paddingHorizontal: 8,
                       paddingVertical: 3,
                       borderRadius: 10,
                       width: 200,
                       alignSelf: 'center',
                     }]}>
-                      <Text style={[globalStyles.bodySmall, { fontSize: 12, textAlign: 'center' }]}>
+                      <Text style={[fontStyles.bodySmall, { fontSize: 12, textAlign: 'center' }]}>
                         {price}
                       </Text>
                       <Image source={SYSTEM_ICONS.reward} style={{ width: 11, height: 11, tintColor: REWARD_COLORS.Points }} />
-                      <Text style={[globalStyles.label, { fontSize: 12, textAlign: 'center' }]}>
+                      <Text style={[fontStyles.label, { fontSize: 12, textAlign: 'center' }]}>
                         ({exchangeRate} pts = $1)
                       </Text>
                     </View>
@@ -350,7 +350,7 @@ export default function NewRewardItem() {
 
                 {/* reward points */}
                 <View style={{ gap: 10 }}>
-                  <Text style={globalStyles.label}>REWARD POINTS</Text>
+                  <Text style={fontStyles.label}>REWARD POINTS</Text>
 
                   <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10, marginTop: 10 }}>
                     <ShadowBox shadowColor={PAGE.rewards.primary[1]}>
@@ -361,7 +361,7 @@ export default function NewRewardItem() {
                         }}
                         style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
                       >
-                        <Text style={globalStyles.body}>-</Text>
+                        <Text style={fontStyles.body}>-</Text>
                       </Pressable>
                     </ShadowBox>
 
@@ -374,7 +374,7 @@ export default function NewRewardItem() {
                       >
                         <TextInput
                           ref={pointsInputRef}
-                          style={[globalStyles.body, { textAlign: 'right', padding: 0 }]}
+                          style={[fontStyles.body, { textAlign: 'right', padding: 0 }]}
                           keyboardType="number-pad"
                           value={points > 0 ? rewardPoints : ''}
                           placeholder='0'
@@ -385,7 +385,7 @@ export default function NewRewardItem() {
                           }}
                           onFocus={(e) => scrollRef.current?.scrollToFocusedInput(e.nativeEvent.target)}
                         />
-                        <Text style={[globalStyles.body, points <= 0 && { color: COLORS.Placeholder }]}> pts</Text>
+                        <Text style={[fontStyles.body, points <= 0 && { color: COLORS.Placeholder }]}> pts</Text>
                       </Pressable>
                     </ShadowBox>
 
@@ -400,7 +400,7 @@ export default function NewRewardItem() {
                         }}
                         style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
                       >
-                        <Text style={globalStyles.body}>+</Text>
+                        <Text style={fontStyles.body}>+</Text>
                       </Pressable>
                     </ShadowBox>
                   </View>
@@ -408,7 +408,7 @@ export default function NewRewardItem() {
 
                 {/* CARD COLOR */}
                 <View style={{ gap: 10 }}>
-                  <Text style={globalStyles.label}>CARD COLOR</Text>
+                  <Text style={fontStyles.label}>CARD COLOR</Text>
                   <ColorPicker
                     selected={backgroundColor}
                     onSelect={setBackgroundColor}
@@ -424,14 +424,14 @@ export default function NewRewardItem() {
                     alignSelf: 'center',
                     opacity: 0.6,
                   }}>
-                  <Text style={globalStyles.label}>{moreOptions ? 'Less options' : 'More options'}</Text>
+                  <Text style={fontStyles.label}>{moreOptions ? 'Less options' : 'More options'}</Text>
                 </Pressable>
 
                 {moreOptions && (
                   <View style={{ gap: 20 }}>
                     {/* tags */}
                     <View style={{ gap: 10 }}>
-                      <Text style={globalStyles.label}>TAGS</Text>
+                      <Text style={fontStyles.label}>TAGS</Text>
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                         {PRESET_TAGS.map(tag => {
                           const isSelected = selectedTags.includes(tag);
@@ -444,7 +444,7 @@ export default function NewRewardItem() {
                                 shadowColor={isSelected ? '#000' : PAGE.rewards.primary[0]}
                               >
                                 <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                  <Text style={globalStyles.bodySmall}>{tag}</Text>
+                                  <Text style={fontStyles.bodySmall}>{tag}</Text>
                                 </View>
                               </ShadowBox>
                             </Pressable>
@@ -455,7 +455,7 @@ export default function NewRewardItem() {
 
                     {/* link */}
                     <View style={{ gap: 10 }}>
-                      <Text style={globalStyles.label}>LINK (OPTIONAL)</Text>
+                      <Text style={fontStyles.label}>LINK (OPTIONAL)</Text>
                       <TextInput
                         style={[uiStyles.inputField, { borderColor: '#000' }]}
                         placeholder="https://..."
@@ -473,7 +473,7 @@ export default function NewRewardItem() {
 
                     {/* notes */}
                     <View style={{ gap: 10 }}>
-                      <Text style={globalStyles.label}>NOTES (OPTIONAL)</Text>
+                      <Text style={fontStyles.label}>NOTES (OPTIONAL)</Text>
                       <TextInput
                         style={[uiStyles.inputField, {
                           borderColor: '#000',
@@ -500,7 +500,7 @@ export default function NewRewardItem() {
                       paddingVertical: 4,
                       paddingHorizontal: 2,
                     }}>
-                      <Text style={globalStyles.bodySmall}>Recurring?</Text>
+                      <Text style={fontStyles.bodySmall}>Recurring?</Text>
                       <Switch
                         value={recurring}
                         onValueChange={setRecurring}
@@ -513,7 +513,7 @@ export default function NewRewardItem() {
 
                 {/* LIVE PREVIEW */}
                 <View style={{ gap: 10 }}>
-                  <Text style={globalStyles.label}>PREVIEW</Text>
+                  <Text style={fontStyles.label}>PREVIEW</Text>
                   <View style={{ alignItems: 'center' }}>
                     <ShadowBox
                       contentBackgroundColor={backgroundColor}
@@ -545,7 +545,7 @@ export default function NewRewardItem() {
                           marginBottom: 10,
                         }}>
                           <Image source={SYSTEM_ICONS.reward} style={{ width: 11, height: 11, tintColor: REWARD_COLORS.Points }} />
-                          <Text style={[globalStyles.label, { fontSize: 9, opacity: 1 }]}>
+                          <Text style={[fontStyles.label, { fontSize: 9, opacity: 1 }]}>
                             {finalPoints > 0 ? `${finalPoints} pts` : '0 pts'}
                           </Text>
                         </View>
@@ -601,7 +601,7 @@ export default function NewRewardItem() {
                   <Pressable onPress={() => router.back()} style={{ flex: 1, maxWidth: 100 }}>
                     <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={20}>
                       <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                        <Text style={globalStyles.body}>Cancel</Text>
+                        <Text style={fontStyles.body}>Cancel</Text>
                       </View>
                     </ShadowBox>
                   </Pressable>
@@ -612,7 +612,7 @@ export default function NewRewardItem() {
                       shadowBorderRadius={20}
                     >
                       <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                        <Text style={globalStyles.body}>{saving ? 'Saving...' : 'Save'}</Text>
+                        <Text style={fontStyles.body}>{saving ? 'Saving...' : 'Save'}</Text>
                       </View>
                     </ShadowBox>
                   </Pressable>

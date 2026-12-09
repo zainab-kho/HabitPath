@@ -1,6 +1,6 @@
 // @/modals/AddAssignmentToDaySheet.tsx
 import { ASSIGNMENT_TYPE_COLORS, BUTTON_COLORS, COLORS, PAGE, PROGRESS_COLORS } from '@/colors';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -74,7 +74,7 @@ export default function AddAssignmentToDaySheet({
                 >
                     <View style={{ padding: 12 }}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 }}>
-                            <Text style={[globalStyles.body, { flex: 1 }]}>
+                            <Text style={[fontStyles.body, { flex: 1 }]}>
                                 {assignment.name}
                             </Text>
 
@@ -82,7 +82,7 @@ export default function AddAssignmentToDaySheet({
                                 {assignment.course && (
                                     <ShadowBox contentBackgroundColor={assignment.course.color || '#fff'}>
                                         <View style={{ paddingHorizontal: 6, paddingVertical: 2 }}>
-                                            <Text style={globalStyles.bodyRegular}>
+                                            <Text style={fontStyles.bodyLight}>
                                                 {assignment.course.course_number}
                                             </Text>
                                         </View>
@@ -105,12 +105,12 @@ export default function AddAssignmentToDaySheet({
                         </View>
 
                         <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'space-between' }}>
-                            <View style={[globalStyles.bubbleLabel, { backgroundColor: ASSIGNMENT_TYPE_COLORS[assignment.type] }]}>
-                                <Text style={globalStyles.label}>{assignment.type}</Text>
+                            <View style={[fontStyles.bubbleLabel, { backgroundColor: ASSIGNMENT_TYPE_COLORS[assignment.type] }]}>
+                                <Text style={fontStyles.label}>{assignment.type}</Text>
                             </View>
                             {assignment.due_date && (
-                                <View style={[globalStyles.bubbleLabel, { backgroundColor: '#fff' }]}>
-                                    <Text style={globalStyles.label}>
+                                <View style={[fontStyles.bubbleLabel, { backgroundColor: '#fff' }]}>
+                                    <Text style={fontStyles.label}>
                                         Due: {parseLocalDate(assignment.due_date)
                                             .toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                                     </Text>
@@ -144,8 +144,8 @@ export default function AddAssignmentToDaySheet({
                     }}
                 >
                     <View style={{ marginTop: 20, marginBottom: 10 }}>
-                        <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 5 }]}>Add to {dayLabel}</Text>
-                        <Text style={[globalStyles.bodyRegular, { textAlign: 'center', opacity: 0.6 }]}>
+                        <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 5 }]}>Add to {dayLabel}</Text>
+                        <Text style={[fontStyles.bodyLight, { textAlign: 'center', opacity: 0.6 }]}>
                             {selectedAssignmentIds.length ? `${selectedAssignmentIds.length} selected` : 'Select assignments to work on'}
                         </Text>
                     </View>
@@ -154,7 +154,7 @@ export default function AddAssignmentToDaySheet({
                         <View style={{ padding: 20 }}>
                             {unassignedAssignments.length > 0 && (
                                 <View style={{ marginBottom: 20 }}>
-                                    <Text style={[globalStyles.body, { marginBottom: 10, opacity: 0.7, fontWeight: 'bold' }]}>
+                                    <Text style={[fontStyles.body, { marginBottom: 10, opacity: 0.7, fontWeight: 'bold' }]}>
                                         Unassigned Tasks ({unassignedAssignments.length})
                                     </Text>
                                     {unassignedAssignments.map(renderAssignment)}
@@ -163,7 +163,7 @@ export default function AddAssignmentToDaySheet({
 
                             {assignedAssignments.length > 0 && (
                                 <View style={{ marginBottom: 20 }}>
-                                    <Text style={[globalStyles.body, { fontWeight: 'bold', marginBottom: 10, opacity: 0.7 }]}>
+                                    <Text style={[fontStyles.body, { fontWeight: 'bold', marginBottom: 10, opacity: 0.7 }]}>
                                         Assigned Tasks ({assignedAssignments.length})
                                     </Text>
                                     {assignedAssignments.map(renderAssignment)}
@@ -172,13 +172,13 @@ export default function AddAssignmentToDaySheet({
 
                             {remainingAssignments.length > 0 && (
                                 <View style={{ marginBottom: 20 }}>
-                                    <Text style={[globalStyles.body, { fontWeight: 'bold', marginBottom: 10 }]}>All Remaining Tasks</Text>
+                                    <Text style={[fontStyles.body, { fontWeight: 'bold', marginBottom: 10 }]}>All Remaining Tasks</Text>
                                     {remainingAssignments.map(renderAssignment)}
                                 </View>
                             )}
 
                             {!hasAssignments && (
-                                <Text style={[globalStyles.body, { textAlign: 'center', opacity: 0.5, marginTop: 20 }]}>
+                                <Text style={[fontStyles.body, { textAlign: 'center', opacity: 0.5, marginTop: 20 }]}>
                                     No assignments available
                                 </Text>
                             )}
@@ -193,7 +193,7 @@ export default function AddAssignmentToDaySheet({
                                 shadowBorderRadius={15}
                             >
                                 <View style={{ paddingVertical: 6 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                                         Cancel
                                     </Text>
                                 </View>
@@ -214,7 +214,7 @@ export default function AddAssignmentToDaySheet({
                                 shadowBorderRadius={15}
                             >
                                 <View style={{ paddingVertical: 6 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                                         {isAdding
                                             ? 'Adding...'
                                             : selectedAssignmentIds.length > 0

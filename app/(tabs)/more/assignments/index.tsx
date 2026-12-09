@@ -33,7 +33,6 @@ import AddWeekModal from '@/modals/AddWeekModal';
 import { ManageCoursesModal } from '@/modals/ManageCoursesModal';
 
 // ui
-import { globalStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import EmptyStateView from '@/ui/EmptyStateView';
 import PageContainer from '@/ui/PageContainer';

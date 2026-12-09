@@ -1,4 +1,4 @@
-import { globalStyles, uiStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import { COLORS, PAGE, REWARD_COLORS } from '@/colors';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -198,7 +198,7 @@ export default function PointsHistoryModal({
 
           {/* name + badges + date */}
           <View style={{ flex: 1, gap: 6 }}>
-            <Text style={[globalStyles.body, { fontSize: 15 }]}>{habit.name}</Text>
+            <Text style={[fontStyles.body, { fontSize: 15 }]}>{habit.name}</Text>
 
             <View style={s.badgesRow}>
               {/* points-per-completion badge */}
@@ -215,7 +215,7 @@ export default function PointsHistoryModal({
               {/* last completed date — derived from completionHistory */}
               {lastCompletedDate && (
                 <View style={[uiStyles.badge, s.dateBadge]}>
-                  <Text style={[globalStyles.label, { fontSize: 10, marginTop: 1, opacity: 1 }]}>
+                  <Text style={[fontStyles.label, { fontSize: 10, marginTop: 1, opacity: 1 }]}>
                     {formatDateHeader(parseLocalDate(lastCompletedDate)).toUpperCase()}
                   </Text>
                 </View>
@@ -264,10 +264,10 @@ export default function PointsHistoryModal({
       alignItems: 'center',
       margin: 10,
     }}>
-      <Text style={[globalStyles.body, { textAlign: 'center', marginBottom: 8 }]}>
+      <Text style={[fontStyles.body, { textAlign: 'center', marginBottom: 8 }]}>
         No points available yet.
       </Text>
-      <Text style={[globalStyles.label, { textAlign: 'center', opacity: 1, fontSize: 13 }]}>
+      <Text style={[fontStyles.label, { textAlign: 'center', opacity: 1, fontSize: 13 }]}>
         Complete habits with reward points assigned to start earning!
       </Text>
     </View>
@@ -291,14 +291,14 @@ export default function PointsHistoryModal({
             shadowOffset={{ x: 0, y: 3 }}
           >
             <View style={{ padding: 20, alignItems: 'center', gap: 6 }}>
-              <Text style={[globalStyles.label, { fontSize: 11, opacity: 1 }]}>
+              <Text style={[fontStyles.label, { fontSize: 11, opacity: 1 }]}>
 
                 {pointsResetDate ? 'EARNED THIS PERIOD' : 'TOTAL EARNED'}
               </Text>
 
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Image source={SYSTEM_ICONS.reward} style={{ width: 22, height: 22, tintColor: REWARD_COLORS.Points }} />
-                <Text style={globalStyles.h1}>{totalPoints}</Text>
+                <Text style={fontStyles.h1}>{totalPoints}</Text>
               </View>
             </View>
           </ShadowBox>
@@ -306,9 +306,9 @@ export default function PointsHistoryModal({
           {/* Card 2 — last reset date */}
           <ShadowBox shadowOffset={{ x: 0, y: 0 }} contentBackgroundColor={'#FFC7A0'}>
             <View style={{ padding: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={globalStyles.bodySmall}>Last reset</Text>
+              <Text style={fontStyles.bodySmall}>Last reset</Text>
               <View style={[uiStyles.badge, s.dateBadge]}>
-                <Text style={[globalStyles.label, { fontSize: 11, opacity: 1 }]}>
+                <Text style={[fontStyles.label, { fontSize: 11, opacity: 1 }]}>
                   {pointsResetDate
                     ? formatDateHeader(parseLocalDate(pointsResetDate)).toUpperCase()
                     : 'NEVER RESET'}
@@ -320,7 +320,7 @@ export default function PointsHistoryModal({
           {/* Card 3 — all-time total */}
           <ShadowBox shadowOffset={{ x: 0, y: 0 }} contentBackgroundColor={'#7FD1AE'}>
             <View style={{ padding: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={globalStyles.bodySmall}>All-time total</Text>
+              <Text style={fontStyles.bodySmall}>All-time total</Text>
               <View style={[uiStyles.badge, s.pointsBadge]}>
                 <Image source={SYSTEM_ICONS.reward} style={{ width: 12, height: 12, tintColor: REWARD_COLORS.Points }} />
                 <Text style={uiStyles.badgeText}>{allTimeTotal} pts</Text>
@@ -342,7 +342,7 @@ export default function PointsHistoryModal({
             style={{ marginBottom: 20 }}
           >
             <View style={{ padding: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={globalStyles.bodySmall}>Total redeemed</Text>
+              <Text style={fontStyles.bodySmall}>Total redeemed</Text>
               <View style={[uiStyles.badge, s.pointsBadge]}>
                 <Image source={SYSTEM_ICONS.reward} style={{ width: 12, height: 12, tintColor: REWARD_COLORS.Points }} />
                 <Text style={uiStyles.badgeText}>{redeemedPoints} pts</Text>
@@ -352,15 +352,15 @@ export default function PointsHistoryModal({
 
           {currentClaimed.length === 0 && pastClaimed.length === 0 ? (
             <View style={s.emptyBox}>
-              <Text style={globalStyles.body}>No rewards redeemed yet!</Text>
-              <Text style={[globalStyles.bodySmall, { color: '#666', textAlign: 'center', marginTop: 5, fontSize: 12 }]}>
+              <Text style={fontStyles.body}>No rewards redeemed yet!</Text>
+              <Text style={[fontStyles.bodySmall, { color: '#666', textAlign: 'center', marginTop: 5, fontSize: 12 }]}>
                 Complete habits to earn points, then redeem them for rewards.
               </Text>
             </View>
           ) : (
             <>
               {currentClaimed.length === 0 ? (
-                <Text style={[globalStyles.label, { textAlign: 'center', marginBottom: 15 }]}>
+                <Text style={[fontStyles.label, { textAlign: 'center', marginBottom: 15 }]}>
                   Nothing redeemed since the last reset
                 </Text>
               ) : (
@@ -379,7 +379,7 @@ export default function PointsHistoryModal({
                       alignSelf: 'center',
                       opacity: 0.6,
                     }}>
-                    <Text style={globalStyles.label}>
+                    <Text style={fontStyles.label}>
                       {showAllTime ? 'Hide past rewards' : `Show all time (${pastClaimed.length} more)`}
                     </Text>
                   </Pressable>
@@ -387,7 +387,7 @@ export default function PointsHistoryModal({
                   {showAllTime && (
                     <>
                       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12, gap: 8 }}>
-                        <Text style={[globalStyles.label, { fontSize: 10 }]}>BEFORE LAST RESET</Text>
+                        <Text style={[fontStyles.label, { fontSize: 10 }]}>BEFORE LAST RESET</Text>
                         <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(0,0,0,0.15)' }} />
                       </View>
                       <View style={s.grid}>
@@ -424,7 +424,7 @@ export default function PointsHistoryModal({
                 source={SYSTEM_ICONS.reward}
                 style={{ width: 11, height: 11, tintColor: REWARD_COLORS.Points }}
               />
-              <Text style={[globalStyles.label, { fontSize: 9, opacity: 1 }]}>
+              <Text style={[fontStyles.label, { fontSize: 9, opacity: 1 }]}>
                 {points ?? reward.costPoints} pts
               </Text>
             </View>
@@ -463,7 +463,7 @@ export default function PointsHistoryModal({
         {/* claimed date bubble under the card */}
         {date && (
           <View style={[uiStyles.badge, s.dateBadge, { alignSelf: 'center', marginTop: 8 }]}>
-            <Text style={[globalStyles.label, { fontSize: 9, opacity: 1 }]}>
+            <Text style={[fontStyles.label, { fontSize: 9, opacity: 1 }]}>
               {formatDateHeader(parseLocalDate(date)).toUpperCase()}
             </Text>
           </View>
@@ -479,7 +479,7 @@ export default function PointsHistoryModal({
         <Pressable style={s.card} onPress={(e) => e.stopPropagation()}>
 
           <View style={{ marginTop: 20 }}>
-            <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 20 }]}>
+            <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 20 }]}>
               {getTitle()}
             </Text>
           </View>
@@ -515,7 +515,7 @@ export default function PointsHistoryModal({
             <Pressable style={{ flex: 1 }} onPress={onClose}>
               <ShadowBox contentBackgroundColor={PAGE.rewards.primary[0]} shadowBorderRadius={15}>
                 <View style={{ paddingVertical: 6 }}>
-                  <Text style={[globalStyles.body, { textAlign: 'center' }]}>Done</Text>
+                  <Text style={[fontStyles.body, { textAlign: 'center' }]}>Done</Text>
                 </View>
               </ShadowBox>
             </Pressable>

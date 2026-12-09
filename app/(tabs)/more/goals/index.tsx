@@ -23,7 +23,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { savePermanentOrder, savePermanentTimeOfDay } from '@/hooks/useDailyHabitOverrides';
 import { HabitWithStatus, useHabits } from '@/hooks/useHabits';
 import HabitDetailModal from '@/modals/HabitDetailModal';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { Habit } from '@/types/Habit';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
@@ -445,12 +445,12 @@ export default function AllGoalsPage() {
                     </View>
                 ) : (
                     <>
-                        <Text style={[globalStyles.label, { opacity: 0.6, marginBottom: 8 }]}>
+                        <Text style={[fontStyles.label, { opacity: 0.6, marginBottom: 8 }]}>
                             {visible.length} {visible.length === 1 ? 'HABIT' : 'HABITS'}
                         </Text>
 
                         {visible.length === 0 ? (
-                            <Text style={[globalStyles.body, { textAlign: 'center', marginTop: 30, opacity: 0.6 }]}>
+                            <Text style={[fontStyles.body, { textAlign: 'center', marginTop: 30, opacity: 0.6 }]}>
                                 {allHabits.length === 0 ? 'No habits yet.' : 'No habits match these filters.'}
                             </Text>
                         ) : isDragMode ? (
@@ -462,7 +462,7 @@ export default function AllGoalsPage() {
                                 showsVerticalScrollIndicator={false}
                                 contentContainerStyle={{ paddingBottom: 60, paddingTop: 5 }}
                             >
-                                <Text style={[globalStyles.label, styles.dragHint]}>
+                                <Text style={[fontStyles.label, styles.dragHint]}>
                                     Hold and drag to set the order every day starts from
                                 </Text>
 
@@ -584,7 +584,7 @@ export default function AllGoalsPage() {
                                                 shadowBorderRadius={12}
                                             >
                                                 <View style={{ paddingVertical: 9, paddingHorizontal: 12 }}>
-                                                    <Text style={[globalStyles.bodySmall, { textAlign: 'center' }]}>{option}</Text>
+                                                    <Text style={[fontStyles.bodySmall, { textAlign: 'center' }]}>{option}</Text>
                                                 </View>
                                             </ShadowBox>
                                         </Pressable>

@@ -2,7 +2,7 @@
 import React from 'react';
 import { Switch, Text, View, ViewStyle } from 'react-native';
 
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 
 type ToggleRowProps = {
   label: string;
@@ -38,9 +38,9 @@ export default function ToggleRow({
       ]}
     >
       <View style={{ flex: 1, paddingRight: 12 }}>
-        <Text style={globalStyles.body}>{label}</Text>
+        <Text style={fontStyles.body}>{label}</Text>
         {!!description && (
-          <Text style={[globalStyles.label, { opacity: 0.7, marginTop: 2 }]}>
+          <Text style={[fontStyles.label, { opacity: 0.7, marginTop: 2 }]}>
             {description}
           </Text>
         )}

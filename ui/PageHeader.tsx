@@ -4,7 +4,7 @@ import React from 'react';
 import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
 
 import { SYSTEM_ICONS } from '@/constants/icons';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 
 interface PageHeaderProps {
   title: string;
@@ -69,7 +69,7 @@ export default function PageHeader({
       {/* center */}
       <View style={{ flex: 1, alignItems: 'center' }}>
         <Text
-          style={[globalStyles.h1, { color: textColor }]}
+          style={[fontStyles.h1, { color: textColor }]}
           numberOfLines={1}
         >
           {title}

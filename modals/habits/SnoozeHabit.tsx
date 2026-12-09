@@ -9,7 +9,7 @@ import { formatLocalDate, getHabitDate, parseLocalDate } from '@/utils/dateUtils
 // styles and constants
 import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants/icons';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import SimpleCalendar from '@/ui/SimpleCalendar';
 import ShadowBox from '@/ui/ShadowBox';
 
@@ -110,10 +110,10 @@ export default function SnoozeHabitModal({
         >
           {/* header */}
           <View style={{ marginTop: 20, marginBottom: 15 }}>
-            <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 5 }]}>
+            <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 5 }]}>
               {habit.name}
             </Text>
-            <Text style={[globalStyles.label, { textAlign: 'center', opacity: 0.6 }]}>
+            <Text style={[fontStyles.label, { textAlign: 'center', opacity: 0.6 }]}>
               SNOOZED
             </Text>
           </View>
@@ -140,7 +140,7 @@ export default function SnoozeHabitModal({
                     source={SYSTEM_ICONS.snooze}
                     style={{ width: 17, height: 17, tintColor: '#000' }}
                   />
-                  <Text style={[globalStyles.body]}>
+                  <Text style={[fontStyles.body]}>
                     {dateLabel}
                   </Text>
                 </View>
@@ -175,7 +175,7 @@ export default function SnoozeHabitModal({
                 shadowBorderRadius={15}
               >
                 <View style={{ paddingVertical: 6 }}>
-                  <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                  <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                     Undo
                   </Text>
                 </View>
@@ -188,7 +188,7 @@ export default function SnoozeHabitModal({
                 shadowBorderRadius={15}
               >
                 <View style={{ paddingVertical: 6 }}>
-                  <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                  <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                     Done
                   </Text>
                 </View>

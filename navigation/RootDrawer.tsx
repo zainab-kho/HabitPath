@@ -1,7 +1,7 @@
 // @/navigation/RootDrawer.tsx
 import { SYSTEM_ICONS } from '@/constants/icons';
 import { useDrawer } from '@/navigation/DrawerContext';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { useRouter } from 'expo-router';
 import React, { useRef } from 'react';
 import {
@@ -251,7 +251,7 @@ export function RootDrawer() {
                                     }}
                                     tintColor="rgba(0,0,0,0.7)"
                                 />
-                                <Text style={[globalStyles.body, {
+                                <Text style={[fontStyles.body, {
                                     fontSize: 17,
                                     flex: 1,
                                 }]}>

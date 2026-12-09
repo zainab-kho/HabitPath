@@ -8,10 +8,8 @@ export const uiStyles = StyleSheet.create({
         backgroundColor: '#fff',
         borderWidth: 1,
         borderRadius: 12,
-        borderColor: '#000',
         padding: 15,
-        fontFamily: 'p2',
-        fontSize: 14,
+        fontFamily: 'bodySmall',
     },
     // a small rounded tag with an icon and a bit of text. give it a background and border color
     badge: {

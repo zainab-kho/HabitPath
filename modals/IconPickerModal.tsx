@@ -1,6 +1,6 @@
 import { COLORS, PAGE } from '@/colors';
 import { HabitIcon, ICON_CATEGORIES } from '@/constants/icons';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import React, { useRef, useState } from 'react';
 import {
@@ -51,9 +51,9 @@ export default function IconPickerModal({
                 <Pressable style={styles.modalContainer} onPress={(e) => e.stopPropagation()}>
                     {/* Header */}
                     <View style={styles.header}>
-                        <Text style={globalStyles.h2}>Choose an Icon</Text>
+                        <Text style={fontStyles.h2}>Choose an Icon</Text>
                         <Pressable onPress={onClose} style={styles.closeButton}>
-                            <Text style={[globalStyles.body, { fontSize: 24 }]}>×</Text>
+                            <Text style={[fontStyles.body, { fontSize: 24 }]}>×</Text>
                         </Pressable>
                     </View>
 
@@ -71,7 +71,7 @@ export default function IconPickerModal({
                             >
                                 <Text
                                     style={[
-                                        globalStyles.bodyRegular,
+                                        fontStyles.bodyLight,
                                         styles.tabHeaderText,
                                         activeTab === index && styles.tabHeaderTextActive,
                                     ]}

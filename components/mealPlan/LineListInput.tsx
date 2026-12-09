@@ -4,7 +4,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import type { TextInputInstance } from 'react-native';
 
 import { PAGE } from '@/colors';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 
 // one line of the list. the id stays the same while the text changes,
 // so react keeps each input (and its keyboard focus) in place
@@ -71,13 +71,13 @@ export function LineListInput({ lines, onChange, placeholder, numbered = false }
                 <View key={line.id} style={styles.row}>
                     {numbered && (
                         <View style={styles.numberBubble}>
-                            <Text style={[globalStyles.label, { opacity: 1 }]}>{index + 1}</Text>
+                            <Text style={[fontStyles.label, { opacity: 1 }]}>{index + 1}</Text>
                         </View>
                     )}
 
                     <TextInput
                         ref={input => { inputs.current[line.id] = input; }}
-                        style={[globalStyles.body, styles.input]}
+                        style={[fontStyles.body, styles.input]}
                         placeholder={placeholder}
                         placeholderTextColor="rgba(0,0,0,0.4)"
                         value={line.text}

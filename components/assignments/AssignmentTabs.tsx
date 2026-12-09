@@ -5,7 +5,7 @@ import { Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react
 import type { ScrollViewInstance } from 'react-native';
 
 import { PAGE } from '@/colors';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const TAB_WIDTH = SCREEN_WIDTH - 40;
@@ -64,7 +64,7 @@ export default function AssignmentTabs({
                 {tabs.map(tab => (
                     <Pressable key={tab.key} onPress={() => handleTabPress(tab.key as any)} style={styles.tabButton}>
                         <Text style={[
-                            globalStyles.body,
+                            fontStyles.body,
                             styles.tabText,
                             { opacity: activeTab === tab.key ? 1 : 0.4 }
                         ]}>
@@ -106,7 +106,7 @@ export default function AssignmentTabs({
                         >
                             {tab.assignments.length === 0 ? (
                                 <View style={{ paddingTop: 20, alignItems: 'center', opacity: 0.4 }}>
-                                    <Text style={globalStyles.body}>
+                                    <Text style={fontStyles.body}>
                                         {tab.key === 'due'
                                             ? 'No assignments due'
                                             : tab.key === 'thisWeek'

@@ -1,45 +1,50 @@
-// @/styles/globalStyles.ts
+// @/styles/fontStyles.ts
 // the app's text styles, used on almost every page. the fonts are loaded in app/_layout.tsx:
 // p2 is apercu medium, p3 is apercu regular, label is inter medium
 import { REWARD_COLORS } from '@/colors';
 import { StyleSheet } from 'react-native';
 
-export const globalStyles = StyleSheet.create({
+export const fontStyles = StyleSheet.create({
     // page titles
     h1: {
         color: '#000',
         fontSize: 22,
-        fontFamily: 'p2'
+        fontFamily: 'apercu_med'
     },
     // headings inside a page, like modal titles
     h2: {
         color: '#000',
         fontSize: 19,
-        fontFamily: 'p2'
+        fontFamily: 'apercu_med'
     },
     // smaller headings, like a card's title
-    h4: {
+    h3: {
         color: 'black',
         fontSize: 17,
-        fontFamily: 'p2',
+        fontFamily: 'apercu_med',
     },
     // the normal text size
     body: {
         color: 'black',
         fontSize: 15,
-        fontFamily: 'p2',
+        fontFamily: 'apercu_med',
     },
     // a bit smaller than body, for tighter spots like chips and toggles
     bodySmall: {
         color: 'black',
         fontSize: 14,
-        fontFamily: 'p2',
+        fontFamily: 'apercu_med',
     },
     // same size as body, but in the regular (lighter) weight, for descriptions and notes
-    bodyRegular: {
+    bodyLight: {
         color: '#000',
         fontSize: 15,
-        fontFamily: 'p3',
+        fontFamily: 'apercu_reg',
+    },
+    bodyLightSmall: {
+        color: '#000',
+        fontSize: 13,
+        fontFamily: 'apercu_reg',
     },
     // the small faded text above fields, like "DATE" or "CARD COLOR"
     label: {

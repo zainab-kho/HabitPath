@@ -2,7 +2,7 @@
 import { ASSIGNMENT_TYPE_COLORS, BUTTON_COLORS, PAGE, PROGRESS_COLORS } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants/icons';
 import { AssignmentWithCourse } from '@/hooks/useAssignmentData';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import { formatDueDateTimeDisplay, isPast } from '@/utils/dateUtils';
 import React from 'react';
@@ -34,7 +34,7 @@ export function AssignmentCard({ assignment, showDelete = false, onDelete, onSta
                 }}
             >
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={[globalStyles.body, { paddingVertical: 2, flex: 1 }]}>
+                    <Text style={[fontStyles.body, { paddingVertical: 2, flex: 1 }]}>
                         {assignment.name}
                     </Text>
 
@@ -46,7 +46,7 @@ export function AssignmentCard({ assignment, showDelete = false, onDelete, onSta
 
                             >
                                 <View style={{ paddingHorizontal: 10, paddingVertical: 2 }}>
-                                    <Text style={globalStyles.bodyRegular}>
+                                    <Text style={fontStyles.bodyLight}>
                                         {assignment.course.course_number}
                                     </Text>
                                 </View>
@@ -85,7 +85,7 @@ export function AssignmentCard({ assignment, showDelete = false, onDelete, onSta
                             shadowBorderRadius={25}
                             shadowOffset={{ x: 0, y: 2 }}
                         >
-                            <Text style={[globalStyles.label, { paddingVertical: 5, paddingHorizontal: 6 }]}>
+                            <Text style={[fontStyles.label, { paddingVertical: 5, paddingHorizontal: 6 }]}>
                                 {assignment.progress == 'Finished (not submitted)' ? 'Not submitted' : assignment.progress}
                                 </Text>
                         </ShadowBox>
@@ -100,7 +100,7 @@ export function AssignmentCard({ assignment, showDelete = false, onDelete, onSta
                             backgroundColor: ASSIGNMENT_TYPE_COLORS[assignment.type] || PAGE.assignments.backgroundAssignment[0]
                         }}>
                             <Text
-                                style={globalStyles.label}
+                                style={fontStyles.label}
                                 numberOfLines={1}
                                 ellipsizeMode="tail"
                             >
@@ -121,7 +121,7 @@ export function AssignmentCard({ assignment, showDelete = false, onDelete, onSta
                                     BUTTON_COLORS.Delete :
                                     PAGE.assignments.background[1]
                             }}>
-                                <Text style={globalStyles.label}>
+                                <Text style={fontStyles.label}>
                                     {formatDueDateTimeDisplay(assignment.due_date, assignment.due_time || undefined)}
                                 </Text>
                             </View>

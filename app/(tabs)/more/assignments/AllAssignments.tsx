@@ -22,7 +22,7 @@ import ShadowBox from '@/ui/ShadowBox';
 import { PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants/icons';
 import { AssignmentWithCourse } from '@/hooks/useAssignmentData';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { sortByDueDate } from '@/utils/dateUtils';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -126,7 +126,7 @@ export default function AllAssignments() {
                     <View style={styles.tabButtons}>
                         <Pressable onPress={() => handleTabPress('upcoming')} style={styles.tabButton}>
                             <Text style={[
-                                globalStyles.body,
+                                fontStyles.body,
                                 styles.tabText,
                                 { opacity: activeTab === 'upcoming' ? 1 : 0.4 }
                             ]}>
@@ -136,7 +136,7 @@ export default function AllAssignments() {
 
                         <Pressable onPress={() => handleTabPress('past')} style={styles.tabButton}>
                             <Text style={[
-                                globalStyles.body,
+                                fontStyles.body,
                                 styles.tabText,
                                 { opacity: activeTab === 'past' ? 1 : 0.4 }
                             ]}>
@@ -168,7 +168,7 @@ export default function AllAssignments() {
                             >
                                 {upcomingAssignments.length === 0 ? (
                                     <View style={{ paddingTop: 40, alignItems: 'center' }}>
-                                        <Text style={globalStyles.body}>No upcoming assignments</Text>
+                                        <Text style={fontStyles.body}>No upcoming assignments</Text>
                                     </View>
                                 ) : (
                                     upcomingAssignments.map(assignment => renderAssignmentCard(assignment))
@@ -184,7 +184,7 @@ export default function AllAssignments() {
                             >
                                 {pastAssignments.length === 0 ? (
                                     <View style={{ paddingTop: 40, alignItems: 'center' }}>
-                                        <Text style={globalStyles.body}>No completed assignments</Text>
+                                        <Text style={fontStyles.body}>No completed assignments</Text>
                                     </View>
                                 ) : (
                                     pastAssignments.map(assignment => renderAssignmentCard(assignment))

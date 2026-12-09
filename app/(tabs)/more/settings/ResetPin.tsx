@@ -5,7 +5,7 @@ import type { TextInputInstance } from 'react-native';
 
 import { BUTTON_COLORS } from '@/colors';
 import { supabase } from '@/lib/supabase';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
@@ -94,8 +94,8 @@ export default function ResetPinPage() {
         <PageHeader title="Set PIN" showBackButton />
 
         <Pressable style={styles.wrapper} onPress={() => inputRef.current?.focus()}>
-          <Text style={[globalStyles.h2, { textAlign: 'center' }]}>{title}</Text>
-          <Text style={[globalStyles.body, { opacity: 0.7, textAlign: 'center' }]}>{subtitle}</Text>
+          <Text style={[fontStyles.h2, { textAlign: 'center' }]}>{title}</Text>
+          <Text style={[fontStyles.body, { opacity: 0.7, textAlign: 'center' }]}>{subtitle}</Text>
 
           {/* PIN dots */}
           <View style={styles.dotsRow}>
@@ -106,14 +106,14 @@ export default function ResetPinPage() {
           </View>
 
           {!!error && (
-            <Text style={[globalStyles.body, { color: BUTTON_COLORS.Delete, textAlign: 'center' }]}>
+            <Text style={[fontStyles.body, { color: BUTTON_COLORS.Delete, textAlign: 'center' }]}>
               {error}
             </Text>
           )}
 
           {step === 'confirm' && (
             <Pressable onPress={resetAll} style={{ alignSelf: 'center', marginTop: 6 }}>
-              <Text style={[globalStyles.label, { textDecorationLine: 'underline', opacity: 0.8 }]}>
+              <Text style={[fontStyles.label, { textDecorationLine: 'underline', opacity: 0.8 }]}>
                 Start over
               </Text>
             </Pressable>

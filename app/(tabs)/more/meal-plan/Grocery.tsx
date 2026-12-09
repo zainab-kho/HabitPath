@@ -29,7 +29,7 @@ import ShadowBox from '@/ui/ShadowBox';
 
 // constants + styles
 import { BUTTON_COLORS, PAGE } from '@/colors';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 
 const ACCENT = PAGE.mealPlan.primary[0];
 
@@ -202,8 +202,8 @@ export default function GroceryPage() {
         if (items.length === 0) {
             return (
                 <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
-                    <Text style={[globalStyles.body, { marginBottom: 5 }]}>Your list is empty</Text>
-                    <Text style={[globalStyles.bodyRegular, { textAlign: 'center', opacity: 0.6 }]}>
+                    <Text style={[fontStyles.body, { marginBottom: 5 }]}>Your list is empty</Text>
+                    <Text style={[fontStyles.bodyLight, { textAlign: 'center', opacity: 0.6 }]}>
                         Add an item above, or tap Regenerate to pull in the ingredients from your meal plan.
                     </Text>
                 </View>
@@ -225,7 +225,7 @@ export default function GroceryPage() {
                         </View>
                         <Text
                             style={[
-                                globalStyles.body,
+                                fontStyles.body,
                                 { flex: 1 },
                                 item.checked && { textDecorationLine: 'line-through', opacity: 0.4 },
                             ]}
@@ -247,7 +247,7 @@ export default function GroceryPage() {
                     {/* add your own item */}
                     <View style={styles.addRow}>
                         <TextInput
-                            style={[globalStyles.body, { flex: 1, paddingVertical: 8 }]}
+                            style={[fontStyles.body, { flex: 1, paddingVertical: 8 }]}
                             placeholder="Add an item..."
                             placeholderTextColor="rgba(0,0,0,0.4)"
                             value={newItemName}
@@ -260,7 +260,7 @@ export default function GroceryPage() {
                             selectionColor={PAGE.mealPlan.primary[1]}
                         />
                         <Pressable onPress={handleAddItem} hitSlop={8}>
-                            <Text style={[globalStyles.h1, { opacity: newItemName.trim() ? 1 : 0.3 }]}>+</Text>
+                            <Text style={[fontStyles.h1, { opacity: newItemName.trim() ? 1 : 0.3 }]}>+</Text>
                         </Pressable>
                     </View>
 
@@ -274,7 +274,7 @@ export default function GroceryPage() {
                                 shadowBorderRadius={15}
                             >
                                 <View style={{ paddingVertical: 6 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>Clear</Text>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>Clear</Text>
                                 </View>
                             </ShadowBox>
                         </Pressable>
@@ -285,7 +285,7 @@ export default function GroceryPage() {
                                 shadowBorderRadius={15}
                             >
                                 <View style={{ paddingVertical: 6 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                                         {isRegenerating ? 'Working...' : 'Regenerate'}
                                     </Text>
                                 </View>
@@ -294,7 +294,7 @@ export default function GroceryPage() {
                     </View>
                 </View>
 
-                <Text style={[globalStyles.label, { textAlign: 'center', marginBottom: 30 }]}>
+                <Text style={[fontStyles.label, { textAlign: 'center', marginBottom: 30 }]}>
                     REGENERATE USES YOUR MEAL PLAN FOR {weekLabel.toUpperCase()}
                 </Text>
             </PageContainer>

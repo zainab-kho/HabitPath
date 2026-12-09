@@ -3,7 +3,7 @@ import React from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 
 import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import { HabitWithStatus } from '@/hooks/useHabits';
 
@@ -40,10 +40,10 @@ export default function UnskipHabitModal({
                 >
                     {/* header */}
                     <View style={{ marginTop: 20, marginBottom: 20, paddingHorizontal: 20 }}>
-                        <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 8 }]}>
+                        <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 8 }]}>
                             {habit.name}
                         </Text>
-                        <Text style={[globalStyles.bodyRegular, { textAlign: 'center', opacity: 0.6 }]}>
+                        <Text style={[fontStyles.bodyLight, { textAlign: 'center', opacity: 0.6 }]}>
                             Are you sure you want to undo skipping this habit?
                         </Text>
                     </View>
@@ -55,7 +55,7 @@ export default function UnskipHabitModal({
                                 shadowBorderRadius={15}
                             >
                                 <View style={{ paddingVertical: 5 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                                         Mark done
                                     </Text>
                                 </View>
@@ -71,7 +71,7 @@ export default function UnskipHabitModal({
                                 shadowBorderRadius={15}
                             >
                                 <View style={{ paddingVertical: 5 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                                         Cancel
                                     </Text>
                                 </View>
@@ -84,7 +84,7 @@ export default function UnskipHabitModal({
                                 shadowBorderRadius={15}
                             >
                                 <View style={{ paddingVertical: 5 }}>
-                                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>
+                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>
                                         Undo skip
                                     </Text>
                                 </View>

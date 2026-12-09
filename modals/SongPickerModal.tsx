@@ -1,7 +1,7 @@
 // @/modals/SongPickerModal.tsx
 import { PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants/icons';
-import { globalStyles, modalStyles } from '@/styles';
+import { fontStyles, modalStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -198,7 +198,7 @@ export default function SongPickerModal({ visible, onClose, onSelect, mediaType 
 
                     {/* header */}
                     <View style={styles.header}>
-                        <Text style={[globalStyles.h2, { fontSize: 18 }]}>{config.title}</Text>
+                        <Text style={[fontStyles.h2, { fontSize: 18 }]}>{config.title}</Text>
                         <Pressable onPress={onClose} hitSlop={10}>
                             <Text style={styles.closeBtn}>✕</Text>
                         </Pressable>
@@ -223,7 +223,7 @@ export default function SongPickerModal({ visible, onClose, onSelect, mediaType 
                                 onChangeText={handleQueryChange}
                                 placeholder={config.placeholder}
                                 placeholderTextColor="#aaa"
-                                style={[globalStyles.bodySmall, styles.searchInput]}
+                                style={[fontStyles.bodySmall, styles.searchInput]}
                                 returnKeyType="search"
                                 onSubmitEditing={() => searchSongs(query)}
                                 clearButtonMode="while-editing"
@@ -245,11 +245,11 @@ export default function SongPickerModal({ visible, onClose, onSelect, mediaType 
                                 </ScrollView>
                             ) : hasSearched ? (
                                 <View style={styles.centeredState}>
-                                    <Text style={[globalStyles.bodySmall, { color: '#999' }]}>No results found.</Text>
+                                    <Text style={[fontStyles.bodySmall, { color: '#999' }]}>No results found.</Text>
                                 </View>
                             ) : (
                                 <View style={styles.centeredState}>
-                                    <Text style={[globalStyles.bodySmall, { color: '#999' }]}>{config.emptyPrompt}</Text>
+                                    <Text style={[fontStyles.bodySmall, { color: '#999' }]}>{config.emptyPrompt}</Text>
                                 </View>
                             )}
                         </View>

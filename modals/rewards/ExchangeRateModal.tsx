@@ -1,4 +1,4 @@
-import { globalStyles, uiStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
 import React, { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -33,16 +33,16 @@ export default function ExchangeRateModal({ visible, onComplete, initialRate, on
         <View style={styles.card}>
 
           <View style={{ marginTop: 20 }}>
-            <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 20 }]}>
+            <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 20 }]}>
               Set Your Exchange Rate
             </Text>
           </View>
 
           <View style={{ paddingHorizontal: 20 }}>
-            <Text style={[globalStyles.label, { marginBottom: 8 }]}>HOW MANY POINTS EQUALS $1?</Text>
+            <Text style={[fontStyles.label, { marginBottom: 8 }]}>HOW MANY POINTS EQUALS $1?</Text>
             <View style={[uiStyles.inputField, { marginBottom: 16 }]}>
               <TextInput
-                style={globalStyles.body}
+                style={fontStyles.body}
                 value={rate}
                 onChangeText={setRate}
                 keyboardType="number-pad"
@@ -51,7 +51,7 @@ export default function ExchangeRateModal({ visible, onComplete, initialRate, on
               />
             </View>
 
-            <Text style={[globalStyles.label, { fontSize: 13, marginBottom: 20, opacity: 1, alignSelf: 'center' }]}>
+            <Text style={[fontStyles.label, { fontSize: 13, marginBottom: 20, opacity: 1, alignSelf: 'center' }]}>
               Recommended: 15 points = $1
             </Text>
           </View>
@@ -61,7 +61,7 @@ export default function ExchangeRateModal({ visible, onComplete, initialRate, on
               <Pressable onPress={onCancel} style={{ flex: 1 }}>
                 <ShadowBox contentBackgroundColor={BUTTON_COLORS.Quiet} shadowBorderRadius={15}>
                   <View style={{ paddingVertical: 6 }}>
-                    <Text style={[globalStyles.body, { textAlign: 'center' }]}>Cancel</Text>
+                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>Cancel</Text>
                   </View>
                 </ShadowBox>
               </Pressable>
@@ -69,7 +69,7 @@ export default function ExchangeRateModal({ visible, onComplete, initialRate, on
             <Pressable onPress={handleContinue} style={{ flex: 1 }}>
               <ShadowBox contentBackgroundColor={BUTTON_COLORS.Save} shadowBorderRadius={15}>
                 <View style={{ paddingVertical: 6 }}>
-                  <Text style={[globalStyles.body, { textAlign: 'center' }]}>Save</Text>
+                  <Text style={[fontStyles.body, { textAlign: 'center' }]}>Save</Text>
                 </View>
               </ShadowBox>
             </Pressable>

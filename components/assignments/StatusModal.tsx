@@ -2,7 +2,7 @@
 import { COLORS, PAGE, PROGRESS_COLORS } from '@/colors';
 import { ASSIGNMENT_PROGRESS } from '@/constants/assignments';
 import { AssignmentWithCourse } from '@/hooks/useAssignmentData';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import React from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
@@ -39,7 +39,7 @@ export function StatusModal({ visible, selectedAssignment, onClose, onUpdateStat
                     borderColor: PAGE.assignments.primary[0],
                     padding: 20,
                 }}>
-                    <Text style={[globalStyles.h4, { marginBottom: 10, textAlign: 'center' }]}>
+                    <Text style={[fontStyles.h3, { marginBottom: 10, textAlign: 'center' }]}>
                         Update Status
                     </Text>
 
@@ -62,7 +62,7 @@ export function StatusModal({ visible, selectedAssignment, onClose, onUpdateStat
                                     style={{ width: 125 }}
                                 >
                                     <View style={{ paddingVertical: 6 }}>
-                                        <Text style={[globalStyles.bodySmall, { textAlign: 'center' }]}>{status}</Text>
+                                        <Text style={[fontStyles.bodySmall, { textAlign: 'center' }]}>{status}</Text>
                                     </View>
                                 </ShadowBox>
                             </Pressable>

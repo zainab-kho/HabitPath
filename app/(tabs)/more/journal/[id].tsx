@@ -44,7 +44,7 @@ import {
   formatLocalDate,
   parseLocalDate,
 } from '@/utils/dateUtils';
-import { globalStyles, journalStyles } from '@/styles';
+import { fontStyles, journalStyles } from '@/styles';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -573,7 +573,7 @@ export default function JournalEntryDetail() {
             marginBottom: 10,
           }}
         >
-          <Text style={[globalStyles.bodyRegular, { fontSize: 13 }]}>
+          <Text style={[fontStyles.bodyLight, { fontSize: 13 }]}>
             {formatPillDate(editDateTime)}  •  {formatDisplayTime(editDateTime)}
           </Text>
         </Pressable>
@@ -598,7 +598,7 @@ export default function JournalEntryDetail() {
           />
 
           {/* mood */}
-          <Text style={[globalStyles.body, { marginBottom: 10 }]}>Mood</Text>
+          <Text style={[fontStyles.body, { marginBottom: 10 }]}>Mood</Text>
 
           <View style={journalStyles.card}>
             <View style={journalStyles.moodRow}>
@@ -629,7 +629,7 @@ export default function JournalEntryDetail() {
           <Pressable onPress={() => setMoodModalOpen(true)}>
             <Text
               style={[
-                globalStyles.label,
+                fontStyles.label,
                 {
                   textAlign: 'center',
                   opacity: 0.5,
@@ -643,11 +643,11 @@ export default function JournalEntryDetail() {
           </Pressable>
 
           {/* location */}
-          <Text style={[globalStyles.body, { marginBottom: 10 }]}>Location</Text>
+          <Text style={[fontStyles.body, { marginBottom: 10 }]}>Location</Text>
           <View style={journalStyles.locationCard}>
             <TextInput
               style={[
-                globalStyles.body,
+                fontStyles.body,
                 {
                   paddingHorizontal: 10,
                   paddingVertical: 10,
@@ -664,7 +664,7 @@ export default function JournalEntryDetail() {
           </View>
 
           {/* journal */}
-          <Text style={[globalStyles.body, { marginBottom: 10 }]}>Journal</Text>
+          <Text style={[fontStyles.body, { marginBottom: 10 }]}>Journal</Text>
 
           {/* media card previews above the text box */}
           {editedSong && (
@@ -693,7 +693,7 @@ export default function JournalEntryDetail() {
               <TextInput
                 ref={inputRef}
                 style={[
-                  globalStyles.body,
+                  fontStyles.body,
                   journalStyles.textArea,
                   {
                     lineHeight: 20,
@@ -766,7 +766,7 @@ export default function JournalEntryDetail() {
             <Pressable onPress={handleCancelEdit} style={{ flex: 1, maxWidth: 100 }}>
               <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={20}>
                 <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                  <Text style={globalStyles.body}>Cancel</Text>
+                  <Text style={fontStyles.body}>Cancel</Text>
                 </View>
               </ShadowBox>
             </Pressable>
@@ -778,7 +778,7 @@ export default function JournalEntryDetail() {
             >
               <ShadowBox contentBackgroundColor={PAGE.journal.border[0]} shadowBorderRadius={20}>
                 <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                  <Text style={globalStyles.body}>
+                  <Text style={fontStyles.body}>
                     {isSaving ? 'Saving...' : 'Save'}
                   </Text>
                 </View>
@@ -819,7 +819,7 @@ export default function JournalEntryDetail() {
             <Pressable style={dtStyles.card} onPress={(e) => e.stopPropagation()}>
 
               <View style={{ marginTop: 20 }}>
-                <Text style={[globalStyles.h2, { textAlign: 'center', marginBottom: 16 }]}>
+                <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 16 }]}>
                   Entry Date & Time
                 </Text>
               </View>
@@ -853,7 +853,7 @@ export default function JournalEntryDetail() {
                 <Pressable onPress={() => setDateTimeModalOpen(false)} style={{ flex: 1 }}>
                   <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={15}>
                     <View style={{ paddingVertical: 6 }}>
-                      <Text style={[globalStyles.body, { textAlign: 'center' }]}>Cancel</Text>
+                      <Text style={[fontStyles.body, { textAlign: 'center' }]}>Cancel</Text>
                     </View>
                   </ShadowBox>
                 </Pressable>
@@ -861,7 +861,7 @@ export default function JournalEntryDetail() {
                 <Pressable onPress={handleSaveDateTime} style={{ flex: 1 }}>
                   <ShadowBox contentBackgroundColor={BUTTON_COLORS.Save} shadowBorderRadius={15}>
                     <View style={{ paddingVertical: 6 }}>
-                      <Text style={[globalStyles.body, { textAlign: 'center' }]}>Save</Text>
+                      <Text style={[fontStyles.body, { textAlign: 'center' }]}>Save</Text>
                     </View>
                   </ShadowBox>
                 </Pressable>

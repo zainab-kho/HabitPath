@@ -16,7 +16,7 @@ import { COLORS, HABIT_COLORS, PAGE, REWARD_COLORS } from '@/colors';
 import { emptyTimeBuckets, TIME_OPTIONS, TimeOfDay } from '@/constants/habits';
 import { SYSTEM_ICONS } from '@/constants/icons';
 import { STORAGE_KEYS } from '@/storage/keys';
-import { globalStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import { Habit } from '@/types/Habit';
 import EmptyStateView from '@/ui/EmptyStateView';
 import ShadowBox from '@/ui/ShadowBox';
@@ -322,7 +322,7 @@ export default function HabitsList({
   if (scheduledHabits.length === 0 && weeklyHabits.length === 0 && snoozedHabits.length === 0) {
     return (
       <View style={{ marginTop: 20, alignItems: 'center', gap: 20 }}>
-        <Text style={[globalStyles.body, { opacity: 0.7 }]}>You have no habits today! Add a habit?</Text>
+        <Text style={[fontStyles.body, { opacity: 0.7 }]}>You have no habits today! Add a habit?</Text>
 
         <ShadowBox
           shadowBorderRadius={20}
@@ -335,7 +335,7 @@ export default function HabitsList({
               paddingVertical: 5,
               paddingHorizontal: 25,
             }}>
-            <Text style={[globalStyles.bodySmall]}>New Habit</Text>
+            <Text style={[fontStyles.bodySmall]}>New Habit</Text>
           </Pressable>
         </ShadowBox>
       </View>
@@ -352,7 +352,7 @@ export default function HabitsList({
       >
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}>
           <View>
-            <Text style={globalStyles.body}>You have {incompleteCount} goals left today!</Text>
+            <Text style={fontStyles.body}>You have {incompleteCount} goals left today!</Text>
           </View>
           <View style={styles.toggleContainer}>
             <Pressable onPress={() => saveToggleState()}>
@@ -376,10 +376,10 @@ export default function HabitsList({
                 source={SYSTEM_ICONS.star}
                 style={{ width: 24, height: 24, tintColor: COLORS.Star, opacity: 0.8 }}
               />
-              <Text style={[globalStyles.body, { fontWeight: '600', textAlign: 'center' }]}>
+              <Text style={[fontStyles.body, { fontWeight: '600', textAlign: 'center' }]}>
                 All done for today!
               </Text>
-              <Text style={[globalStyles.body, { fontSize: 13, opacity: 0.6, textAlign: 'center' }]}>
+              <Text style={[fontStyles.body, { fontSize: 13, opacity: 0.6, textAlign: 'center' }]}>
                 {scheduledHabits.length} habit{scheduledHabits.length !== 1 ? 's' : ''} completed
               </Text>
             </View>
@@ -478,7 +478,7 @@ export default function HabitsList({
                     <Image source={SYSTEM_ICONS.calendar} style={{ width: 30, height: 30 }} />
                   </View>
                   <View style={{ gap: 6 }}>
-                    <Text style={[globalStyles.body, { fontSize: 15 }]}>{weekRangeLabel}</Text>
+                    <Text style={[fontStyles.body, { fontSize: 15 }]}>{weekRangeLabel}</Text>
                     <View style={{
                       flexDirection: 'row',
                       alignItems: 'center',
@@ -524,7 +524,7 @@ export default function HabitsList({
                   marginHorizontal: 10,
                 }}
               >
-                <Text style={globalStyles.body}>{weekRangeLabel}</Text>
+                <Text style={fontStyles.body}>{weekRangeLabel}</Text>
                 <Image
                   source={SYSTEM_ICONS.sort}
                   style={{
@@ -568,7 +568,7 @@ export default function HabitsList({
           <ShadowBox contentBackgroundColor={getGradientForTime()[0]} shadowBorderRadius={20}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 5, paddingHorizontal: 14 }}>
               <Image source={SYSTEM_ICONS.snooze} style={{ width: 15, height: 15 }} />
-              <Text style={globalStyles.body}>
+              <Text style={fontStyles.body}>
                 Inbox & Snoozed{inboxCount + inboxSnoozedCount > 0 ? ` (${inboxCount + inboxSnoozedCount})` : ''}
               </Text>
             </View>

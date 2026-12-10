@@ -58,17 +58,4 @@ export const fontStyles = StyleSheet.create({
         color: 'black',
         opacity: 0.7,
     },
-    // a little rounded tag in the rewards badge colors, like the points on a habit
-    bubbleLabel: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: 10,
-        paddingVertical: 2,
-        borderWidth: 1.5,
-        borderRadius: 12,
-        gap: 4,
-        backgroundColor: REWARD_COLORS.Background,
-        borderColor: REWARD_COLORS.Accent,
-    },
 });

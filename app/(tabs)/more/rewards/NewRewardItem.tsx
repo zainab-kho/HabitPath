@@ -330,18 +330,18 @@ export default function NewRewardItem() {
                   </View>
 
                   {price > 0 && (
-                    <View style={[fontStyles.bubbleLabel, {
-                      paddingHorizontal: 8,
-                      paddingVertical: 3,
-                      borderRadius: 10,
-                      width: 200,
+                    <View style={[uiStyles.badge, {
                       alignSelf: 'center',
+                      width: 175,
+                      paddingVertical: 4,
+                      backgroundColor: REWARD_COLORS.Background,
+                      borderWidth: 0
                     }]}>
-                      <Text style={[fontStyles.bodySmall, { fontSize: 12, textAlign: 'center' }]}>
+                      <Text style={[fontStyles.bodyLightSmall, { textAlign: 'center' }]}>
                         {price}
                       </Text>
                       <Image source={SYSTEM_ICONS.reward} style={{ width: 11, height: 11, tintColor: REWARD_COLORS.Points }} />
-                      <Text style={[fontStyles.label, { fontSize: 12, textAlign: 'center' }]}>
+                      <Text style={[fontStyles.label, { textAlign: 'center' }]}>
                         ({exchangeRate} pts = $1)
                       </Text>
                     </View>

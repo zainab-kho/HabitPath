@@ -5,7 +5,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { BUTTON_COLORS, PAGE, PROGRESS_COLORS } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants/icons';
 import { AssignmentWithCourse } from '@/hooks/useAssignmentData';
-import { fontStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import { formatLocalDate, getTodayWeekday } from '@/utils/dateUtils';
 
 interface TodaysPlanProps {
@@ -94,7 +94,7 @@ export function TodaysPlan({ assignments, editMode, onDelete, onStatusPress }: T
 
                 <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'flex-end' }}>
                   <Pressable onPress={() => onStatusPress(a)}>
-                    <View style={[fontStyles.bubbleLabel, { backgroundColor: PROGRESS_COLORS[a.progress] }]}>
+                    <View style={[uiStyles.badge, { backgroundColor: PROGRESS_COLORS[a.progress] }]}>
                       <Text style={fontStyles.label}>{a.progress}</Text>
                     </View>
                   </Pressable>

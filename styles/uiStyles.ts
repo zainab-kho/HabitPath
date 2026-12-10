@@ -11,22 +11,25 @@ export const uiStyles = StyleSheet.create({
         padding: 15,
         fontFamily: 'apercu_med',
     },
-    // a small rounded tag with an icon and a bit of text. give it a background and border color
+    // a small rounded tag, like the points on a habit or the time pills in settings. give it a
+    // background and border color (the border is black otherwise). pair it with badgeIcon and
+    // badgeText for the tiny icon-and-number look, or put your own text in it
     badge: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 5,
-        paddingHorizontal: 8,
+        justifyContent: 'center',
+        paddingHorizontal: 10,
         paddingVertical: 3,
-        borderRadius: 8,
+        gap: 4,
         borderWidth: 1,
+        borderRadius: 12,
     },
     badgeIcon: {
-        width: 12,
-        height: 12,
+        width: 11,
+        height: 11,
     },
     badgeText: {
-        fontSize: 10,
         fontFamily: 'label',
+        fontSize: 10,
     },
 });

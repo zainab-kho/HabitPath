@@ -2,7 +2,7 @@
 import { isHabitActiveToday } from '@/utils/habitUtils';
 import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
 import { HABIT_ICONS } from '@/constants/icons';
-import { fontStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import { Habit } from '@/types/Habit';
 import ShadowBox from '@/ui/ShadowBox';
 import { getHabitDate, formatDisplayDateString } from '@/utils/dateUtils';
@@ -64,13 +64,13 @@ const HabitCard = React.memo(function HabitCard({ habit, isChecked, inPath, path
                     <View style={{ flex: 1, gap: 6 }}>
                         <Text style={[fontStyles.body, { fontSize: 15 }]} numberOfLines={1}>{habit.name}</Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                            <View style={[fontStyles.bubbleLabel, { backgroundColor: PAGE.path.primary[0], borderColor: COLORS.Primary }]}>
+                            <View style={[uiStyles.badge, { backgroundColor: PAGE.path.primary[0], borderColor: COLORS.Primary }]}>
                                 <Text style={fontStyles.label}>
                                     {isRecurringHabit(habit) ? `↻ ${habit.frequency}` : '1×'}
                                 </Text>
                             </View>
                             {dueLabel && (
-                                <View style={[fontStyles.bubbleLabel, { backgroundColor: '#97AFB9', borderColor: COLORS.Primary }]}>
+                                <View style={[uiStyles.badge, { backgroundColor: '#97AFB9', borderColor: COLORS.Primary }]}>
                                     <Text style={fontStyles.label}>{dueLabel}</Text>
                                 </View>
                             )}

@@ -6,7 +6,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 
 import { BUTTON_COLORS, COLORS } from '@/colors';
 import { supabase } from '@/lib/supabase';
-import { fontStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
@@ -261,7 +261,7 @@ export default function SettingsPage() {
                         <Text style={fontStyles.body}>End of day time</Text>
 
                         <Pressable
-                            style={[fontStyles.bubbleLabel, { backgroundColor: COLORS.TimeLabel }]}
+                            style={[uiStyles.badge, { backgroundColor: COLORS.TimeLabel }]}
                             onPress={() => setShowTimePicker(prev => !prev)}
                         >
                             <Text style={fontStyles.bodyLight}>{hour}:{minute} {meridiem}</Text>
@@ -306,7 +306,7 @@ export default function SettingsPage() {
                         <Text style={fontStyles.body}>Week starts on</Text>
 
                         <Pressable
-                            style={[fontStyles.bubbleLabel, { backgroundColor: COLORS.TimeLabel }]}
+                            style={[uiStyles.badge, { backgroundColor: COLORS.TimeLabel }]}
                             onPress={() => setShowWeekStartPicker(prev => !prev)}
                         >
                             <Text style={fontStyles.bodyLight}>{weekStartDay}</Text>

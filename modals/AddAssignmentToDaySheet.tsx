@@ -1,6 +1,6 @@
 // @/modals/AddAssignmentToDaySheet.tsx
 import { ASSIGNMENT_TYPE_COLORS, BUTTON_COLORS, COLORS, PAGE, PROGRESS_COLORS } from '@/colors';
-import { fontStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -105,11 +105,11 @@ export default function AddAssignmentToDaySheet({
                         </View>
 
                         <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'space-between' }}>
-                            <View style={[fontStyles.bubbleLabel, { backgroundColor: ASSIGNMENT_TYPE_COLORS[assignment.type] }]}>
+                            <View style={[uiStyles.badge, { backgroundColor: ASSIGNMENT_TYPE_COLORS[assignment.type] }]}>
                                 <Text style={fontStyles.label}>{assignment.type}</Text>
                             </View>
                             {assignment.due_date && (
-                                <View style={[fontStyles.bubbleLabel, { backgroundColor: '#fff' }]}>
+                                <View style={[uiStyles.badge, { backgroundColor: '#fff' }]}>
                                     <Text style={fontStyles.label}>
                                         Due: {parseLocalDate(assignment.due_date)
                                             .toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}

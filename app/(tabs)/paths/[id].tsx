@@ -6,7 +6,7 @@ import { useHabits } from '@/hooks/useHabits';
 import { supabase } from '@/lib/supabase';
 import { loadHabitsFromSupabase } from '@/lib/supabase/queries/habit';
 import AddHabitsToPathModal from '@/modals/AddHabitsToPathModal';
-import { fontStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import { Habit } from '@/types/Habit';
 import { Path } from '@/types/Path';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
@@ -762,7 +762,7 @@ export default function PathDetail() {
                               {isPastDay && !isDone && (
                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                                   <View style={[
-                                    fontStyles.bubbleLabel,
+                                    uiStyles.badge,
                                     {
                                       backgroundColor: isSkipped ? '#F6EC6C' : '#97AFB9',
                                       borderColor: isSkipped ? '#F6EC6C' : '#97AFB9',
@@ -825,13 +825,13 @@ export default function PathDetail() {
                               {habit.name}
                             </Text>
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                              <View style={[fontStyles.bubbleLabel, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex}]}>
+                              <View style={[uiStyles.badge, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex}]}>
                                 <Text style={fontStyles.label}>
                                   {habit.frequency === 'Weekly Goal' ? 'Week Goal' : isRecurring(habit) ? `↻ ${habit.frequency}` : '1×'}
                                 </Text>
                               </View>
                               {nextDueLabel(habit) && (
-                                <View style={[fontStyles.bubbleLabel, { backgroundColor: '#97AFB9', borderColor: colorHex }]}>
+                                <View style={[uiStyles.badge, { backgroundColor: '#97AFB9', borderColor: colorHex }]}>
                                   <Text style={fontStyles.label}>{nextDueLabel(habit)}</Text>
                                 </View>
                               )}
@@ -971,11 +971,11 @@ export default function PathDetail() {
                           {habit.name}
                         </Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                          <View style={[fontStyles.bubbleLabel, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex }]}>
+                          <View style={[uiStyles.badge, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex }]}>
                             <Text style={fontStyles.label}>Week Goal</Text>
                           </View>
                           {nextDueLabel(habit) && (
-                            <View style={[fontStyles.bubbleLabel, { backgroundColor: '#97AFB9', borderColor: colorHex }]}>
+                            <View style={[uiStyles.badge, { backgroundColor: '#97AFB9', borderColor: colorHex }]}>
                               <Text style={fontStyles.label}>{nextDueLabel(habit)}</Text>
                             </View>
                           )}
@@ -1021,13 +1021,13 @@ export default function PathDetail() {
                       <View style={{ flex: 1, gap: 6 }}>
                         <Text style={[fontStyles.body, { fontSize: 15 }]} numberOfLines={1}>{habit.name}</Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                          <View style={[fontStyles.bubbleLabel, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex }]}>
+                          <View style={[uiStyles.badge, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex }]}>
                             <Text style={fontStyles.label}>
                               {habit.frequency === 'Weekly Goal' ? 'Week Goal' : isRecurring(habit) ? `↻ ${habit.frequency}` : '1×'}
                             </Text>
                           </View>
                           {nextDueLabel(habit) && (
-                            <View style={[fontStyles.bubbleLabel, { backgroundColor: '#97AFB9', borderColor: colorHex  }]}>
+                            <View style={[uiStyles.badge, { backgroundColor: '#97AFB9', borderColor: colorHex  }]}>
                               <Text style={fontStyles.label}>{nextDueLabel(habit)}</Text>
                             </View>
                           )}
@@ -1150,12 +1150,12 @@ export default function PathDetail() {
                           <View style={{ flex: 1, gap: 6 }}>
                             <Text style={[fontStyles.body, { fontSize: 15 }]} numberOfLines={1}>{habit.name}</Text>
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                              <View style={[fontStyles.bubbleLabel, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex }]}>
+                              <View style={[uiStyles.badge, { backgroundColor: PAGE.path.primary[0], borderColor: colorHex }]}>
                                 <Text style={fontStyles.label}>
                                   {habit.frequency === 'Weekly Goal' ? 'Week Goal' : isRecurring(habit) ? `↻ ${habit.frequency}` : '1×'}
                                 </Text>
                               </View>
-                              <View style={[fontStyles.bubbleLabel, { backgroundColor: HABIT_COLORS.Progress, borderColor: HABIT_COLORS.Progress }]}>
+                              <View style={[uiStyles.badge, { backgroundColor: HABIT_COLORS.Progress, borderColor: HABIT_COLORS.Progress }]}>
                                 <Text style={[fontStyles.label, { opacity: 1 }]}>
                                   {completedDate
                                     ? `${formatDisplayDateString(completedDate)}`

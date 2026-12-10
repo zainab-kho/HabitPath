@@ -18,7 +18,7 @@ import {
     resyncRemindersForUser,
     saveNudgePrefs,
 } from '@/lib/notifications';
-import { fontStyles } from '@/styles';
+import { fontStyles, uiStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
@@ -119,7 +119,7 @@ export default function NotificationSettings() {
                                 {/* tap the time to open the wheel */}
                                 {enabled && (
                                     <Pressable
-                                        style={[fontStyles.bubbleLabel, { backgroundColor: COLORS.TimeLabel, alignSelf: 'flex-start' }]}
+                                        style={[uiStyles.badge, { backgroundColor: COLORS.TimeLabel, alignSelf: 'flex-start' }]}
                                         onPress={() => setOpenSlot(isOpen ? null : slot)}
                                     >
                                         <Text style={fontStyles.bodyLight}>{formatReminderTime(time)}</Text>

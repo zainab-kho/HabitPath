@@ -32,6 +32,8 @@ import ShadowBox from '@/ui/ShadowBox';
 import SimpleCalendar from '@/ui/SimpleCalendar';
 import { formatDisplayDateString, formatLocalDate, getHabitDate, parseLocalDate } from '@/utils/dateUtils';
 import { getNextOccurrence, isHabitActiveToday } from '@/utils/habitUtils';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useGradientForTime } from '@/utils/gradients';
 
 // frequency buckets as the list offers them — 'Weekly Goal' and one-off habits
 // are their own choices here even though they aren't in FREQUENCIES
@@ -47,8 +49,8 @@ const isOneTime = (habit: Habit) => !habit.frequency || habit.frequency === 'Non
 // finished habits have nothing left to do; completed keep-until weekly goals
 // retire after their first completed week instead of recurring indefinitely.
 const isFinished = (habit: Habit) =>
-    ((isOneTime(habit) || (habit.frequency === 'Weekly Goal' && habit.keepUntil))
-        && (habit.completionHistory?.length ?? 0) > 0);
+((isOneTime(habit) || (habit.frequency === 'Weekly Goal' && habit.keepUntil))
+    && (habit.completionHistory?.length ?? 0) > 0);
 
 // habits that can never come up again: a one-off that was skipped (dismissed,
 // so it won't return), a one-off whose day has passed (a keepUntil one carries
@@ -123,6 +125,7 @@ export default function AllGoalsPage() {
     // a stable date: useHabits defaults this to a fresh Date on every render, which
     // would make its load effect re-run in a loop. The day only matters here for
     // working out which habits are currently snoozed.
+    const gradient = useGradientForTime();
     const [today] = useState(() => new Date());
     const { allHabits, loading, resetTime, loadHabits, deleteHabit, archiveHabit } = useHabits(today);
 
@@ -369,7 +372,12 @@ export default function AllGoalsPage() {
     };
 
     return (
-        <AppLinearGradient variant="newHabit.background">
+        <LinearGradient
+            colors={gradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ flex: 1 }}
+        >
             <PageContainer showBottomNav={false}>
                 <PageHeader title="All Goals" showBackButton />
 
@@ -379,15 +387,15 @@ export default function AllGoalsPage() {
                         <View style={styles.searchBar}>
                             <Image source={SYSTEM_ICONS.search} style={{ width: 15, height: 15, opacity: 0.5 }} />
                             <TextInput
-                                style={styles.searchInput}
+                                style={[styles.searchInput, fontStyles.bodyLightMed]}
                                 value={search}
                                 onChangeText={setSearch}
                                 placeholder="Search habits..."
                                 placeholderTextColor="rgba(0,0,0,0.35)"
                                 autoFocus
                                 autoCorrect={false}
-                                cursorColor={PAGE.habits.border[0]}
-                                selectionColor={PAGE.habits.border[0]}
+                                cursorColor={COLORS.Primary}
+                                selectionColor={COLORS.Primary}
                             />
                             <Pressable onPress={toggleSearch} hitSlop={8}>
                                 <Text style={{ fontSize: 15, color: '#888' }}>✕</Text>
@@ -454,72 +462,85 @@ export default function AllGoalsPage() {
                                 {allHabits.length === 0 ? 'No habits yet.' : 'No habits match these filters.'}
                             </Text>
                         ) : isDragMode ? (
-                    // permanent arrangement: drag a habit to move it for every day
-                    <Sortable.PortalProvider>
-                        <GestureHandlerRootView style={{ flex: 1 }}>
-                            <AnimatedScrollView
-                                ref={scrollableRef}
-                                showsVerticalScrollIndicator={false}
-                                contentContainerStyle={{ paddingBottom: 60, paddingTop: 5 }}
-                            >
-                                <Text style={[fontStyles.label, styles.dragHint]}>
-                                    Hold and drag to set the order every day starts from
-                                </Text>
+                            // permanent arrangement: drag a habit to move it for every day
+                            <Sortable.PortalProvider>
+                                <GestureHandlerRootView style={{ flex: 1 }}>
+                                    <AnimatedScrollView
+                                        ref={scrollableRef}
+                                        showsVerticalScrollIndicator={false}
+                                        contentContainerStyle={{ paddingBottom: 60, paddingTop: 5 }}
+                                    >
+                                        <Text style={[fontStyles.label, styles.dragHint]}>
+                                            Hold and drag to set the order every day starts from
+                                        </Text>
 
-                                <Sortable.Grid
-                                    data={flatList}
-                                    columns={1}
-                                    customHandle
-                                    keyExtractor={(item) => item.id}
-                                    onDragEnd={handleDragEnd}
-                                    scrollableRef={scrollableRef}
-                                    dragActivationDelay={200}
-                                    activeItemScale={1.02}
-                                    activeItemShadowOpacity={0.15}
-                                    activeItemOpacity={1}
-                                    inactiveItemOpacity={1}
-                                    inactiveItemScale={1}
-                                    onDragStart={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)}
-                                    overDrag="vertical"
-                                    reorderTriggerOrigin="touch"
-                                    itemEntering={null}
-                                    itemExiting={null}
-                                    itemsLayoutTransitionMode="reorder"
-                                    renderItem={({ item }) => {
-                                        if (item.type === 'header') {
-                                            const header = (
-                                                <HabitSectionHeader title={item.timeOfDay} count={item.count} />
-                                            );
-                                            // the first header stays put so habits can't be dropped above it
-                                            return item.id === firstHeaderId
-                                                ? <Sortable.Handle mode="fixed-order">{header}</Sortable.Handle>
-                                                : header;
-                                        }
+                                        <Sortable.Grid
+                                            data={flatList}
+                                            columns={1}
+                                            customHandle
+                                            keyExtractor={(item) => item.id}
+                                            onDragEnd={handleDragEnd}
+                                            scrollableRef={scrollableRef}
+                                            dragActivationDelay={200}
+                                            activeItemScale={1.02}
+                                            activeItemShadowOpacity={0.15}
+                                            activeItemOpacity={1}
+                                            inactiveItemOpacity={1}
+                                            inactiveItemScale={1}
+                                            onDragStart={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)}
+                                            overDrag="vertical"
+                                            reorderTriggerOrigin="touch"
+                                            itemEntering={null}
+                                            itemExiting={null}
+                                            itemsLayoutTransitionMode="reorder"
+                                            renderItem={({ item }) => {
+                                                if (item.type === 'header') {
+                                                    const header = (
+                                                        <HabitSectionHeader title={item.timeOfDay} count={item.count} />
+                                                    );
+                                                    // the first header stays put so habits can't be dropped above it
+                                                    return item.id === firstHeaderId
+                                                        ? <Sortable.Handle mode="fixed-order">{header}</Sortable.Handle>
+                                                        : header;
+                                                }
 
-                                        return (
-                                            <Sortable.Handle>
-                                                <GoalRow
-                                                    habit={item.habit}
-                                                    nextDate={nextDates[item.habit.id]}
-                                                    todayStr={todayStr}
-                                                    onPress={() => {
-                                                        setSelectedHabit(item.habit);
-                                                        setModalVisible(true);
-                                                    }}
-                                                />
-                                            </Sortable.Handle>
-                                        );
-                                    }}
-                                />
-                            </AnimatedScrollView>
-                        </GestureHandlerRootView>
-                    </Sortable.PortalProvider>
-                ) : (
-                    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 60, paddingTop: 5 }}>
-                        {sort === 'Path' ? pathGroups.map(group => (
-                            <View key={group.name}>
-                                <HabitSectionHeader title={group.name} count={group.habits.length} />
-                                {group.habits.map(habit => (
+                                                return (
+                                                    <Sortable.Handle>
+                                                        <GoalRow
+                                                            habit={item.habit}
+                                                            nextDate={nextDates[item.habit.id]}
+                                                            todayStr={todayStr}
+                                                            onPress={() => {
+                                                                setSelectedHabit(item.habit);
+                                                                setModalVisible(true);
+                                                            }}
+                                                        />
+                                                    </Sortable.Handle>
+                                                );
+                                            }}
+                                        />
+                                    </AnimatedScrollView>
+                                </GestureHandlerRootView>
+                            </Sortable.PortalProvider>
+                        ) : (
+                            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 60, paddingTop: 5 }}>
+                                {sort === 'Path' ? pathGroups.map(group => (
+                                    <View key={group.name}>
+                                        <HabitSectionHeader title={group.name} count={group.habits.length} />
+                                        {group.habits.map(habit => (
+                                            <GoalRow
+                                                key={habit.id}
+                                                habit={habit}
+                                                nextDate={nextDates[habit.id]}
+                                                todayStr={todayStr}
+                                                onPress={() => {
+                                                    setSelectedHabit(habit);
+                                                    setModalVisible(true);
+                                                }}
+                                            />
+                                        ))}
+                                    </View>
+                                )) : visible.map(habit => (
                                     <GoalRow
                                         key={habit.id}
                                         habit={habit}
@@ -531,20 +552,7 @@ export default function AllGoalsPage() {
                                         }}
                                     />
                                 ))}
-                            </View>
-                        )) : visible.map(habit => (
-                            <GoalRow
-                                key={habit.id}
-                                habit={habit}
-                                nextDate={nextDates[habit.id]}
-                                todayStr={todayStr}
-                                onPress={() => {
-                                    setSelectedHabit(habit);
-                                    setModalVisible(true);
-                                }}
-                            />
-                        ))}
-                    </ScrollView>
+                            </ScrollView>
                         )}
                     </>
                 )}
@@ -560,7 +568,7 @@ export default function AllGoalsPage() {
                         <Pressable style={StyleSheet.absoluteFill} onPress={() => setSortOpen(false)} />
                         <View style={styles.filterCard}>
                             <View style={{ marginTop: 20 }}>
-                                <Text style={{ fontFamily: 'p2', fontSize: 18, textAlign: 'center', marginBottom: 16 }}>
+                                <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 16 }]}>
                                     Sort Goals
                                 </Text>
                             </View>
@@ -577,10 +585,10 @@ export default function AllGoalsPage() {
                                             }}
                                         >
                                             <ShadowBox
-                                                contentBackgroundColor={selected ? PAGE.habits.primary[0] : '#fff'}
-                                                contentBorderColor={selected ? '#000' : PAGE.habits.primary[0]}
-                                                shadowBorderColor={selected ? '#000' : PAGE.habits.primary[0]}
-                                                shadowColor={selected ? '#000' : PAGE.habits.primary[0]}
+                                                contentBackgroundColor={selected ? COLORS.Accent : '#fff'}
+                                                contentBorderColor={selected ? '#000' : COLORS.Accent}
+                                                shadowBorderColor={selected ? '#000' : COLORS.Accent}
+                                                shadowColor={selected ? '#000' : COLORS.Accent}
                                                 shadowBorderRadius={12}
                                             >
                                                 <View style={{ paddingVertical: 9, paddingHorizontal: 12 }}>
@@ -609,7 +617,7 @@ export default function AllGoalsPage() {
 
                             <View style={styles.filterCard}>
                                 <View style={{ marginTop: 20 }}>
-                                    <Text style={{ fontFamily: 'p2', fontSize: 18, textAlign: 'center', marginBottom: 16 }}>
+                                    <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 16 }]}>
                                         Filter Habits
                                     </Text>
                                 </View>
@@ -622,13 +630,13 @@ export default function AllGoalsPage() {
                                         <Chip
                                             label="Any day"
                                             selected={!dayFilter}
-                                            color={PAGE.habits.primary[1]}
+                                            color={COLORS.Accent}
                                             onPress={() => { setDayFilter(null); setShowDayCalendar(false); }}
                                         />
                                         <Chip
                                             label="Today"
                                             selected={dayFilter === todayStr}
-                                            color={PAGE.habits.primary[1]}
+                                            color={COLORS.Accent}
                                             onPress={() => { setDayFilter(todayStr); setShowDayCalendar(false); }}
                                         />
                                         <Chip
@@ -636,7 +644,7 @@ export default function AllGoalsPage() {
                                                 ? formatDisplayDateString(dayFilter)
                                                 : 'Pick a date'}
                                             selected={!!dayFilter && dayFilter !== todayStr}
-                                            color={PAGE.habits.primary[1]}
+                                            color={COLORS.Accent}
                                             onPress={() => setShowDayCalendar(prev => !prev)}
                                         />
                                     </FilterGroup>
@@ -649,7 +657,7 @@ export default function AllGoalsPage() {
                                                     setDayFilter(formatLocalDate(date));
                                                     setShowDayCalendar(false);
                                                 }}
-                                                selectedDateColor={PAGE.habits.primary[0]}
+                                                selectedDateColor={COLORS.Accent}
                                             />
                                         </ShadowBox>
                                     )}
@@ -661,14 +669,14 @@ export default function AllGoalsPage() {
                                                     key={name}
                                                     label={name}
                                                     selected={paths.includes(name)}
-                                                    color={PAGE.habits.primary[0]}
+                                                    color={COLORS.Primary}
                                                     onPress={() => toggle(paths, setPaths, name)}
                                                 />
                                             ))}
                                             <Chip
                                                 label="No path"
                                                 selected={paths.includes(NO_PATH)}
-                                                color={PAGE.habits.primary[0]}
+                                                color={COLORS.Primary}
                                                 onPress={() => toggle(paths, setPaths, NO_PATH)}
                                             />
                                         </FilterGroup>
@@ -715,15 +723,15 @@ export default function AllGoalsPage() {
                                     <Pressable onPress={clearFilters} style={{ flex: 1 }}>
                                         <ShadowBox contentBackgroundColor="#f0f0f0" shadowBorderRadius={15}>
                                             <View style={{ paddingVertical: 6 }}>
-                                                <Text style={{ fontFamily: 'p2', fontSize: 14, textAlign: 'center' }}>Clear</Text>
+                                                <Text style={[fontStyles.bodySmall, { textAlign: 'center' }]}>Clear</Text>
                                             </View>
                                         </ShadowBox>
                                     </Pressable>
 
                                     <Pressable onPress={() => setFilterOpen(false)} style={{ flex: 1 }}>
-                                        <ShadowBox contentBackgroundColor={PAGE.habits.border[0]} shadowBorderRadius={15}>
+                                        <ShadowBox contentBackgroundColor={COLORS.Primary} shadowBorderRadius={15}>
                                             <View style={{ paddingVertical: 6 }}>
-                                                <Text style={{ fontFamily: 'p2', fontSize: 14, textAlign: 'center' }}>Done</Text>
+                                                <Text style={[fontStyles.bodySmall, { textAlign: 'center' }]}>Done</Text>
                                             </View>
                                         </ShadowBox>
                                     </Pressable>
@@ -745,7 +753,7 @@ export default function AllGoalsPage() {
                     onArchive={archiveHabit}
                 />
             </PageContainer>
-        </AppLinearGradient>
+        </LinearGradient>
     );
 }
 
@@ -761,7 +769,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         gap: 8,
         borderWidth: 2,
-        borderColor: PAGE.habits.border[0],
+        borderColor: COLORS.Primary,
         backgroundColor: '#fff',
         borderRadius: 20,
         paddingHorizontal: 12,
@@ -769,8 +777,6 @@ const styles = StyleSheet.create({
     },
     searchInput: {
         flex: 1,
-        fontFamily: 'p3',
-        fontSize: 14,
         color: '#333',
         padding: 0,
     },
@@ -784,7 +790,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
         borderRadius: 20,
         borderWidth: 3,
-        borderColor: PAGE.habits.border[0],
+        borderColor: COLORS.Primary,
         maxHeight: '80%',
         width: '90%',
         alignSelf: 'center',

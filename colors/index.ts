@@ -9,3 +9,4 @@ export * from './pages';
 export * from './pathColors';
 export * from './presets';
 export * from './rewards';
+export * from './withOpacity';

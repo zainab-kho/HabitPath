@@ -101,7 +101,7 @@ export default function SnoozeHabitModal({
             backgroundColor: '#fff',
             borderRadius: 20,
             borderWidth: 3,
-            borderColor: PAGE.habits.primary[1],
+            borderColor: COLORS.Accent,
             maxHeight: '75%',
             width: '90%',
             alignSelf: 'center',

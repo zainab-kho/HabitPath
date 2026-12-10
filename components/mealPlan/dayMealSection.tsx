@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
         borderWidth: 1.5,
         borderRadius: 15,
         borderColor: PAGE.mealPlan.primary[1],
-        backgroundColor: PAGE.mealPlan.mealItem[0],
+        backgroundColor: PAGE.mealPlan.mealItemBadge[0],
     },
     addMealBtn: {
         alignSelf: 'flex-start',
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
         minWidth: 15,
         borderWidth: 1.5,
         borderRadius: 20,
-        borderColor: '#C2C2B2',
-        backgroundColor: '#FBFAEA',
+        borderColor: PAGE.mealPlan.primary[0],
+        backgroundColor: PAGE.mealPlan.mealItemBadge[0],
     },
 });

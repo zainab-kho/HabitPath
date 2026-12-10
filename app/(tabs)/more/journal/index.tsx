@@ -25,6 +25,7 @@ import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
 import { parseLocalDate } from '@/utils/dateUtils';
+import { fontStyles } from '@/styles';
 
 const JOURNAL_UNLOCK_KEY = '@journal_pin_unlocked';
 const JOURNAL_SORT_KEY = '@journal_sort_order';
@@ -461,15 +462,15 @@ export default function JournalPage() {
             <View style={styles.searchBar}>
               <Image source={SYSTEM_ICONS.search} style={{ width: 15, height: 15, opacity: 0.5 }} />
               <TextInput
-                style={styles.searchInput}
+                style={[styles.searchInput, fontStyles.bodyLightMed]}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 placeholder="Search entries..."
                 placeholderTextColor="rgba(0,0,0,0.35)"
                 autoFocus
                 autoCorrect={false}
-                cursorColor={PAGE.journal.border[0]}
-                selectionColor={PAGE.journal.border[0]}
+                cursorColor={PAGE.journal.primary[1]}
+                selectionColor={PAGE.journal.primary[1]}
               />
               <Pressable onPress={toggleSearch} hitSlop={8}>
                 <Text style={{ fontSize: 15, color: '#888' }}>✕</Text>
@@ -715,7 +716,7 @@ export default function JournalPage() {
                   description="How was your day today?"
                   buttonText="New Entry"
                   buttonAction={() => router.push('/more/journal/NewEntry')}
-                  buttonColor={PAGE.journal.border[0]}
+                  buttonColor={PAGE.journal.primary[1]}
                 />
               </View>
             )}
@@ -727,7 +728,7 @@ export default function JournalPage() {
           <View style={{ flexDirection: 'row', gap: 10, opacity: 1 }}>
             <Pressable onPress={() => router.push('/more/journal/NewEntry')}>
               <ShadowBox
-                contentBackgroundColor={PAGE.journal.border[0]}
+                contentBackgroundColor={PAGE.journal.primary[1]}
                 contentBorderRadius={30}
                 shadowBorderRadius={30}
                 shadowOffset={{ x: 1, y: 1 }}
@@ -796,7 +797,7 @@ export default function JournalPage() {
                             <Pressable key={year} onPress={() => setFilterYear(isSelected ? null : year)}>
                               <View style={[
                                 styles.filterChip,
-                                { borderColor: isSelected ? '#000' : PAGE.journal.border[0], backgroundColor: isSelected ? PAGE.journal.border[0] : '#fff' },
+                                { borderColor: isSelected ? '#000' : PAGE.journal.primary[1], backgroundColor: isSelected ? PAGE.journal.primary[1] : '#fff' },
                               ]}>
                                 <Text style={styles.filterChipText}>{year}</Text>
                               </View>
@@ -837,7 +838,7 @@ export default function JournalPage() {
                   </Pressable>
 
                   <Pressable onPress={() => setFilterOpen(false)} style={{ flex: 1 }}>
-                    <ShadowBox contentBackgroundColor={PAGE.journal.border[0]} shadowBorderRadius={15}>
+                    <ShadowBox contentBackgroundColor={PAGE.journal.primary[1]} shadowBorderRadius={15}>
                       <View style={{ paddingVertical: 6 }}>
                         <Text style={{ fontFamily: 'p2', fontSize: 14, textAlign: 'center' }}>Done</Text>
                       </View>
@@ -861,7 +862,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     borderWidth: 2,
-    borderColor: PAGE.journal.border[0],
+    borderColor: PAGE.journal.primary[1],
     backgroundColor: '#fff',
     borderRadius: 20,
     paddingHorizontal: 12,
@@ -869,8 +870,6 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontFamily: 'p3',
-    fontSize: 14,
     color: '#333',
     padding: 0,
   },
@@ -884,7 +883,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 20,
     borderWidth: 3,
-    borderColor: PAGE.journal.border[0],
+    borderColor: PAGE.journal.primary[1],
     maxHeight: '80%',
     width: '90%',
     alignSelf: 'center',

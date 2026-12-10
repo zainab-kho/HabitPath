@@ -20,7 +20,7 @@ import type { ScrollViewInstance, TextInputInstance, ViewInstance } from 'react-
 import uuid from 'react-native-uuid';
 
 
-import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE, PATH_COLORS, REWARD_COLORS, type PathColorKey } from '@/colors';
+import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE, PATH_COLORS, REWARD_COLORS, withOpacity, type PathColorKey } from '@/colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { STORAGE_KEYS } from '@/storage/keys';
@@ -39,6 +39,8 @@ import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
 import SimpleCalendar from '@/ui/SimpleCalendar';
+import { useGradientForTime } from '@/utils/gradients';
+import { LinearGradient } from 'expo-linear-gradient';
 
 type Frequency = typeof FREQUENCIES[number];
 
@@ -51,6 +53,7 @@ const KEYBOARD_GAP = 8;
 export default function NewHabitPage() {
     const router = useRouter();
     const { user } = useAuth();
+    const gradient = useGradientForTime();
     const params = useLocalSearchParams<{
         startDate?: string; editId?: string; editData?: string;
     }>();
@@ -527,7 +530,12 @@ export default function NewHabitPage() {
     };
 
     return (
-        <AppLinearGradient variant="newHabit.background">
+        <LinearGradient
+              colors={gradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{ flex: 1 }}
+            >
             <PageContainer>
                 <PageHeader title={isEditMode ? "Edit Habit" : "New Habit"} showBackButton />
 
@@ -540,7 +548,6 @@ export default function NewHabitPage() {
                     marginBottom: cardMarginBottom,
                     backgroundColor: '#fff',
                     borderWidth: 1,
-                    // borderColor: PAGE.habits.border[0],
                     borderRadius: 20,
                     overflow: 'hidden',
                 }}>
@@ -572,7 +579,7 @@ export default function NewHabitPage() {
                                         borderWidth: 1,
                                         justifyContent: 'center',
                                         alignItems: 'center',
-                                        backgroundColor: PAGE.habits.primary[1],
+                                        backgroundColor: withOpacity(COLORS.Accent, 0.4),
                                     }}
                                 >
                                     <Image
@@ -600,8 +607,8 @@ export default function NewHabitPage() {
                                     value={habitName}
                                     onChangeText={setHabitName}
                                     autoFocus={false}
-                                    cursorColor={PAGE.habits.border[0]}
-                                    selectionColor={PAGE.habits.border[0]}
+                                    cursorColor={COLORS.Primary}
+                                    selectionColor={COLORS.Primary}
                                     onFocus={scrollToFocusedInput}
 
                                 />
@@ -612,7 +619,7 @@ export default function NewHabitPage() {
                                 <Switch
                                     value={isWeeklyGoal}
                                     onValueChange={handleWeeklyGoalChange}
-                                    trackColor={{ false: '#ddd', true: PAGE.habits.primary[0] }}
+                                    trackColor={{ false: '#ddd', true: COLORS.Primary }}
                                     thumbColor="#fff"
                                 />
                             </View>
@@ -667,10 +674,10 @@ export default function NewHabitPage() {
                                                 }}
                                             >
                                                 <ShadowBox
-                                                    contentBackgroundColor={isSelected ? PAGE.habits.primary[0] : '#fff'}
-                                                    contentBorderColor={isSelected ? '#000' : PAGE.habits.primary[0]}
-                                                    shadowBorderColor={isSelected ? '#000' : PAGE.habits.primary[0]}
-                                                    shadowColor={isSelected ? '#000' : PAGE.habits.primary[0]}
+                                                    contentBackgroundColor={isSelected ? COLORS.Primary : '#fff'}
+                                                    contentBorderColor={isSelected ? '#000' : COLORS.Primary}
+                                                    shadowBorderColor={isSelected ? '#000' : COLORS.Primary}
+                                                    shadowColor={isSelected ? '#000' : COLORS.Primary}
                                                 >
                                                     <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
                                                         <Text style={fontStyles.bodySmall}>{label}</Text>
@@ -695,7 +702,7 @@ export default function NewHabitPage() {
                                                         setShowCalendar(false);
                                                     }
                                                 }}
-                                                selectedDateColor={PAGE.habits.primary[0]}
+                                                selectedDateColor={COLORS.Accent}
                                                 weekSelectMode={isWeeklyGoal}
                                             />
                                         </ShadowBox>
@@ -848,7 +855,7 @@ export default function NewHabitPage() {
                                 <View style={{
                                     gap: 15,
                                     padding: 15,
-                                    backgroundColor: PAGE.habits.primary[0],
+                                    backgroundColor: withOpacity(COLORS.Accent, 0.4),
                                     borderRadius: 15
 
                                 }}>
@@ -917,7 +924,7 @@ export default function NewHabitPage() {
                                                             }
                                                             setShowMonthlyCalendar(false);
                                                         }}
-                                                        selectedDateColor={PAGE.habits.primary[0]}
+                                                        selectedDateColor={COLORS.Accent}
                                                     />
                                                 </ShadowBox>
                                             )}
@@ -1065,7 +1072,7 @@ export default function NewHabitPage() {
                                                             setShowEndCalendar(false);
                                                         }
                                                     }}
-                                                    trackColor={{ false: '#ddd', true: PAGE.habits.border[0] }}
+                                                    trackColor={{ false: '#ddd', true: HABIT_COLORS.Frequency }}
                                                     thumbColor="#fff"
                                                 />
                                             </View>
@@ -1090,7 +1097,7 @@ export default function NewHabitPage() {
                                                             setEndDate(isWeeklyGoal ? getSundayOfWeek(date) : date);
                                                             setShowEndCalendar(false);
                                                         }}
-                                                        selectedDateColor={PAGE.habits.primary[0]}
+                                                        selectedDateColor={COLORS.Accent}
                                                         weekSelectMode={isWeeklyGoal}
                                                     />
                                                 </ShadowBox>
@@ -1211,7 +1218,7 @@ export default function NewHabitPage() {
                                                 }}>
                                                     <Text style={fontStyles.body}>Remind me</Text>
                                                     <Switch
-                                                        trackColor={{ true: PAGE.habits.primary[1] }}
+                                                        trackColor={{ true: COLORS.Accent }}
                                                         value={remindMe}
                                                         onValueChange={(val) => {
                                                             if (val) {
@@ -1243,7 +1250,7 @@ export default function NewHabitPage() {
                                             }}>
                                                 <Text style={fontStyles.body}>Keep until finished?</Text>
                                                 <Switch
-                                                    trackColor={{ true: PAGE.habits.primary[1] }}
+                                                    trackColor={{ true: COLORS.Accent }}
                                                     value={keepUntil}
                                                     onValueChange={setKeepUntil}
                                                 />
@@ -1258,7 +1265,7 @@ export default function NewHabitPage() {
                                             }}>
                                                 <Text style={fontStyles.body}>Track in increments?</Text>
                                                 <Switch
-                                                    trackColor={{ true: PAGE.habits.primary[1] }}
+                                                    trackColor={{ true: COLORS.Accent }}
                                                     value={increment}
                                                     onValueChange={setIncrement}
                                                 />
@@ -1274,10 +1281,10 @@ export default function NewHabitPage() {
                                                             {['None', 'Time', 'Minutes', 'Miles', 'Sips'].map((type) => (
                                                                 <Pressable key={type} onPress={() => setIncrementType(type as Habit['incrementType'])}>
                                                                     <ShadowBox
-                                                                        contentBackgroundColor={incrementType === type ? PAGE.habits.primary[1] : '#fff'}
-                                                                        contentBorderColor={incrementType === type ? '#000' : PAGE.habits.primary[1]}
-                                                                        shadowBorderColor={incrementType === type ? '#000' : PAGE.habits.primary[1]}
-                                                                        shadowColor={incrementType === type ? '#000' : PAGE.habits.primary[1]}
+                                                                        contentBackgroundColor={incrementType === type ? COLORS.Accent : '#fff'}
+                                                                        contentBorderColor={incrementType === type ? '#000' : COLORS.Accent}
+                                                                        shadowBorderColor={incrementType === type ? '#000' : COLORS.Accent}
+                                                                        shadowColor={incrementType === type ? '#000' : COLORS.Accent}
                                                                     >
                                                                         <View style={{ paddingVertical: 6, paddingHorizontal: 10 }}>
                                                                             <Text style={fontStyles.bodySmall}>{type}</Text>
@@ -1301,7 +1308,7 @@ export default function NewHabitPage() {
                                                                 <View style={{ alignItems: 'center', gap: 6 }}>
                                                                     <Text style={[fontStyles.label, { fontSize: 10 }]}>HOURS</Text>
                                                                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                                                        <ShadowBox shadowColor={PAGE.habits.primary[1]}>
+                                                                        <ShadowBox shadowColor={COLORS.Accent}>
                                                                             <Pressable
                                                                                 onPress={() => setTimeGoalHours(prev => Math.max(0, prev - 1))}
                                                                                 style={{ paddingVertical: 4, paddingHorizontal: 10 }}
@@ -1310,10 +1317,10 @@ export default function NewHabitPage() {
                                                                             </Pressable>
                                                                         </ShadowBox>
 
-                                                                        <ShadowBox shadowColor={PAGE.habits.primary[1]}>
+                                                                        <ShadowBox shadowColor={COLORS.Accent}>
                                                                             <View style={{
                                                                                 borderWidth: 2,
-                                                                                borderColor: PAGE.habits.primary[0],
+                                                                                borderColor: COLORS.Primary,
                                                                                 width: 60,
                                                                                 borderRadius: 20,
                                                                                 justifyContent: 'center',
@@ -1328,7 +1335,7 @@ export default function NewHabitPage() {
                                                                             </View>
                                                                         </ShadowBox>
 
-                                                                        <ShadowBox shadowColor={PAGE.habits.primary[1]}>
+                                                                        <ShadowBox shadowColor={COLORS.Accent}>
                                                                             <Pressable
                                                                                 onPress={() => setTimeGoalHours(prev => prev + 1)}
                                                                                 style={{ paddingVertical: 4, paddingHorizontal: 10 }}
@@ -1345,7 +1352,7 @@ export default function NewHabitPage() {
                                                                 <View style={{ alignItems: 'center', gap: 6 }}>
                                                                     <Text style={[fontStyles.label, { fontSize: 10 }]}>MINUTES</Text>
                                                                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                                                        <ShadowBox shadowColor={PAGE.habits.primary[1]}>
+                                                                        <ShadowBox shadowColor={COLORS.Accent}>
                                                                             <Pressable
                                                                                 onPress={() => setTimeGoalMinutes(prev => {
                                                                                     const val = prev - 15;
@@ -1357,10 +1364,10 @@ export default function NewHabitPage() {
                                                                             </Pressable>
                                                                         </ShadowBox>
 
-                                                                        <ShadowBox shadowColor={PAGE.habits.primary[1]}>
+                                                                        <ShadowBox shadowColor={COLORS.Accent}>
                                                                             <View style={{
                                                                                 borderWidth: 2,
-                                                                                borderColor: PAGE.habits.primary[0],
+                                                                                borderColor: COLORS.Primary,
                                                                                 width: 60,
                                                                                 borderRadius: 20,
                                                                                 justifyContent: 'center',
@@ -1375,7 +1382,7 @@ export default function NewHabitPage() {
                                                                             </View>
                                                                         </ShadowBox>
 
-                                                                        <ShadowBox shadowColor={PAGE.habits.primary[1]}>
+                                                                        <ShadowBox shadowColor={COLORS.Accent}>
                                                                             <Pressable
                                                                                 onPress={() => setTimeGoalMinutes(prev => prev + 15)}
                                                                                 style={{ paddingVertical: 4, paddingHorizontal: 10 }}
@@ -1395,7 +1402,7 @@ export default function NewHabitPage() {
                                                                 <Text style={fontStyles.label}>INCREMENT AMOUNT</Text>
 
                                                                 <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10 }}>
-                                                                    <ShadowBox shadowColor={PAGE.habits.primary[1]}>
+                                                                    <ShadowBox shadowColor={COLORS.Accent}>
                                                                         <Pressable
                                                                             onPress={() => setincrementStep(prev => Math.max(0, prev - 1))}
                                                                             style={{
@@ -1408,7 +1415,7 @@ export default function NewHabitPage() {
                                                                         </Pressable>
                                                                     </ShadowBox>
 
-                                                                    <ShadowBox shadowColor={PAGE.habits.primary[1]}>
+                                                                    <ShadowBox shadowColor={COLORS.Accent}>
                                                                         <View style={{
                                                                             paddingVertical: 2,
                                                                             width: 100,
@@ -1425,7 +1432,7 @@ export default function NewHabitPage() {
                                                                         </View>
                                                                     </ShadowBox>
 
-                                                                    <ShadowBox shadowColor={PAGE.habits.primary[1]}>
+                                                                    <ShadowBox shadowColor={COLORS.Accent}>
                                                                         <Pressable
                                                                             onPress={() => setincrementStep(prev => prev + 1)}
                                                                             style={{
@@ -1444,7 +1451,7 @@ export default function NewHabitPage() {
                                                                 <Text style={fontStyles.label}>INCREMENT GOAL (OPTIONAL)</Text>
 
                                                                 <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10 }}>
-                                                                    <ShadowBox shadowColor={PAGE.habits.primary[0]}>
+                                                                    <ShadowBox shadowColor={COLORS.Primary}>
                                                                         <Pressable
                                                                             onPress={() => setIncrementGoal(prev => Math.max(0, prev - 1))}
                                                                             style={{
@@ -1457,7 +1464,7 @@ export default function NewHabitPage() {
                                                                         </Pressable>
                                                                     </ShadowBox>
 
-                                                                    <ShadowBox shadowColor={PAGE.habits.primary[0]}>
+                                                                    <ShadowBox shadowColor={COLORS.Primary}>
                                                                         <View style={{
                                                                             paddingVertical: 2,
                                                                             width: 100,
@@ -1474,7 +1481,7 @@ export default function NewHabitPage() {
                                                                         </View>
                                                                     </ShadowBox>
 
-                                                                    <ShadowBox shadowColor={PAGE.habits.primary[0]}>
+                                                                    <ShadowBox shadowColor={COLORS.Primary}>
                                                                         <Pressable
                                                                             onPress={() => setIncrementGoal(prev => prev + 1)}
                                                                             style={{
@@ -1553,6 +1560,6 @@ export default function NewHabitPage() {
                     }
                 }}
             />
-        </AppLinearGradient >
+        </LinearGradient >
     );
 }

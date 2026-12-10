@@ -384,7 +384,7 @@ export default function NewAssignment() {
                         {hasDueTime && (
                             <View style={{ marginBottom: 15 }}>
                                 <ShadowBox
-                                    contentBackgroundColor={PAGE.assignments.primary[2]}
+                                    contentBackgroundColor={PAGE.assignments.primary[1]}
                                     style={{ width: 120, alignSelf: 'center', marginBottom: 10 }}>
                                     <Pressable
                                         onPress={() => setShowTimePicker(prev => !prev)}

@@ -90,7 +90,7 @@ export default function MoodPreview({ entries }: MoodPreviewProps) {
 
   return (
     <ShadowBox
-      shadowColor={PAGE.journal.border[0]}
+      shadowColor={PAGE.journal.primary[1]}
       style={{ marginBottom: 20 }}
     >
       {/* **TODO: re-enable navigation once the YearInPixels page exists */}

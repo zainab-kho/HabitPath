@@ -166,7 +166,7 @@ const WeekPlanView: React.FC<WeekPlanViewProps> = ({
               const dateString = formatLocalDate(dayDate);
 
               return (
-                <View key={day} style={{ marginBottom: 15, backgroundColor: PAGE.assignments.backgroundAssignment[1], padding: 10, borderRadius: 12 }}>
+                <View key={day} style={{ marginBottom: 15, backgroundColor: PAGE.assignments.foreground[0], padding: 10, borderRadius: 12 }}>
                   {/* day label */}
                   <View style={{ marginVertical: 10 }}>
                     <Text style={fontStyles.body}>{day}</Text>

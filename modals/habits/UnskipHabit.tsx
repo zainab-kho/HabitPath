@@ -32,7 +32,7 @@ export default function UnskipHabitModal({
                         backgroundColor: '#fff',
                         borderRadius: 20,
                         borderWidth: 3,
-                        borderColor: PAGE.habits.primary[1],
+                        borderColor: COLORS.Primary,
                         width: '90%',
                         alignSelf: 'center',
                     }}
@@ -80,7 +80,7 @@ export default function UnskipHabitModal({
 
                         <Pressable onPress={onUnskip} style={{ flex: 1 }}>
                             <ShadowBox
-                                contentBackgroundColor={PAGE.habits.primary[0]}
+                                contentBackgroundColor={COLORS.Primary}
                                 shadowBorderRadius={15}
                             >
                                 <View style={{ paddingVertical: 5 }}>

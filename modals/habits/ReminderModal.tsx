@@ -44,7 +44,7 @@ export default function ReminderModal({
     onClose,
     onSave,
     subtitle = (t) => `${t} on the days this habit is due`,
-    accentColor = PAGE.habits.primary[0],
+    accentColor = COLORS.TimeLabel,
 }: ReminderModalProps) {
     const [hour, setHour] = useState(() => splitTime(initialTime).hour);
     const [minute, setMinute] = useState(() => splitTime(initialTime).minute);

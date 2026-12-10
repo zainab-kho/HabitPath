@@ -7,7 +7,7 @@ export const journalStyles = StyleSheet.create({
     // the mood picker card
     card: {
         borderWidth: 2,
-        borderColor: PAGE.journal.border[0],
+        borderColor: PAGE.journal.primary[1],
         backgroundColor: PAGE.journal.foreground[0],
         borderRadius: 20,
         paddingVertical: 10,
@@ -33,7 +33,7 @@ export const journalStyles = StyleSheet.create({
     // where you were when you wrote it
     locationCard: {
         borderWidth: 2,
-        borderColor: PAGE.journal.border[0],
+        borderColor: PAGE.journal.primary[1],
         backgroundColor: '#fff',
         borderRadius: 20,
         paddingHorizontal: 10,
@@ -43,7 +43,7 @@ export const journalStyles = StyleSheet.create({
     // the card holding the entry text, and the text box inside it
     journalCard: {
         borderWidth: 2,
-        borderColor: PAGE.journal.border[0],
+        borderColor: PAGE.journal.primary[1],
         backgroundColor: '#fff',
         borderRadius: 20,
         paddingHorizontal: 10,

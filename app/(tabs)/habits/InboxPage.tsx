@@ -149,7 +149,7 @@ export default function InboxPage() {
               </Text>
             ) : (
               inboxHabits.map(habit =>
-                renderHabit(habit, 'Schedule', PAGE.habits.primary[0], () => openSchedule(habit))
+                renderHabit(habit, 'Schedule', COLORS.Accent, () => openSchedule(habit))
               )
             )}
 
@@ -162,7 +162,7 @@ export default function InboxPage() {
                   renderHabit(
                     habit,
                     'Do today',
-                    PAGE.habits.button[0],
+                    COLORS.Primary,
                     () => handleDoToday(habit.id),
                     `${formatDisplayDateString(habit.snoozedUntil?.slice(0, 10))}`
                   )
@@ -195,7 +195,7 @@ export default function InboxPage() {
                   <SimpleCalendar
                     selectedDate={scheduleDate}
                     onSelectDate={setScheduleDate}
-                    selectedDateColor={PAGE.habits.primary[0]}
+                    selectedDateColor={COLORS.Accent}
                   />
                 </ShadowBox>
 
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 20,
     borderWidth: 3,
-    borderColor: PAGE.habits.primary[0],
+    borderColor: COLORS.Accent,
     maxHeight: '85%',
     width: '90%',
     alignSelf: 'center',

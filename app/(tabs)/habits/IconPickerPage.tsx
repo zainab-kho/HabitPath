@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { PAGE } from '@/colors';
+import { COLORS, PAGE } from '@/colors';
 import { HabitIcon, ICON_CATEGORIES } from '@/constants/icons';
 import { fontStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
@@ -18,12 +18,15 @@ import {
     Text,
 } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useGradientForTime } from '@/utils/gradients';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const TAB_WIDTH = SCREEN_WIDTH * 0.9;
 
 export default function IconPickerPage() {
     const router = useRouter();
+    const gradient = useGradientForTime();
     const categories = Object.keys(ICON_CATEGORIES);
     const [activeTab, setActiveTab] = useState(0);
     const scrollViewRef = useRef<ScrollViewInstance>(null);
@@ -49,7 +52,12 @@ export default function IconPickerPage() {
     };
 
     return (
-        <AppLinearGradient variant="newHabit.background">
+        <LinearGradient
+              colors={gradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{ flex: 1 }}
+            >
             <PageContainer>
                 <PageHeader title="Choose an Icon" showBackButton />
 
@@ -113,9 +121,9 @@ export default function IconPickerPage() {
                                                 style={styles.iconWrapper}
                                             >
                                                 <ShadowBox
-                                                    contentBorderColor={PAGE.habits.primary[1]}
-                                                    shadowColor={PAGE.habits.primary[1]}
-                                                    shadowBorderColor={PAGE.habits.primary[1]}
+                                                    contentBorderColor={COLORS.Accent}
+                                                    shadowColor={COLORS.Accent}
+                                                    shadowBorderColor={COLORS.Accent}
                                                     shadowBorderRadius={15}
                                                     shadowOffset={{ x: 2, y: 2 }}
                                                 >
@@ -135,7 +143,7 @@ export default function IconPickerPage() {
                     })}
                 </ScrollView>
             </PageContainer>
-        </AppLinearGradient>
+        </LinearGradient>
     );
 }
 

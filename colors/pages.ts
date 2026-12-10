@@ -6,26 +6,16 @@ import { REWARD_COLORS } from './rewards';
 export const PAGE = {
   auth: {
     background: ['#C9FFBF', '#FFAFBD'],
-
     primary: ['#FED0FF', '#55d7b0ff'],
-  },
-  habits: {
-    border: ['#4caff6'],
-    primary: ['#FFDDC1', '#FFABAB'],
-    button: ['#FFF5DF']
-  },
-  newHabit: {
-    background: ['#FDDAC5', '#FEF9E7']
   },
   path: {
     background: ['#faf3dd', '#c8d5b9', '#8fc0a9'],
-    primary: ['#EC9064', '#8fc0a9'],
+    primary: ['#FFF5DF', '#8fc0a9'],
   },
   journal: {
     background: ['#8f94fb', '#bec1ffff'],
     foreground: ['#F9F8FF'],
-    border: ['#55d7b0ff'],
-    primary: ['#ED8BE7'],
+    primary: ['#ED8BE7', '#55d7b0ff'],
     // the "read more" link on journal entries
     link: ['#0000EE'],
   },
@@ -35,14 +25,13 @@ export const PAGE = {
   },
   assignments: {
     background: ['#FFEFBA', '#FFFFFF'],
-    backgroundAssignment: ['#D3CCE3', '#E9E4F0'],
-    border: ['#4CE0F6'],
-    primary: ['#F5924F', '#EEA2DA', '#4A98E6', '#AF9BE9'],
+    foreground: ['#E9E4F0'],
+    primary: ['#F5924F', '#EEA2DA'],
   },
   mealPlan: {
     background: ['#B2D1FF', '#F5FAFF'],
     primary: ['#A2A5F0', '#F494B2', '#A2ACBD'],
-    mealItem: ['#FCFCD4', '#FCFCD4']
+    mealItemBadge: ['#fff']
   },
   countdown: {
     background: ['#DBD9DC', '#DBD9DC'],
@@ -50,7 +39,6 @@ export const PAGE = {
   },
   settings: {
     background: ['#fdfbfb', '#ebedee'],
-    pin: ['#55d7b0ff']
   },
   rewards: {
     background: ['#f9ffa6', '#ffe8b1', '#FF7F50'],

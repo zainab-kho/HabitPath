@@ -52,7 +52,7 @@ export function TodaysPlan({ assignments, editMode, onDelete, onStatusPress }: T
     <View style={{
       borderWidth: 1,
       borderRadius: 20,
-      backgroundColor: PAGE.assignments.backgroundAssignment[1],
+      backgroundColor: PAGE.assignments.foreground[0],
       marginBottom: 20,
       overflow: 'hidden',
     }}>
@@ -64,7 +64,7 @@ export function TodaysPlan({ assignments, editMode, onDelete, onStatusPress }: T
         const isCompleted = completedAssignments[a.id!];
 
         // get the course color or fallback
-        const courseColor = a.course?.color || PAGE.assignments.backgroundAssignment[1];
+        const courseColor = a.course?.color || PAGE.assignments.foreground[0];
 
         return (
           <View key={a.id} style={{ backgroundColor: isCompleted ? '#fff' : courseColor }}>

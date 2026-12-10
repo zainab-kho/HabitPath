@@ -41,6 +41,11 @@ export const fontStyles = StyleSheet.create({
         fontSize: 15,
         fontFamily: 'apercu_reg',
     },
+    bodyLightMed: {
+        color: '#000',
+        fontSize: 14,
+        fontFamily: 'apercu_reg',
+    },
     bodyLightSmall: {
         color: '#000',
         fontSize: 13,

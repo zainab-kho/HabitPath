@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
         borderRadius: 20,
         borderWidth: 3,
-        borderColor: PAGE.path.primary[0],
+        borderColor: PAGE.path.primary[1],
         maxHeight: '75%',
         width: '90%',
         alignSelf: 'center',

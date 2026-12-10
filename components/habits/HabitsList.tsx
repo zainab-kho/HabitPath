@@ -327,7 +327,7 @@ export default function HabitsList({
         <ShadowBox
           shadowBorderRadius={20}
           contentBorderRadius={20}
-          contentBackgroundColor={PAGE.habits.primary[0]}
+          contentBackgroundColor={COLORS.Accent}
         >
           <Pressable
             onPress={() => router.push('/(tabs)/habits/NewHabitPage')}

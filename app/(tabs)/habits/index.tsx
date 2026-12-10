@@ -287,7 +287,7 @@ export default function HabitsPage() {
           <View style={{ flexDirection: 'row', gap: 10, opacity: 1 }}>
             <Pressable onPress={() => router.push('/more/journal/NewEntry')}>
               <ShadowBox
-                contentBackgroundColor={PAGE.journal.border[0]}
+                contentBackgroundColor={PAGE.journal.primary[1]}
                 contentBorderRadius={30}
                 shadowBorderRadius={30}
               >

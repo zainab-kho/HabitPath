@@ -97,7 +97,7 @@ export function AssignmentCard({ assignment, showDelete = false, onDelete, onSta
                             maxWidth: 80,
                             borderWidth: 1,
                             borderColor: '#000',
-                            backgroundColor: ASSIGNMENT_TYPE_COLORS[assignment.type] || PAGE.assignments.backgroundAssignment[0]
+                            backgroundColor: ASSIGNMENT_TYPE_COLORS[assignment.type] || PAGE.assignments.foreground[0]
                         }}>
                             <Text
                                 style={fontStyles.label}

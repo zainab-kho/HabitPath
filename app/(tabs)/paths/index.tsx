@@ -478,8 +478,6 @@ function DailySummary({
         return sum + countWeekCompletions(h, weekDaySet);
     }, 0);
 
-    const fillColor = pctRounded === 100 ? PAGE.habits.primary[0] : PAGE.path.primary[1];
-
     return (
         <View style={summaryStyles.wrap}>
             {totalWeekOccurrences > 0 && (
@@ -701,7 +699,7 @@ export default function Paths() {
 
                         <Pressable onPress={() => setShowNewPath(true)}>
                             <ShadowBox
-                                contentBackgroundColor={PAGE.habits.button[0]}
+                                contentBackgroundColor={PAGE.path.primary[0]}
                                 contentBorderRadius={30}
                                 shadowBorderRadius={30}
                             >

@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
         backgroundColor: PAGE.journal.foreground[0],
         borderRadius: 20,
         borderWidth: 2,
-        borderColor: PAGE.journal.border[0],
+        borderColor: PAGE.journal.primary[1],
         padding: 18,
     },
 
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
 
     addIcon: {
         fontSize: 22,
-        color: PAGE.journal.border[0],
+        color: PAGE.journal.primary[1],
         fontFamily: 'p2',
     },
 });

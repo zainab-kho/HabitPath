@@ -536,7 +536,7 @@ export default function JournalEntryDetail() {
             {/* edit */}
             <Pressable onPress={() => setIsEditMode(true)}>
               <ShadowBox
-                contentBackgroundColor={PAGE.journal.border[0]}
+                contentBackgroundColor={PAGE.journal.primary[1]}
                 contentBorderRadius={30}
                 shadowBorderRadius={30}
                 shadowOffset={{ x: 1, y: 1 }}
@@ -594,7 +594,7 @@ export default function JournalEntryDetail() {
             label="Lock entry?"
             value={editedLock}
             onValueChange={setEditedLock}
-            trackColorTrue={PAGE.journal.border[0]}
+            trackColorTrue={PAGE.journal.primary[1]}
           />
 
           {/* mood */}
@@ -658,8 +658,8 @@ export default function JournalEntryDetail() {
               placeholderTextColor="rgba(0,0,0,0.5)"
               value={editedLocation}
               onChangeText={setEditedLocation}
-              cursorColor={PAGE.journal.border[0]}
-              selectionColor={PAGE.journal.border[0]}
+              cursorColor={PAGE.journal.primary[1]}
+              selectionColor={PAGE.journal.primary[1]}
             />
           </View>
 
@@ -703,8 +703,8 @@ export default function JournalEntryDetail() {
                 placeholder="What are your thoughts?"
                 multiline
                 textAlignVertical="top"
-                cursorColor={PAGE.journal.border[0]}
-                selectionColor={PAGE.journal.border[0]}
+                cursorColor={PAGE.journal.primary[1]}
+                selectionColor={PAGE.journal.primary[1]}
                 placeholderTextColor="rgba(0,0,0,0.5)"
                 value={editedEntry}
                 onChangeText={setEditedEntry}
@@ -776,7 +776,7 @@ export default function JournalEntryDetail() {
               disabled={isSaving}
               style={{ flex: 1, maxWidth: 100, opacity: isSaving ? 0.6 : 1 }}
             >
-              <ShadowBox contentBackgroundColor={PAGE.journal.border[0]} shadowBorderRadius={20}>
+              <ShadowBox contentBackgroundColor={PAGE.journal.primary[1]} shadowBorderRadius={20}>
                 <View style={{ paddingVertical: 5, alignItems: 'center' }}>
                   <Text style={fontStyles.body}>
                     {isSaving ? 'Saving...' : 'Save'}
@@ -832,7 +832,7 @@ export default function JournalEntryDetail() {
                   <SimpleCalendar
                     selectedDate={tempDate}
                     onSelectDate={setTempDate}
-                    selectedDateColor={PAGE.journal.border[0]}
+                    selectedDateColor={PAGE.journal.primary[1]}
                   />
                 </ShadowBox>
 
@@ -954,7 +954,7 @@ const dtStyles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 20,
     borderWidth: 3,
-    borderColor: PAGE.journal.border[0],
+    borderColor: PAGE.journal.primary[1],
     maxHeight: '85%',
     width: '90%',
     alignSelf: 'center',

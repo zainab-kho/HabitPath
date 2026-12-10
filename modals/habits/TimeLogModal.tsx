@@ -63,7 +63,7 @@ export default function TimeLogModal({
             backgroundColor: '#fff',
             borderRadius: 20,
             borderWidth: 3,
-            borderColor: PAGE.habits.primary[1],
+            borderColor: COLORS.Accent,
             width: '90%',
             alignSelf: 'center',
           }}
@@ -142,7 +142,7 @@ export default function TimeLogModal({
             <View style={{ alignItems: 'center', gap: 6 }}>
               <Text style={[fontStyles.label, { fontSize: 10 }]}>HOURS</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <ShadowBox shadowColor={PAGE.habits.primary[1]}>
+                <ShadowBox shadowColor={COLORS.Accent}>
                   <Pressable
                     onPress={() => setHours(prev => String(Math.max(0, (parseInt(prev) || 0) - 1)))}
                     style={{ paddingVertical: 4, paddingHorizontal: 10 }}
@@ -151,10 +151,10 @@ export default function TimeLogModal({
                   </Pressable>
                 </ShadowBox>
 
-                <ShadowBox shadowColor={PAGE.habits.primary[1]}>
+                <ShadowBox shadowColor={COLORS.Accent}>
                   <View style={{
                     borderWidth: 2,
-                    borderColor: PAGE.habits.primary[0],
+                    borderColor: COLORS.Primary,
                     width: 60,
                     borderRadius: 20,
                     justifyContent: 'center',
@@ -169,7 +169,7 @@ export default function TimeLogModal({
                   </View>
                 </ShadowBox>
 
-                <ShadowBox shadowColor={PAGE.habits.primary[1]}>
+                <ShadowBox shadowColor={COLORS.Accent}>
                   <Pressable
                     onPress={() => setHours(prev => String((parseInt(prev) || 0) + 1))}
                     style={{ paddingVertical: 4, paddingHorizontal: 10 }}
@@ -186,7 +186,7 @@ export default function TimeLogModal({
             <View style={{ alignItems: 'center', gap: 6 }}>
               <Text style={[fontStyles.label, { fontSize: 10 }]}>MINUTES</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <ShadowBox shadowColor={PAGE.habits.primary[1]}>
+                <ShadowBox shadowColor={COLORS.Accent}>
                   <Pressable
                     onPress={() => setMinutes(prev => {
                       const val = (parseInt(prev) || 0) - 15;
@@ -198,10 +198,10 @@ export default function TimeLogModal({
                   </Pressable>
                 </ShadowBox>
 
-                <ShadowBox shadowColor={PAGE.habits.primary[1]}>
+                <ShadowBox shadowColor={COLORS.Accent}>
                   <View style={{
                     borderWidth: 2,
-                    borderColor: PAGE.habits.primary[0],
+                    borderColor: COLORS.Primary,
                     width: 60,
                     borderRadius: 20,
                     justifyContent: 'center',
@@ -216,7 +216,7 @@ export default function TimeLogModal({
                   </View>
                 </ShadowBox>
 
-                <ShadowBox shadowColor={PAGE.habits.primary[1]}>
+                <ShadowBox shadowColor={COLORS.Accent}>
                   <Pressable
                     onPress={() => setMinutes(prev => String((parseInt(prev) || 0) + 15))}
                     style={{ paddingVertical: 4, paddingHorizontal: 10 }}

@@ -82,6 +82,6 @@ const styles = StyleSheet.create({
         borderWidth: 1.5,
         borderRadius: 15,
         borderColor: PAGE.mealPlan.primary[1],
-        backgroundColor: PAGE.mealPlan.mealItem[0],
+        backgroundColor: PAGE.mealPlan.mealItemBadge[0],
     },
 });

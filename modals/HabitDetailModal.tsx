@@ -225,7 +225,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                         backgroundColor: '#fff',
                         borderRadius: 20,
                         borderWidth: 3,
-                        borderColor: PAGE.habits.primary[1],
+                        borderColor: COLORS.Accent,
                         width: '90%',
                         alignSelf: 'center',
                     }}

@@ -40,7 +40,7 @@ function isCommonPassword(password: string, email?: string): boolean {
   // anything with "password" in it, like "mypassword1"
   if (plain.includes('password')) return true
 
-  // their own email name, or any piece of it: zainab.kho@... -> "zainabkho", "zainab", "kho"
+  // their own email name, or any piece of it
   const local = email?.split('@')[0]?.toLowerCase() ?? ''
   const emailNames = [local.replace(/[^a-z]/g, ''), ...local.split(/[^a-z]+/)]
   if (emailNames.some(name => name.length >= 3 && (plain === name || core === name))) return true

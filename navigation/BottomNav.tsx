@@ -1,6 +1,6 @@
 // @/navigation/BottomNav.tsx
 import { COLORS } from '@/colors';
-import { FIXED_TAB, NAV_DESTINATIONS } from '@/constants/navTabs';
+import { FIXED_TAB, NAV_DESTINATIONS } from '@/constants';
 import { useNavTabs } from '@/navigation/NavTabsContext';
 import { usePathname, useRouter } from 'expo-router';
 import { Image, Pressable, View } from 'react-native';

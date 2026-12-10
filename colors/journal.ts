@@ -1,24 +1,8 @@
-// @/colors/journalPalette.ts
-// mood colors for the journal
+// @/colors/journal.ts
+// mood colors for the journal. the five moods shown on a new entry are in constants/journal.ts
 
-// type helpers for TypeScript autocomplete
-export type MainMoodColor = keyof typeof MAIN_MOOD_COLORS;
-export type MoodColor = keyof typeof MOOD_COLORS;
-
-/**
- * main mood categories (simplified set)
- */
-export const MAIN_MOOD_COLORS = {
-  stressed: '#a81ba8ff',
-  sad: '#4075e6ff',
-  okay: '#ff9752',
-  relaxed: '#6dddffff',
-  happy: '#00AC8F',
-} as const;
-
-/**
- * full mood palette for detailed mood tracking
- */
+// every mood someone can pick, with its color. entries save the mood's name,
+// so renaming one makes older entries lose their color
 export const MOOD_COLORS = {
   // very positive — vivid, saturated (the happiest colors pop hardest)
   great: '#FF6AF0',        // playful pink
@@ -69,5 +53,7 @@ export const MOOD_COLORS = {
   sick: '#EEE8A9',        // pale yellow
   exhausted: '#8B8B8B',   // dull gray
 
-  none: '#fff',
+  none: '#FFFFFF',
 } as const;
+
+export type Mood = keyof typeof MOOD_COLORS;

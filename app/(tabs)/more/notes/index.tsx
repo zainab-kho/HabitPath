@@ -24,7 +24,7 @@ import ShadowBox from '@/ui/ShadowBox';
 
 // constants
 import { PAGE } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { Note } from '@/types/Note';
 

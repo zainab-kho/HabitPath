@@ -1,6 +1,6 @@
 // @/components/ui/WeekCalendar.tsx
 import { PAGE } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { fontStyles } from '@/styles';
 import React, { useMemo, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';

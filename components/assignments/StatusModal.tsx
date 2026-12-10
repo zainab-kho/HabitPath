@@ -1,6 +1,6 @@
 // @/components/assignments/StatusModal.tsx
 import { COLORS, PAGE, PROGRESS_COLORS } from '@/colors';
-import { ASSIGNMENT_PROGRESS } from '@/constants/assignments';
+import { ASSIGNMENT_PROGRESS } from '@/constants';
 import { AssignmentWithCourse } from '@/hooks/useAssignmentData';
 import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';

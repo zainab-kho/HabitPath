@@ -28,11 +28,9 @@ import { Habit } from '@/types/Habit';
 import { formatDisplayDate, formatLocalDate, getHabitDate, getWeekDatesForDate, parseLocalDate } from '@/utils/dateUtils';
 import { getResetTime } from '@/lib/supabase/queries';
 
-import { getIconFile } from '@/components/habits/iconUtils';
 import { DEFAULT_REMINDER_TIME, ensureNotificationPermission, formatReminderTime } from '@/lib/notifications';
 import ReminderModal from '@/modals/habits/ReminderModal';
-import { CUSTOM_TYPES, FREQUENCIES, REWARD_OPTIONS, TIME_OPTIONS, TimeOfDay, WEEK_DAYS } from '@/constants/habits';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { CUSTOM_TYPES, FREQUENCIES, Frequency, HABIT_ICONS, REWARD_OPTIONS, SYSTEM_ICONS, TIME_OPTIONS, TimeOfDay, WEEK_DAYS } from '@/constants';
 import { fontStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
@@ -42,7 +40,6 @@ import SimpleCalendar from '@/ui/SimpleCalendar';
 import { useGradientForTime } from '@/utils/gradients';
 import { LinearGradient } from 'expo-linear-gradient';
 
-type Frequency = typeof FREQUENCIES[number];
 
 const ICON_SIZE = 30;
 // space under the card when the keyboard is hidden
@@ -583,7 +580,7 @@ export default function NewHabitPage() {
                                     }}
                                 >
                                     <Image
-                                        source={getIconFile(selectedIcon)}
+                                        source={HABIT_ICONS[selectedIcon]}
                                         style={{
                                             width: ICON_SIZE,
                                             height: ICON_SIZE,

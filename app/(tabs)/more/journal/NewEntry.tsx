@@ -22,12 +22,12 @@ import { markJournalEntrySynced } from '@/lib/journal/offlineSync';
 import { getCache, setCache } from '@/lib/journal/journalCacheStore';
 import { encryptEntryFields, getJournalKey } from '@/lib/journal/entryCrypto';
 import { JournalEntry } from '@/types/JournalEntry';
-import { BUTTON_COLORS, COLORS, MAIN_MOOD_COLORS, MOOD_COLORS, PAGE } from '@/colors';
+import { BUTTON_COLORS, COLORS, Mood, MOOD_COLORS, PAGE } from '@/colors';
 import MoodPickerModal from '@/modals/MoodPickerModal';
 import SongPickerModal, { SongData } from '@/modals/SongPickerModal';
 import SongCard from '@/components/journal/SongCard';
 import { formatDisplayDate, formatDisplayTime, formatLocalDate } from '@/utils/dateUtils';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { MAIN_MOODS, SYSTEM_ICONS } from '@/constants';
 
 import { fontStyles, journalStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
@@ -58,7 +58,7 @@ export default function JournalPage() {
     const [tempMinute, setTempMinute] = useState('00');
     const [tempMeridiem, setTempMeridiem] = useState<'AM' | 'PM'>('AM');
     const [selectedMood, setSelectedMood] =
-        useState<keyof typeof MOOD_COLORS | null>(null);
+        useState<Mood | null>(null);
     const [lock, setLock] = useState(false);
     const [entry, setEntry] = useState('');
     const [location, setLocation] = useState('');
@@ -66,7 +66,7 @@ export default function JournalPage() {
 
     const [moodModalOpen, setMoodModalOpen] = useState(false);
     const [extraMood, setExtraMood] =
-        useState<keyof typeof MOOD_COLORS | null>(null);
+        useState<Mood | null>(null);
     const [song, setSong] = useState<SongData | null>(null);
     const [book, setBook] = useState<SongData | null>(null);
     const [show, setShow] = useState<SongData | null>(null);
@@ -82,15 +82,12 @@ export default function JournalPage() {
         inputRef.current?.focus();
     }, []);
 
-    // base 5 main moods
-    const BASE_MOODS = Object.keys(MAIN_MOOD_COLORS) as (keyof typeof MAIN_MOOD_COLORS)[];
-
     // visual display: first 4 main moods + (extraMood OR 5th main mood)
-    const displayedMoods: (keyof typeof MOOD_COLORS)[] = extraMood
-        ? [BASE_MOODS[0], BASE_MOODS[1], extraMood, BASE_MOODS[3], BASE_MOODS[4]]
-        : BASE_MOODS;
+    const displayedMoods: (Mood)[] = extraMood
+        ? [MAIN_MOODS[0], MAIN_MOODS[1], extraMood, MAIN_MOODS[3], MAIN_MOODS[4]]
+        : MAIN_MOODS;
 
-    const handleMoodPress = (mood: keyof typeof MOOD_COLORS) => {
+    const handleMoodPress = (mood: Mood) => {
         if (selectedMood === mood) {
             setSelectedMood(null);
             return;
@@ -98,11 +95,11 @@ export default function JournalPage() {
         setSelectedMood(mood);
     };
 
-    const handleMoodModalSelect = (mood: keyof typeof MOOD_COLORS) => {
+    const handleMoodModalSelect = (mood: Mood) => {
         setSelectedMood(mood);
         setMoodModalOpen(false);
 
-        if (BASE_MOODS.includes(mood as keyof typeof MAIN_MOOD_COLORS)) {
+        if (MAIN_MOODS.includes(mood)) {
             setExtraMood(null);
         } else {
             setExtraMood(mood);
@@ -368,14 +365,7 @@ export default function JournalPage() {
                         <View>
                             <TextInput
                                 ref={inputRef}
-                                style={[
-                                    fontStyles.body,
-                                    journalStyles.textArea,
-                                    {
-                                        lineHeight: 20,
-                                        minHeight: 200,
-                                    }
-                                ]}
+                                style={[fontStyles.body, journalStyles.textArea]}
                                 placeholder="What are your thoughts?"
                                 multiline
                                 textAlignVertical="top"

@@ -6,16 +6,16 @@ import { REWARD_COLORS } from './rewards';
 export const PAGE = {
   auth: {
     background: ['#C9FFBF', '#FFAFBD'],
-    primary: ['#FED0FF', '#55d7b0ff'],
+    primary: ['#FED0FF', '#55D7B0'],
   },
   path: {
-    background: ['#faf3dd', '#c8d5b9', '#8fc0a9'],
-    primary: ['#FFF5DF', '#8fc0a9'],
+    background: ['#FAF3DD', '#C8D5B9', '#8FC0A9'],
+    primary: ['#FFF5DF', '#8FC0A9'],
   },
   journal: {
-    background: ['#8f94fb', '#bec1ffff'],
+    background: ['#8F94FB', '#BEC1FF'],
     foreground: ['#F9F8FF'],
-    primary: ['#ED8BE7', '#55d7b0ff'],
+    primary: ['#ED8BE7', '#55D7B0'],
     // the "read more" link on journal entries
     link: ['#0000EE'],
   },
@@ -31,17 +31,17 @@ export const PAGE = {
   mealPlan: {
     background: ['#B2D1FF', '#F5FAFF'],
     primary: ['#A2A5F0', '#F494B2', '#A2ACBD'],
-    mealItemBadge: ['#fff']
+    mealItemBadge: ['#FFFFFF']
   },
   countdown: {
     background: ['#DBD9DC', '#DBD9DC'],
-    primary: ['#ff6868', '#947591']
+    primary: ['#FF6868', '#947591']
   },
   settings: {
-    background: ['#fdfbfb', '#ebedee'],
+    background: ['#FDFBFB', '#EBEDEE'],
   },
   rewards: {
-    background: ['#f9ffa6', '#ffe8b1', '#FF7F50'],
+    background: ['#F9FFA6', '#FFE8B1', '#FF7F50'],
     primary: ['#FFD581', REWARD_COLORS.Points],
   },
 } as const;

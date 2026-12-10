@@ -17,7 +17,7 @@ import ShadowBox from '@/ui/ShadowBox';
 
 // constants
 import { PAGE } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 
 // components
 import { CountdownCard } from '@/components/countdown/CountdownCard';

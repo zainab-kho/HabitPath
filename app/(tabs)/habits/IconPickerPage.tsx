@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { COLORS, PAGE } from '@/colors';
-import { HabitIcon, ICON_CATEGORIES } from '@/constants/icons';
+import { HabitIcon, ICON_CATEGORIES } from '@/constants';
 import { fontStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';

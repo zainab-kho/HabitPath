@@ -2,7 +2,7 @@ import React from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 
 import { BUTTON_COLORS, PAGE } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import { router } from 'expo-router';

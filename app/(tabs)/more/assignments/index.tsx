@@ -40,7 +40,7 @@ import PageHeader from '@/ui/PageHeader';
 
 // constants
 import { PAGE } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { AssignmentWithCourse } from '@/hooks/useAssignmentData';
 
 // **TODO:

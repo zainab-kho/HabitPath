@@ -3,7 +3,7 @@ import React, { memo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { COLORS, PAGE, REWARD_COLORS } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { getCountdownParts, getDaysLeft, getProgressPct } from '@/lib/countdown/countdownMath';
 import { fontStyles } from '@/styles';
 import { Countdown } from '@/types/Countdown';

@@ -2,7 +2,7 @@
 // Small floating tab pinned to the left edge of every page (mounted globally in
 // app/_layout.tsx). Opens the feedback modal with the current page autofilled so
 // reports say where the user was. Hidden while signed out.
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import FeedbackModal from '@/modals/FeedbackModal';
 import { usePathname } from 'expo-router';

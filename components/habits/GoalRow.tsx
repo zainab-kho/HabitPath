@@ -7,7 +7,7 @@ import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { COLORS, HABIT_COLORS, REWARD_COLORS } from '@/colors';
-import { HABIT_ICONS, SYSTEM_ICONS } from '@/constants/icons';
+import { HABIT_ICONS, SYSTEM_ICONS } from '@/constants';
 import { fontStyles, uiStyles } from '@/styles';
 import { Habit } from '@/types/Habit';
 import ShadowBox from '@/ui/ShadowBox';

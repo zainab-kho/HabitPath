@@ -6,7 +6,7 @@ import { Alert, Dimensions, Image, Linking, Modal, Pressable, StyleSheet, Text, 
 // RN's ScrollView doesn't scroll inside these modals — use gesture-handler's
 import { ScrollView } from 'react-native-gesture-handler';
 import { Reward } from '@/types/Reward';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import ShadowBox from '@/ui/ShadowBox';
 import { parseLocalDate } from '@/utils/dateUtils';
 import { useRouter } from 'expo-router';

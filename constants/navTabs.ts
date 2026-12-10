@@ -1,7 +1,7 @@
 // @/constants/navTabs.ts
 // every page that can go in the bottom nav bar. the nav bar itself and the
 // "navigation bar" page in settings both read from here, so they always agree
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from './icons';
 
 export type NavTabId =
   | 'habits'
@@ -13,7 +13,7 @@ export type NavTabId =
   | 'mealPlan'
   | 'countdown';
 
-export interface NavDestination {
+interface NavDestination {
   id: NavTabId;
   label: string;
   // where tapping the tab goes

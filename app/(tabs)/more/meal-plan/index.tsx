@@ -20,7 +20,7 @@ import PageHeader from '@/ui/PageHeader';
 
 // constants + styles
 import { PAGE } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { fontStyles } from '@/styles';
 
 // components

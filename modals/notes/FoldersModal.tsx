@@ -4,7 +4,7 @@ import { Alert, Image, Modal, Pressable, StyleSheet, Text, TextInput, View } fro
 import { GestureHandlerRootView, ScrollView as GHScrollView } from 'react-native-gesture-handler';
 
 import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { fontStyles } from '@/styles';
 import { Note, NoteFolder } from '@/types/Note';
 import ShadowBox from '@/ui/ShadowBox';

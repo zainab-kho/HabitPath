@@ -29,8 +29,8 @@ import MoodPickerModal from '@/modals/MoodPickerModal';
 import SongPickerModal, { SongData } from '@/modals/SongPickerModal';
 import { JournalEntry } from '@/types/JournalEntry';
 
-import { BUTTON_COLORS, COLORS, MAIN_MOOD_COLORS, MOOD_COLORS, PAGE } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { BUTTON_COLORS, COLORS, Mood, MOOD_COLORS, PAGE } from '@/colors';
+import { MAIN_MOODS, SYSTEM_ICONS } from '@/constants';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
@@ -86,8 +86,8 @@ export default function JournalEntryDetail() {
   // edit state — mirrors the new entry page
   const [editDateTime, setEditDateTime] = useState<Date>(() => new Date());
   const [editedEntry, setEditedEntry] = useState('');
-  const [editedMood, setEditedMood] = useState<keyof typeof MOOD_COLORS | null>(null);
-  const [extraMood, setExtraMood] = useState<keyof typeof MOOD_COLORS | null>(null);
+  const [editedMood, setEditedMood] = useState<Mood | null>(null);
+  const [extraMood, setExtraMood] = useState<Mood | null>(null);
   const [editedLocation, setEditedLocation] = useState('');
   const [editedLock, setEditedLock] = useState(false);
   const [editedSong, setEditedSong] = useState<SongData | null>(null);
@@ -108,10 +108,9 @@ export default function JournalEntryDetail() {
   // journal input scroll/focus handling (same as new entry page)
   const inputRef = useRef<TextInputInstance>(null);
 
-  const BASE_MOODS = Object.keys(MAIN_MOOD_COLORS) as (keyof typeof MAIN_MOOD_COLORS)[];
-  const displayedMoods: (keyof typeof MOOD_COLORS)[] = extraMood
-    ? [BASE_MOODS[0], BASE_MOODS[1], extraMood, BASE_MOODS[3], BASE_MOODS[4]]
-    : BASE_MOODS;
+  const displayedMoods: (Mood)[] = extraMood
+    ? [MAIN_MOODS[0], MAIN_MOODS[1], extraMood, MAIN_MOODS[3], MAIN_MOODS[4]]
+    : MAIN_MOODS;
 
   // ── load ──────────────────────────────────────────────────────────────────
 
@@ -121,9 +120,9 @@ export default function JournalEntryDetail() {
     dt.setHours(hour, minute, 0, 0);
     setEditDateTime(dt);
     setEditedEntry(e.entry ?? '');
-    const mood = (e.mood as keyof typeof MOOD_COLORS) ?? null;
+    const mood = (e.mood as Mood) ?? null;
     setEditedMood(mood);
-    setExtraMood(mood && !BASE_MOODS.includes(mood as keyof typeof MAIN_MOOD_COLORS) ? mood : null);
+    setExtraMood(mood && !MAIN_MOODS.includes(mood) ? mood : null);
     setEditedLocation(e.location ?? '');
     setEditedLock(!!e.lock);
     setEditedSong(e.song ?? null);
@@ -201,14 +200,14 @@ export default function JournalEntryDetail() {
 
   // ── mood handlers (same behavior as new entry page) ───────────────────────
 
-  const handleMoodPress = (mood: keyof typeof MOOD_COLORS) => {
+  const handleMoodPress = (mood: Mood) => {
     setEditedMood(editedMood === mood ? null : mood);
   };
 
-  const handleMoodModalSelect = (mood: keyof typeof MOOD_COLORS) => {
+  const handleMoodModalSelect = (mood: Mood) => {
     setEditedMood(mood);
     setMoodModalOpen(false);
-    if (BASE_MOODS.includes(mood as keyof typeof MAIN_MOOD_COLORS)) {
+    if (MAIN_MOODS.includes(mood)) {
       setExtraMood(null);
     } else {
       setExtraMood(mood);
@@ -407,7 +406,7 @@ export default function JournalEntryDetail() {
   }
 
   const moodColor = entry.mood
-    ? MOOD_COLORS[entry.mood as keyof typeof MOOD_COLORS]
+    ? MOOD_COLORS[entry.mood as Mood]
     : PAGE.journal.foreground[0];
 
   // ── view mode ─────────────────────────────────────────────────────────────
@@ -692,14 +691,7 @@ export default function JournalEntryDetail() {
             <View>
               <TextInput
                 ref={inputRef}
-                style={[
-                  fontStyles.body,
-                  journalStyles.textArea,
-                  {
-                    lineHeight: 20,
-                    minHeight: 200,
-                  }
-                ]}
+                style={[fontStyles.body, journalStyles.textArea]}
                 placeholder="What are your thoughts?"
                 multiline
                 textAlignVertical="top"

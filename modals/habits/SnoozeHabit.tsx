@@ -8,7 +8,7 @@ import { formatLocalDate, getHabitDate, parseLocalDate } from '@/utils/dateUtils
 
 // styles and constants
 import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { fontStyles } from '@/styles';
 import SimpleCalendar from '@/ui/SimpleCalendar';
 import ShadowBox from '@/ui/ShadowBox';

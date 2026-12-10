@@ -6,7 +6,7 @@ import ExchangeRateModal from '@/modals/rewards/ExchangeRateModal';
 import PointsHistoryModal from '@/modals/rewards/PointsHistoryModal';
 import RewardDetailModal from '@/modals/rewards/RewardDetailModal';
 import { PAGE, REWARD_COLORS } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import {
     addRedeemedPoints,
     computeTotalPointsFromHabits,

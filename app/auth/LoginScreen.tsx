@@ -145,7 +145,7 @@ export default function LoginScreen() {
           onPress={() => router.push('/auth/ForgotPassword')}
           style={({ pressed }) => ({ alignSelf: 'flex-end', marginTop: 8, marginBottom: 10, opacity: pressed ? 0.6 : 1 })}
         >
-          <Text style={[fontStyles.bodyLightSmall, { color: PAGE.auth.primary[1] }]}>Forgot Password?</Text>
+          <Text style={[fontStyles.caption, { color: PAGE.auth.primary[1] }]}>Forgot Password?</Text>
         </Pressable>
       )}
 

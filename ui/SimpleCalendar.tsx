@@ -1,5 +1,5 @@
 // @/components/ui/SimpleCalendar.tsx
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { fontStyles } from '@/styles';
 import { formatLocalDate, getWeekDatesForDate, getWeekStartDow } from '@/utils/dateUtils';
 import React, { useMemo, useState } from 'react';

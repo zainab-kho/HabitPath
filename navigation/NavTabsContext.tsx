@@ -4,13 +4,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
-import {
-  CONFIGURABLE_SLOT_COUNT,
-  DEFAULT_NAV_TABS,
-  NAV_DESTINATIONS,
-  NavTabId,
-  SELECTABLE_TABS,
-} from '@/constants/navTabs';
+import { CONFIGURABLE_SLOT_COUNT, DEFAULT_NAV_TABS, NAV_DESTINATIONS, NavTabId, SELECTABLE_TABS } from '@/constants';
 import { STORAGE_KEYS } from '@/storage/keys';
 
 interface NavTabsContextType {

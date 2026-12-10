@@ -1,6 +1,6 @@
 // @/modals/SongPickerModal.tsx
 import { PAGE } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { fontStyles, modalStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import React, { useCallback, useEffect, useRef, useState } from 'react';

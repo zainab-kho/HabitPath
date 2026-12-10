@@ -5,7 +5,7 @@ import Swipeable, { SwipeableMethods } from 'react-native-gesture-handler/Reanim
 import { SharedValue } from 'react-native-reanimated';
 
 import { BUTTON_COLORS, PAGE } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { notePreview } from '@/lib/editor/noteContent';
 import { Note } from '@/types/Note';
 import ShadowBox from '@/ui/ShadowBox';

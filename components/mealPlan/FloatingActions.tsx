@@ -3,7 +3,7 @@ import React from 'react';
 import { Image, ImageSourcePropType, Pressable, View } from 'react-native';
 
 import { PAGE } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import ShadowBox from '@/ui/ShadowBox';
 
 interface FloatingActionsProps {

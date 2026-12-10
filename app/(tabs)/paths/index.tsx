@@ -1,7 +1,7 @@
 // app/(tabs)/paths/index.tsx
 import { COLORS, PAGE, PATH_COLORS, type PathColorKey } from '@/colors';
 import { getHabitStatus, isHabitActiveToday, getHabitCycleStart } from '@/utils/habitUtils';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { useHabits } from '@/hooks/useHabits';
 import { supabase } from '@/lib/supabase';

@@ -3,10 +3,8 @@
 
 export const BUTTON_COLORS = {
   Save: '#70A9FF',
-  Delete: '#ff5656',
+  Delete: '#FF5656',
   Quiet: '#F2F2F2',
-  Cancel: '#f0f0f0',
-  Disabled: '#ccc',
+  Cancel: '#F0F0F0',
+  Disabled: '#CCCCCC',
 } as const;
-
-export type ButtonColor = keyof typeof BUTTON_COLORS;

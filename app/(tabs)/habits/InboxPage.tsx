@@ -1,5 +1,5 @@
 import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE } from '@/colors';
-import { TIME_OPTIONS } from '@/constants/habits';
+import { TIME_OPTIONS } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import HabitItem from '@/components/habits/HabitItem';
 import { HabitWithStatus, useHabits } from '@/hooks/useHabits';

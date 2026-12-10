@@ -1,5 +1,5 @@
 // @/navigation/RootDrawer.tsx
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { useDrawer } from '@/navigation/DrawerContext';
 import { fontStyles } from '@/styles';
 import { useRouter } from 'expo-router';

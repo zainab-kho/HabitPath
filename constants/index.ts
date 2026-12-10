@@ -4,4 +4,5 @@
 export * from './assignments';
 export * from './habits';
 export * from './icons';
+export * from './journal';
 export * from './navTabs';

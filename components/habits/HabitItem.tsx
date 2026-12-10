@@ -6,7 +6,7 @@ import Swipeable, { SwipeableMethods } from 'react-native-gesture-handler/Reanim
 import { SharedValue } from 'react-native-reanimated';
 
 import { COLORS, HABIT_COLORS, REWARD_COLORS } from '@/colors';
-import { HABIT_ICONS, SYSTEM_ICONS } from '@/constants/icons';
+import { HABIT_ICONS, SYSTEM_ICONS } from '@/constants';
 import { fontStyles, uiStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import SwipeActionSlide from '@/ui/SwipeActionSlide';

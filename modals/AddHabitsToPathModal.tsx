@@ -1,7 +1,7 @@
 // @/modals/AddHabitsToPathModal.tsx
 import { isHabitActiveToday } from '@/utils/habitUtils';
 import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
-import { HABIT_ICONS } from '@/constants/icons';
+import { HABIT_ICONS } from '@/constants';
 import { fontStyles, uiStyles } from '@/styles';
 import { Habit } from '@/types/Habit';
 import ShadowBox from '@/ui/ShadowBox';

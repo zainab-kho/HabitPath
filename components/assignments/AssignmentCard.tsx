@@ -1,6 +1,6 @@
 // @/components/assignments/AssignmentCard.tsx
 import { ASSIGNMENT_TYPE_COLORS, BUTTON_COLORS, PAGE, PROGRESS_COLORS } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { AssignmentWithCourse } from '@/hooks/useAssignmentData';
 import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';

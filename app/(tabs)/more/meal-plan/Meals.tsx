@@ -29,7 +29,7 @@ import ShadowBox from '@/ui/ShadowBox';
 
 // constants + styles
 import { PAGE } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { fontStyles } from '@/styles';
 
 const ACCENT = PAGE.mealPlan.primary[0];

@@ -11,7 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE, REWARD_COLORS } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import ShadowBox from '@/ui/ShadowBox';
 import { fontStyles } from '@/styles';
 import { HabitWithStatus } from '@/hooks/useHabits';

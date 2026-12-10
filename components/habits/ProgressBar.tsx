@@ -1,6 +1,6 @@
 // components/habits/ProgressBar.tsx
 import { COLORS, HABIT_COLORS, REWARD_COLORS } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import ShadowBox from '@/ui/ShadowBox';
 import { useRouter } from 'expo-router';
 import React from 'react';

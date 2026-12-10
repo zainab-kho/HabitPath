@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { COLORS, MOOD_COLORS, PAGE } from '@/colors';
+import { COLORS, Mood, MOOD_COLORS, PAGE } from '@/colors';
 import { journalStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import { Modal, Pressable, Text, View } from 'react-native';
@@ -14,9 +14,9 @@ const PICKER_HEIGHT = 6 * 49 + 5 * 12;
 
 interface MoodPickerModalProps {
   visible: boolean;
-  selectedMood: keyof typeof MOOD_COLORS | null;
+  selectedMood: Mood | null;
   onClose: () => void;
-  onSelect: (mood: keyof typeof MOOD_COLORS) => void;
+  onSelect: (mood: Mood) => void;
 }
 
 export default function MoodPickerModal({ visible, selectedMood, onClose, onSelect }: MoodPickerModalProps) {
@@ -63,7 +63,7 @@ export default function MoodPickerModal({ visible, selectedMood, onClose, onSele
               }}
             >
               {Object.entries(MOOD_COLORS).map(([mood, color]) => {
-                const key = mood as keyof typeof MOOD_COLORS;
+                const key = mood as Mood;
                 const isSelected = selectedMood === key;
 
                 return (

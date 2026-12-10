@@ -16,7 +16,7 @@ import { Habit } from '@/types/Habit';
 import { HabitWithStatus } from '@/utils/habitUtils';
 import { Reward } from '@/types/Reward';
 import { parseClaimEntry } from '@/services/rewards/rewards';
-import { HABIT_ICONS, SYSTEM_ICONS } from '@/constants/icons';
+import { HABIT_ICONS, SYSTEM_ICONS } from '@/constants';
 import ShadowBox from '@/ui/ShadowBox';
 import { formatDateHeader, parseLocalDate } from '@/utils/dateUtils';
 import { lightenColor } from '@/utils';

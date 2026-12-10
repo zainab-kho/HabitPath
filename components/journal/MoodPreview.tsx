@@ -1,5 +1,5 @@
 // @/components/journal/MoodPreview.tsx
-import { MOOD_COLORS, PAGE } from '@/colors';
+import { Mood, MOOD_COLORS, PAGE } from '@/colors';
 import { fontStyles } from '@/styles';
 import { JournalEntry } from '@/types/JournalEntry';
 import ShadowBox from '@/ui/ShadowBox';
@@ -48,7 +48,7 @@ export default function MoodPreview({ entries }: MoodPreviewProps) {
   }
 
   const unique = [...moods].reverse().slice(0, 6); // reverse if you want newest first visually
-  const colors = unique.map(m => MOOD_COLORS[m as keyof typeof MOOD_COLORS]);
+  const colors = unique.map(m => MOOD_COLORS[m as Mood]);
 
   if (colors.length === 1) {
     return <View style={[styles.dayCell, { backgroundColor: colors[0] }]} />;

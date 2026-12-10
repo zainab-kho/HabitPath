@@ -1,7 +1,7 @@
 // @/styles/index.ts
 // every shared style, importable from one place: import { fontStyles } from '@/styles'
-export { formStyles } from './formStyles';
-export { fontStyles } from './fontStyles';
-export { journalStyles } from './journalStyles';
-export { modalStyles } from './modalStyles';
-export { uiStyles } from './uiStyles';
+export * from './fontStyles';
+export * from './formStyles';
+export * from './journalStyles';
+export * from './modalStyles';
+export * from './uiStyles';

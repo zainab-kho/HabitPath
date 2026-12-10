@@ -1,5 +1,5 @@
 // @/utils/habitUtils.ts
-import { WEEK_DAYS } from '@/constants/habits';
+import { WEEK_DAYS } from '@/constants';
 import { Habit } from '@/types/Habit';
 import { daysBetween, formatLocalDate, getHabitDate, getHabitDayOfWeek, getWeekDatesForDate, parseLocalDate } from '@/utils/dateUtils';
 

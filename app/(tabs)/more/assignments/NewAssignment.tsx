@@ -6,7 +6,7 @@ import { Alert, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInpu
 import { GestureHandlerRootView, ScrollView as GHScrollView } from 'react-native-gesture-handler';
 
 import { ASSIGNMENT_TYPE_COLORS, BUTTON_COLORS, COLORS, PAGE, PROGRESS_COLORS } from '@/colors';
-import { ASSIGNMENT_PROGRESS, ASSIGNMENT_TYPES } from '@/constants/assignments';
+import { ASSIGNMENT_PROGRESS, ASSIGNMENT_TYPES } from '@/constants';
 import { supabase } from '@/lib/supabase';
 import { fontStyles, uiStyles } from '@/styles';
 import { Course } from '@/types/Course';

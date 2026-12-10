@@ -6,14 +6,7 @@ import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BUTTON_COLORS, COLORS } from '@/colors';
-import {
-    CONFIGURABLE_SLOT_COUNT,
-    DEFAULT_NAV_TABS,
-    FIXED_TAB,
-    NAV_DESTINATIONS,
-    NavTabId,
-    SELECTABLE_TABS,
-} from '@/constants/navTabs';
+import { CONFIGURABLE_SLOT_COUNT, DEFAULT_NAV_TABS, FIXED_TAB, NAV_DESTINATIONS, NavTabId, SELECTABLE_TABS } from '@/constants';
 import { useNavTabs } from '@/navigation/NavTabsContext';
 import { fontStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';

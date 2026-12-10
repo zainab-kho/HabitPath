@@ -3,7 +3,7 @@ import React from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 
 import { BUTTON_COLORS, PAGE, PROGRESS_COLORS } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { fontStyles } from '@/styles';
 import { Assignment } from '@/types/Assignment';
 import { Course } from '@/types/Course';

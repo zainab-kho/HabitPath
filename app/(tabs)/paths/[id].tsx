@@ -1,6 +1,6 @@
 // app/(tabs)/paths/[id].tsx
 import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE, PATH_COLORS, REWARD_COLORS, type PathColorKey } from '@/colors';
-import { HABIT_ICONS, SYSTEM_ICONS } from '@/constants/icons';
+import { HABIT_ICONS, SYSTEM_ICONS } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { useHabits } from '@/hooks/useHabits';
 import { supabase } from '@/lib/supabase';

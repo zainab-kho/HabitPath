@@ -1,5 +1,5 @@
 import { BUTTON_COLORS, COLORS, PAGE, PRESET_COLORS, REWARD_COLORS } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { addReward, deleteRewardPhoto, getExchangeRate, updateReward, uploadRewardPhoto } from '@/services/rewards/rewards';
 import { Reward } from '@/types/Reward';
@@ -337,7 +337,7 @@ export default function NewRewardItem() {
                       backgroundColor: REWARD_COLORS.Background,
                       borderWidth: 0
                     }]}>
-                      <Text style={[fontStyles.bodyLightSmall, { textAlign: 'center' }]}>
+                      <Text style={[fontStyles.caption, { textAlign: 'center' }]}>
                         {price}
                       </Text>
                       <Image source={SYSTEM_ICONS.reward} style={{ width: 11, height: 11, tintColor: REWARD_COLORS.Points }} />

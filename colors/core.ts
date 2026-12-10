@@ -8,9 +8,9 @@ export const COLORS = {
   // the pink that goes with it: today's date, highlights, finished progress bars
   Accent: '#F682A4',
   // a strong red for things that need to stand out, like a date that isn't today
-  Secondary: '#dd2d4a',
+  Secondary: '#DD2D4A',
   // starred / favorite icons
-  Star: '#ea3434ff',
+  Star: '#EA3434',
   // faded text, like a placeholder in an empty input
   Placeholder: 'rgba(0,0,0,0.4)',
   // the soft pink behind times, like on the time wheel and in settings

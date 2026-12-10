@@ -17,8 +17,8 @@ import { migrateJournalEntries } from '@/lib/journal/migrateJournal';
 import { getCache, setCache } from '@/lib/journal/journalCacheStore';
 import { JournalEntry } from '@/types/JournalEntry';
 
-import { COLORS, MOOD_COLORS, PAGE } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { COLORS, Mood, MOOD_COLORS, PAGE } from '@/colors';
+import { SYSTEM_ICONS } from '@/constants';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import EmptyStateView from '@/ui/EmptyStateView';
 import PageContainer from '@/ui/PageContainer';
@@ -462,7 +462,7 @@ export default function JournalPage() {
             <View style={styles.searchBar}>
               <Image source={SYSTEM_ICONS.search} style={{ width: 15, height: 15, opacity: 0.5 }} />
               <TextInput
-                style={[styles.searchInput, fontStyles.bodyLightMed]}
+                style={[styles.searchInput, fontStyles.bodyLightSmall]}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 placeholder="Search entries..."
@@ -582,7 +582,7 @@ export default function JournalPage() {
                   const date = new Date(entry.date);
                   const formattedDate = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
                   const bgColor = entry.mood
-                    ? MOOD_COLORS[entry.mood as keyof typeof MOOD_COLORS]
+                    ? MOOD_COLORS[entry.mood as Mood]
                     : '#fff';
 
                   const isLong = !!entry.entry && entry.entry.length > 250;
@@ -768,7 +768,7 @@ export default function JournalPage() {
                       <Text style={styles.filterLabel}>MOODS</Text>
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                         {moodsInUse.map(mood => {
-                          const color = MOOD_COLORS[mood as keyof typeof MOOD_COLORS] ?? '#ccc';
+                          const color = MOOD_COLORS[mood as Mood] ?? '#ccc';
                           const isSelected = filterMoods.includes(mood);
                           return (
                             <Pressable key={mood} onPress={() => toggleFilterMood(mood)}>

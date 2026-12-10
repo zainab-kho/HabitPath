@@ -17,8 +17,7 @@ import Sortable from 'react-native-sortables';
 import GoalRow from '@/components/habits/GoalRow';
 import HabitSectionHeader from '@/components/habits/HabitSectionHeader';
 import { COLORS, HABIT_COLORS, PAGE } from '@/colors';
-import { emptyTimeBuckets, TIME_OPTIONS, TimeOfDay } from '@/constants/habits';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { emptyTimeBuckets, SYSTEM_ICONS, TIME_OPTIONS, TimeOfDay } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { savePermanentOrder, savePermanentTimeOfDay } from '@/hooks/useDailyHabitOverrides';
 import { HabitWithStatus, useHabits } from '@/hooks/useHabits';
@@ -387,7 +386,7 @@ export default function AllGoalsPage() {
                         <View style={styles.searchBar}>
                             <Image source={SYSTEM_ICONS.search} style={{ width: 15, height: 15, opacity: 0.5 }} />
                             <TextInput
-                                style={[styles.searchInput, fontStyles.bodyLightMed]}
+                                style={[styles.searchInput, fontStyles.caption]}
                                 value={search}
                                 onChangeText={setSearch}
                                 placeholder="Search habits..."

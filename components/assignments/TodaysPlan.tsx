@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 
 import { BUTTON_COLORS, PAGE, PROGRESS_COLORS } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { AssignmentWithCourse } from '@/hooks/useAssignmentData';
 import { fontStyles, uiStyles } from '@/styles';
 import { formatLocalDate, getTodayWeekday } from '@/utils/dateUtils';

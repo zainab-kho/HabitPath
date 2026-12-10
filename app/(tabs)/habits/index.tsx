@@ -9,7 +9,7 @@ import HabitsList from '@/components/habits/HabitsList';
 import { isHabitActiveToday } from '@/utils/habitUtils';
 import ProgressBar from '@/components/habits/ProgressBar';
 import { COLORS, PAGE } from '@/colors';
-import { SYSTEM_ICONS } from '@/constants/icons';
+import { SYSTEM_ICONS } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { useHabits, HabitWithStatus } from '@/hooks/useHabits';
 import SnoozeHabitModal from '@/modals/habits/SnoozeHabit';

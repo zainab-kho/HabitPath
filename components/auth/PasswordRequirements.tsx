@@ -15,7 +15,7 @@ export default function PasswordRequirements({ password, email }: { password: st
             {getPasswordRequirements(password, email).map(({ label, isMet }) => (
                 <Text
                     key={label}
-                    style={[fontStyles.bodyLightSmall, { color: isMet ? PAGE.auth.primary[1] : COLORS.Placeholder }]}
+                    style={[fontStyles.caption, { color: isMet ? PAGE.auth.primary[1] : COLORS.Placeholder }]}
                 >
                     {label}
                 </Text>

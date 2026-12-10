@@ -5,7 +5,7 @@ import { saveWidgetData } from '@/lib/widgetStorage';
 import { addDaysToDate, formatLocalDate } from '@/utils/dateUtils';
 
 // these two have to match targets/countdown-widget/MealPlanWidget.swift
-const WIDGET_KEY = 'mealPlan';
+export const MEAL_PLAN_WIDGET_KEY = 'mealPlan';
 const WIDGET_KIND = 'MealPlanWidget';
 
 // how many days ahead the widget gets. it shows "today" on its own each morning,
@@ -24,7 +24,7 @@ export async function syncMealPlanWidget(userId: string): Promise<void> {
 
         // the shape has to match SharedMealPlan in MealPlanWidget.swift
         saveWidgetData(
-            WIDGET_KEY,
+            MEAL_PLAN_WIDGET_KEY,
             {
                 sections,
                 entries: entries.map(entry => ({

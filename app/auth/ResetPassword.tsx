@@ -1,234 +1,194 @@
 // @/app/auth/ResetPassword.tsx
-import { BUTTON_COLORS, COLORS, PAGE } from '@/colors'
-import { useAuth } from '@/contexts/AuthContext'
-import { passwordPolicyError } from '@/utils/passwordPolicy'
-import { supabase } from '@/lib/supabase'
-import { fontStyles, uiStyles } from '@/styles'
-import { AppLinearGradient } from '@/ui/AppLinearGradient'
-import PasswordRequirements from '@/components/auth/PasswordRequirements'
+// step 2 of resetting a password: enter the emailed code, then a new password.
+// also opens from a reset link (no code needed then, the link already signed them in)
+// and from "change password" in settings
 import { useRouter } from 'expo-router'
-import { useState } from 'react'
-import ShadowBox from '@/ui/ShadowBox'
-import {
-  Alert,
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableWithoutFeedback,
-  View
-} from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import { Alert, Keyboard, Pressable, Text } from 'react-native'
+import type { TextInputInstance } from 'react-native'
+
+import { COLORS, PAGE } from '@/colors'
+import AuthButton from '@/components/auth/AuthButton'
+import AuthField from '@/components/auth/AuthField'
+import AuthScreen from '@/components/auth/AuthScreen'
+import PasswordRequirements from '@/components/auth/PasswordRequirements'
+import { useAuth } from '@/contexts/AuthContext'
+import { supabase } from '@/lib/supabase'
+import { fontStyles } from '@/styles'
+import { passwordPolicyError } from '@/utils/passwordPolicy'
+
+// how long before another code can be sent, so a few taps can't hit supabase's email limit
+const RESEND_COOLDOWN_SECONDS = 60
+// supabase codes are 6 to 10 digits, depending on the project's settings
+const CODE_PATTERN = /^\d{6,10}$/
 
 export default function ResetPassword() {
   const router = useRouter()
-  const { recoveryEmail, clearPasswordRecovery } = useAuth()
-  // code flow: we emailed a code; verify it here before setting the password.
-  // deep-link flow (no recoveryEmail): the recovery session already exists.
+  const { user, recoveryEmail, startCodeRecovery, verifyRecoveryCode, finishPasswordRecovery, cancelPasswordRecovery } = useAuth()
+
+  // code flow: a code was emailed and has to be checked here.
+  // link flow (no recoveryEmail): the link already signed them in, so there's no code
   const isCodeFlow = !!recoveryEmail
+
   const [code, setCode] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const isCodeValid = !isCodeFlow || /^\d{6,10}$/.test(code.trim())
-  const isPasswordValid = password.length > 0 && !passwordPolicyError(password)
-  const canUpdatePassword =
-    !loading && isCodeValid && isPasswordValid && password === confirmPassword
+  // a code only works once. after it's been accepted, a retry (say, the new password was
+  // turned down) has to skip straight to changing the password
+  const [codeVerified, setCodeVerified] = useState(false)
+
+  // the code was just sent from the previous screen, so resending starts locked
+  const [resendIn, setResendIn] = useState(RESEND_COOLDOWN_SECONDS)
+  useEffect(() => {
+    if (resendIn <= 0) return
+    const timer = setTimeout(() => setResendIn(seconds => seconds - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [resendIn])
+
+  const passwordRef = useRef<TextInputInstance>(null)
+  const confirmRef = useRef<TextInputInstance>(null)
+
+  const needsCode = isCodeFlow && !codeVerified
+
+  // used to turn down a new password made from their own email name
+  const email = recoveryEmail ?? user?.email ?? undefined
+
+  // the error to show, or null if everything's filled in properly
+  const validate = (): string | null => {
+    if (needsCode && !CODE_PATTERN.test(code.trim())) return 'Please enter the code from your email.'
+    if (!password) return 'Please enter a new password.'
+    const policyError = passwordPolicyError(password, email)
+    if (policyError) return policyError
+    if (password !== confirmPassword) return 'Passwords do not match.'
+    return null
+  }
 
   const handleUpdatePassword = async () => {
-    if (isCodeFlow && !isCodeValid) {
-      Alert.alert('Error', 'Please enter the code from your email')
-      return
-    }
-    if (!password) {
-      Alert.alert('Error', 'Please enter a new password')
-      return
-    }
-    const policyError = passwordPolicyError(password)
-    if (policyError) {
-      Alert.alert('Error', policyError)
-      return
-    }
-    if (password !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match')
+    if (loading) return
+    const problem = validate()
+    if (problem) {
+      Alert.alert('Error', problem)
       return
     }
 
+    Keyboard.dismiss()
     setLoading(true)
     try {
-      if (isCodeFlow) {
-        const { error: otpError } = await supabase.auth.verifyOtp({
-          email: recoveryEmail!,
-          token: code.trim(),
-          type: 'recovery',
-        })
-        if (otpError) {
-          Alert.alert('Error', 'That code didn’t work. Check it and try again — codes expire after a while.')
+      if (needsCode) {
+        try {
+          await verifyRecoveryCode(code.trim())
+          setCodeVerified(true)
+        } catch {
+          Alert.alert('Error', "That code didn't work. Check it and try again, or send a new one. Codes expire after a while.")
           return
         }
       }
+
       const { error } = await supabase.auth.updateUser({ password })
       if (error) throw error
-      clearPasswordRecovery()
-      Alert.alert('Success', 'Your password has been updated.', [
+
+      await finishPasswordRecovery()
+      Alert.alert('Password updated', 'Your password has been changed, and any other devices have been signed out.', [
         { text: 'OK', onPress: () => router.replace('/') },
       ])
     } catch (error: any) {
-      Alert.alert('Error', error.message)
+      Alert.alert('Error', error?.message ?? 'Something went wrong. Please try again.')
     } finally {
       setLoading(false)
     }
   }
 
-  const handleCancel = () => {
-    clearPasswordRecovery()
+  const handleResend = async () => {
+    if (!recoveryEmail || resendIn > 0) return
+    setResendIn(RESEND_COOLDOWN_SECONDS)
+    try {
+      await startCodeRecovery(recoveryEmail)
+      setCode('')
+      Alert.alert('Code sent', `A new code is on its way to ${recoveryEmail}.`)
+    } catch (error: any) {
+      Alert.alert('Error', error?.message ?? 'Could not send a new code. Please try again.')
+    }
+  }
+
+  const handleCancel = async () => {
+    await cancelPasswordRecovery()
     router.replace('/')
   }
 
   return (
-    <AppLinearGradient variant="auth.background">
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? -150 : 0}
-      >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-          <ScrollView
-            contentContainerStyle={{
-              flexGrow: 1,
-              justifyContent: 'center',
-              paddingHorizontal: 20,
-              paddingVertical: 40,
-            }}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
+    <AuthScreen
+      title="New Password"
+      subtitle={needsCode
+        ? `Enter the code we emailed to ${recoveryEmail}, then choose a new password`
+        : 'Choose a new password for your account'}
+      footerPrompt="Changed your mind?"
+      footerLinkLabel="Cancel"
+      onFooterLinkPress={handleCancel}
+    >
+      {needsCode && (
+        <>
+          <AuthField
+            label="CODE"
+            placeholder="12345678"
+            value={code}
+            // digits only, so a pasted code with spaces still works
+            onChangeText={text => setCode(text.replace(/\D/g, ''))}
+            keyboardType="number-pad"
+            // lets ios offer the code straight from the email
+            autoComplete="one-time-code"
+            textContentType="oneTimeCode"
+            maxLength={10}
+            style={{ textAlign: 'center', letterSpacing: 6 }}
+            tight
+          />
+          <Pressable
+            onPress={handleResend}
+            disabled={resendIn > 0}
+            style={({ pressed }) => ({ alignSelf: 'flex-end', marginTop: 8, marginBottom: 15, opacity: pressed ? 0.6 : 1 })}
           >
-            <View style={{
-              backgroundColor: '#fff',
-              borderWidth: 1,
-              borderColor: '#000',
-              borderRadius: 20,
-              padding: 30,
-            }}>
-              <View style={{ marginBottom: 25, alignItems: 'center' }}>
-                <Text style={[fontStyles.h1, { marginBottom: 8 }]}>
-                  New Password
-                </Text>
-                <Text style={[fontStyles.body, {
-                  color: 'rgba(0,0,0,0.6)',
-                }]}>
-                  {isCodeFlow
-                    ? `Enter the code we emailed to ${recoveryEmail}, then choose a new password`
-                    : 'Choose a new password for your account'}
-                </Text>
-              </View>
+            <Text style={[fontStyles.bodyLightSmall, { color: resendIn > 0 ? COLORS.Placeholder : PAGE.auth.primary[1] }]}>
+              {resendIn > 0 ? `Send a new code in ${resendIn}s` : 'Send a new code'}
+            </Text>
+          </Pressable>
+        </>
+      )}
 
-              {isCodeFlow && (
-                <View style={{ gap: 10 }}>
-                  <Text style={fontStyles.label}>CODE</Text>
-                  <TextInput
-                    style={[uiStyles.inputField, {
-                      borderColor: PAGE.auth.primary[1],
-                      marginBottom: 15,
-                      textAlign: 'center',
-                      letterSpacing: 6,
-                    }]}
-                    placeholder="00000000"
-                    placeholderTextColor={COLORS.Placeholder}
-                    value={code}
-                    onChangeText={setCode}
-                    keyboardType="number-pad"
-                    maxLength={10}
-                    returnKeyType="next"
-                  />
-                </View>
-              )}
+      <AuthField
+        ref={passwordRef}
+        label="NEW PASSWORD"
+        placeholder="Password"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="new-password"
+        textContentType="newPassword"
+        returnKeyType="next"
+        onSubmitEditing={() => confirmRef.current?.focus()}
+        submitBehavior="submit"
+        tight
+      />
+      <PasswordRequirements password={password} email={email} />
 
-              <View style={{ gap: 10 }}>
-                <Text style={fontStyles.label}>NEW PASSWORD</Text>
-                <TextInput
-                  style={[uiStyles.inputField, {
-                    borderColor: PAGE.auth.primary[1],
-                    marginBottom: 0,
-                  }]}
-                  placeholder="8+ characters, a letter & a number"
-                  placeholderTextColor={COLORS.Placeholder}
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry
-                  returnKeyType="next"
-                />
-              </View>
-              <PasswordRequirements password={password} />
+      <AuthField
+        ref={confirmRef}
+        label="CONFIRM PASSWORD"
+        placeholder="Re-enter your password"
+        value={confirmPassword}
+        onChangeText={setConfirmPassword}
+        secureTextEntry
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="new-password"
+        textContentType="newPassword"
+        returnKeyType="done"
+        onSubmitEditing={handleUpdatePassword}
+      />
 
-              <View style={{ gap: 10 }}>
-                <Text style={fontStyles.label}>CONFIRM PASSWORD</Text>
-                <TextInput
-                  style={[uiStyles.inputField, {
-                    borderColor: PAGE.auth.primary[1],
-                    marginBottom: 15,
-                  }]}
-                  placeholder="Re-enter your password"
-                  placeholderTextColor={COLORS.Placeholder}
-                  value={confirmPassword}
-                  onChangeText={setConfirmPassword}
-                  secureTextEntry
-                  returnKeyType="done"
-                  onSubmitEditing={handleUpdatePassword}
-                />
-              </View>
-
-              <ShadowBox
-                contentBackgroundColor={canUpdatePassword ? PAGE.auth.primary[0] : BUTTON_COLORS.Disabled}
-                style={{ width: '100%', marginTop: 8, marginBottom: 20 }}
-              >
-                <Pressable
-                  onPress={handleUpdatePassword}
-                  disabled={!canUpdatePassword}
-                  style={({ pressed }) => [
-                    { alignItems: 'center', paddingVertical: 8 },
-                    pressed && canUpdatePassword && { opacity: 0.8 },
-                  ]}
-                >
-                  <Text style={fontStyles.body}>
-                    {loading ? 'Updating...' : 'Update Password'}
-                  </Text>
-                </Pressable>
-              </ShadowBox>
-
-              <View style={{
-                paddingTop: 20,
-                borderTopWidth: 1,
-                borderTopColor: 'rgba(0,0,0,0.1)',
-              }}>
-                <Text style={[fontStyles.bodyLight, {
-                  color: 'rgba(0,0,0,0.6)',
-                  textAlign: 'center',
-                }]}>
-                  Remembered your password?
-                </Text>
-                <Pressable
-                  onPress={handleCancel}
-                  style={({ pressed }) => ({
-                    paddingVertical: 8,
-                    opacity: pressed ? 0.6 : 1,
-                  })}
-                >
-                  <Text style={[fontStyles.body, {
-                    color: PAGE.auth.primary[1],
-                    textAlign: 'center',
-                  }]}>
-                    Sign In
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
-          </ScrollView>
-        </TouchableWithoutFeedback>
-      </KeyboardAvoidingView>
-    </AppLinearGradient>
+      <AuthButton label="Update Password" loadingLabel="Updating..." loading={loading} onPress={handleUpdatePassword} />
+    </AuthScreen>
   )
 }

@@ -16,6 +16,7 @@ export const STORAGE_KEYS = {
 
   USER_SETTINGS: '@user_settings',
   USER_DAY_OF_WEEK_CHOICE: '@user_day_of_week_choice',
+  // for the first-launch tutorial (not built yet)
   ONBOARDING_COMPLETE: '@onboarding_complete',
 
   // countdowns with reminders — read by the notification scheduler on every habit sync
@@ -24,7 +25,6 @@ export const STORAGE_KEYS = {
   // which meal sections (breakfast, lunch...) show on the meal plan
   MEAL_PLAN_SECTIONS: '@meal_plan_sections',
 
-  REWARDS: '@rewards',
   REDEEMED_POINTS: '@redeemed_points',
   EXCHANGE_RATE: '@exchange_rate',
 
@@ -34,3 +34,20 @@ export const STORAGE_KEYS = {
 
 // increment this whenever old cached data needs to be force-wiped across all devices
 export const CURRENT_CACHE_VERSION = '2';
+
+// everything saved on the phone for the signed-in person. wiped on sign out.
+// when you add a key above, decide if it belongs here: anything tied to the
+// account goes in, layout preferences for this phone stay out
+export const USER_CACHE_KEYS = [
+  STORAGE_KEYS.RESET_TIME,
+  STORAGE_KEYS.HABITS_CACHE,
+  STORAGE_KEYS.HABITS_DIRTY,
+  STORAGE_KEYS.TOGGLE_STATE,
+  STORAGE_KEYS.JOURNAL_CACHE,
+  STORAGE_KEYS.JOURNAL_DIRTY,
+  STORAGE_KEYS.USER_SETTINGS,
+  STORAGE_KEYS.USER_DAY_OF_WEEK_CHOICE,
+  STORAGE_KEYS.TOTAL_POINTS,
+  STORAGE_KEYS.REDEEMED_POINTS,
+  STORAGE_KEYS.EXCHANGE_RATE,
+]

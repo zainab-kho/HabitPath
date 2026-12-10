@@ -38,3 +38,14 @@ export function saveWidgetData(key: string, data: unknown, widgetKind: string): 
     widgetStorage.set(key, JSON.stringify(data));
     reloadWidget?.(widgetKind);
 }
+
+// on sign out: wipes everything the widgets show, so they stop showing the previous
+// person's countdowns and meals. the keys are the ones the sync files save under
+export function clearWidgetData(keys: string[]): void {
+    const widgetStorage = getWidgetStorage();
+    if (!widgetStorage) return;
+
+    // ExtensionStorage removes a key when it's given an empty value
+    for (const key of keys) (widgetStorage.set as (key: string, value?: string) => void)(key, undefined);
+    reloadWidget?.();
+}

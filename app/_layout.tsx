@@ -18,17 +18,19 @@ function RootLayoutNav() {
   const segments = useSegments();
   const router = useRouter();
 
-  // handle auth-based routing
+  // sends people to the right place for whether they're signed in
   useEffect(() => {
     if (loading) return;
 
     const inAuthGroup = segments[0] === 'auth';
-    // the deep-link reset route is public — don't bounce to login before the
-    // recovery session (set asynchronously from the URL tokens) is established
+    // the reset link's screen. it has to stay reachable while signed out, because the
+    // link signs them in a moment after the screen opens
     const inRecoveryRoute = segments[0] === 'reset-password';
+    const onResetScreen = (segments as string[])[1] === 'ResetPassword' || inRecoveryRoute;
 
+    // mid-reset: stay on the reset screen until the password is changed or the reset is cancelled
     if (isPasswordRecovery) {
-      router.replace('/auth/ResetPassword');
+      if (!onResetScreen) router.replace('/auth/ResetPassword');
       return;
     }
 
@@ -39,7 +41,7 @@ function RootLayoutNav() {
     }
   }, [user, loading, segments, isPasswordRecovery]);
 
-  // show loading screen while checking auth
+  // blank until the saved session has been checked, so the sign-in screen doesn't flash
   if (loading) {
     return <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }} />;
   }

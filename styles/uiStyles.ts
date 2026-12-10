@@ -9,7 +9,7 @@ export const uiStyles = StyleSheet.create({
         borderWidth: 1,
         borderRadius: 12,
         padding: 15,
-        fontFamily: 'bodySmall',
+        fontFamily: 'apercu_med',
     },
     // a small rounded tag with an icon and a bit of text. give it a background and border color
     badge: {

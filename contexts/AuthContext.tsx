@@ -1,16 +1,68 @@
 // @/contexts/AuthContext.tsx
-import { lockThisDevice } from '@/lib/crypto/journalVault'
-import { supabase } from '@/lib/supabase'
-import { CURRENT_CACHE_VERSION, STORAGE_KEYS } from '@/storage/keys'
-import { setWeekStartDay } from '@/utils/dateUtils'
+// who's signed in, and everything that signs people in, out, or resets their password.
+// every screen reads the current user from here with useAuth()
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { User } from '@supabase/supabase-js'
 import * as Linking from 'expo-linking'
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Alert } from 'react-native'
 
-// Supabase returns auth tokens in the URL fragment (#...), and errors in the query
-// string — collect params from both so we can start the recovery session.
+import { COUNTDOWN_WIDGET_KEY } from '@/lib/countdown/widgetSync'
+import { lockThisDevice } from '@/lib/crypto/journalVault'
+import { MEAL_PLAN_WIDGET_KEY } from '@/lib/mealPlan/mealPlanWidgetSync'
+import { clearAllReminders } from '@/lib/notifications'
+import { supabase } from '@/lib/supabase'
+import { clearWidgetData } from '@/lib/widgetStorage'
+import { CURRENT_CACHE_VERSION, STORAGE_KEYS, USER_CACHE_KEYS } from '@/storage/keys'
+import { setWeekStartDay } from '@/utils/dateUtils'
+
+/* ============================================================================
+   TYPES
+============================================================================ */
+
+interface AuthContextType {
+  user: User | null
+  // true until the saved session has been checked on launch
+  loading: boolean
+  // true while someone is resetting their password. the root layout keeps them on the reset screen
+  isPasswordRecovery: boolean
+  // the email a reset code was sent to. the reset screen shows a code field when this is set
+  recoveryEmail: string | null
+  startCodeRecovery: (email: string) => Promise<void>
+  // the code from the email checks out: this signs them in so the password can be changed
+  verifyRecoveryCode: (code: string) => Promise<void>
+  // the password was changed: signs out every other device and leaves reset mode
+  finishPasswordRecovery: () => Promise<void>
+  // gave up on the reset: leaves reset mode, and signs out if the reset was what signed them in
+  cancelPasswordRecovery: () => Promise<void>
+  // resolves with whether the account still needs its email confirmed before signing in
+  signUp: (email: string, password: string) => Promise<{ needsEmailConfirmation: boolean }>
+  signIn: (email: string, password: string) => Promise<void>
+  signOut: () => Promise<void>
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined)
+
+/* ============================================================================
+   HELPERS
+============================================================================ */
+
+// wipes data saved by old versions of the app, once per CURRENT_CACHE_VERSION.
+// bump that number in storage/keys.ts to force another wipe
+async function runCacheMigration() {
+  const stored = await AsyncStorage.getItem(STORAGE_KEYS.CACHE_VERSION)
+  if (stored === CURRENT_CACHE_VERSION) return
+
+  await AsyncStorage.multiRemove([
+    ...USER_CACHE_KEYS,
+    STORAGE_KEYS.ONBOARDING_COMPLETE,
+    // keys from before the @ naming
+    'resetTime', 'habits', 'habitProgress', 'todayProgress', 'journal_entries',
+  ])
+  await AsyncStorage.setItem(STORAGE_KEYS.CACHE_VERSION, CURRENT_CACHE_VERSION)
+}
+
+// reset links put their tokens after # and errors after ?. this reads both
 function paramsFromUrl(url: string): Record<string, string> {
   const out: Record<string, string> = {}
   const hashIndex = url.indexOf('#')
@@ -20,7 +72,7 @@ function paramsFromUrl(url: string): Record<string, string> {
     for (const pair of segment.split('&')) {
       if (!pair) continue
       const [k, v] = pair.split('=')
-      // '+' means space in query encoding (Supabase encodes error messages this way)
+      // '+' means a space in the query part (supabase writes error messages that way)
       if (k) out[decodeURIComponent(k)] = decodeURIComponent((v ?? '').replace(/\+/g, ' '))
     }
   }
@@ -29,51 +81,25 @@ function paramsFromUrl(url: string): Record<string, string> {
   return out
 }
 
-interface AuthContextType {
-  user: User | null
-  loading: boolean
-  isPasswordRecovery: boolean
-  // set during the code reset flow; the ResetPassword screen shows a code
-  // field when this is present
-  recoveryEmail: string | null
-  startCodeRecovery: (email: string) => Promise<void>
-  clearPasswordRecovery: () => void
-  signUp: (email: string, password: string) => Promise<void>
-  signIn: (email: string, password: string) => Promise<void>
-  signOut: () => Promise<void>
+// the screen a link opens, like "reset-password" in habitpath://reset-password#...
+function routeOfUrl(url: string): string {
+  const afterScheme = url.includes('://') ? url.split('://')[1] : url
+  return afterScheme.split(/[?#]/)[0].replace(/^\/+|\/+$/g, '')
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined)
-
-// **LOG one-time migration: wipes stale AsyncStorage from old app versions
-// bump CURRENT_CACHE_VERSION in storage/keys.ts whenever you need to force a re-wipe
-const runCacheMigration = async () => {
-  const stored = await AsyncStorage.getItem(STORAGE_KEYS.CACHE_VERSION)
-  // **LOG
-  console.log('[**LOG migration] stored cache version:', stored, '| required:', CURRENT_CACHE_VERSION)
-
-  if (stored === CURRENT_CACHE_VERSION) return
-
-  console.log('[**LOG migration] stale cache detected — wiping all AsyncStorage keys')
-  await AsyncStorage.multiRemove([
-    STORAGE_KEYS.RESET_TIME,
-    STORAGE_KEYS.TOTAL_POINTS,
-    STORAGE_KEYS.HABITS_CACHE,
-    STORAGE_KEYS.HABITS_DIRTY,
-    STORAGE_KEYS.TOGGLE_STATE,
-    STORAGE_KEYS.JOURNAL_CACHE,
-    STORAGE_KEYS.JOURNAL_DIRTY,
-    STORAGE_KEYS.USER_SETTINGS,
-    STORAGE_KEYS.ONBOARDING_COMPLETE,
-    STORAGE_KEYS.REWARDS,
-    STORAGE_KEYS.REDEEMED_POINTS,
-    STORAGE_KEYS.EXCHANGE_RATE,
-    // legacy keys from before @-prefix convention
-    'resetTime', 'habits', 'habitProgress', 'todayProgress', 'journal_entries',
-  ])
-  await AsyncStorage.setItem(STORAGE_KEYS.CACHE_VERSION, CURRENT_CACHE_VERSION)
-  console.log('[**LOG migration] done — cache version set to', CURRENT_CACHE_VERSION)
+// which account a sign-in token belongs to, read from the token itself (no network)
+function accountIdOfToken(accessToken: string): string | null {
+  try {
+    const payload = accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    return JSON.parse(atob(payload.padEnd(Math.ceil(payload.length / 4) * 4, '='))).sub ?? null
+  } catch {
+    return null
+  }
 }
+
+/* ============================================================================
+   PROVIDER
+============================================================================ */
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null)
@@ -81,75 +107,78 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false)
   const [recoveryEmail, setRecoveryEmail] = useState<string | null>(null)
 
-  // code reset flow: email the code, then flip into recovery mode — the root
-  // layout routes to the ResetPassword screen, which collects the code + new password.
-  const startCodeRecoveryHandler = async (email: string) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email)
-    if (error) throw error
-    setRecoveryEmail(email)
-    setIsPasswordRecovery(true)
-  }
+  // the signed-in user, readable inside callbacks without making them change every render
+  const userRef = useRef<User | null>(null)
+  userRef.current = user
+  // whether they were already signed in before the reset started (the "change password"
+  // button in settings). if not, the reset is what signed them in, so cancelling signs them out
+  const recoveryStartedSignedIn = useRef(false)
 
-  // week-start day drives all week math (weekly goals, temp moves, heat maps).
-  // It must load with the session — previously only the Settings page loaded it,
-  // so a fresh install/login computed Sunday-based weeks until Settings was opened,
-  // breaking week-keyed data like "moved this week" days.
-  useEffect(() => {
-    if (!user) return
-    ;(async () => {
-      try {
-        const { data } = await supabase
-          .from('user_settings')
-          .select('week_start_day')
-          .eq('user_id', user.id)
-          .single()
-        if (data?.week_start_day) {
-          setWeekStartDay(data.week_start_day)
-          await AsyncStorage.setItem(STORAGE_KEYS.USER_DAY_OF_WEEK_CHOICE, data.week_start_day)
-        }
-      } catch {}
-    })()
-  }, [user])
-
-  useEffect(() => {
-    // run one-time cache migration before checking session
-    runCacheMigration().then(() => {
-      // check if user is already logged in
-      supabase.auth.getSession().then(({ data: { session } }) => {
-        // **LOG
-        console.log('[**LOG auth] restored session for user:', session?.user?.email ?? 'none')
-        setUser(session?.user ?? null)
-        setLoading(false)
-      })
-    })
-
-    // listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setUser(session?.user ?? null)
-        if (event === 'PASSWORD_RECOVERY') {
-          setIsPasswordRecovery(true)
-        }
-      }
+  // supabase hands over a fresh user object every hour when it refreshes the session.
+  // only swap it in when something actually changed, so the whole app doesn't re-render for nothing
+  const applyUser = useCallback((next: User | null) => {
+    setUser(prev =>
+      prev?.id === next?.id && prev?.updated_at === next?.updated_at && prev?.email === next?.email ? prev : next
     )
-
-    return () => subscription.unsubscribe()
   }, [])
 
-  // Handle password-reset deep links (habitpath://reset-password#access_token=...&type=recovery).
-  // detectSessionInUrl is off for React Native, so we parse the tokens ourselves, start the
-  // recovery session, and flip into recovery mode (which routes to the ResetPassword screen).
+  /* ─── session ────────────────────────────────────────────────────────────── */
+
   useEffect(() => {
-    // Safari's "Open HabitPath?" flow often makes the user tap the email link twice,
-    // so the app can receive BOTH a valid token delivery and an "otp expired" error
-    // for the same reset. Once recovery is established, ignore the stray error.
+    runCacheMigration()
+      .catch(err => console.error('[auth] cache migration failed:', err))
+      .then(() => supabase.auth.getSession())
+      .then(({ data: { session } }) => applyUser(session?.user ?? null))
+      .finally(() => setLoading(false))
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      applyUser(session?.user ?? null)
+      if (event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true)
+    })
+    return () => subscription.unsubscribe()
+  }, [applyUser])
+
+  // the week-start day drives every week calculation, so it loads as soon as someone signs in,
+  // not only when settings is opened. keyed on the id, so hourly session refreshes don't refetch it
+  const userId = user?.id
+  useEffect(() => {
+    if (!userId) return
+    supabase
+      .from('user_settings')
+      .select('week_start_day')
+      .eq('user_id', userId)
+      .maybeSingle()
+      .then(async ({ data }) => {
+        if (!data?.week_start_day) return
+        setWeekStartDay(data.week_start_day)
+        await AsyncStorage.setItem(STORAGE_KEYS.USER_DAY_OF_WEEK_CHOICE, data.week_start_day)
+      })
+  }, [userId])
+
+  /* ─── reset links ────────────────────────────────────────────────────────── */
+
+  // reset emails can link straight into the app (habitpath://reset-password#access_token=...).
+  // supabase can't read links on react native, so the tokens are read here
+  useEffect(() => {
+    // safari's "open in habitpath?" prompt often makes people tap the email link twice, so the
+    // app can get a working link and then an "expired" error for the same reset. ignore the error then
     let recovered = false
 
     const handleUrl = async (url: string | null) => {
-      if (!url) return
+      if (!url || routeOfUrl(url) !== 'reset-password') return
       const params = paramsFromUrl(url)
 
       if (params.type === 'recovery' && params.access_token && params.refresh_token) {
+        // a link for some other account can't swap out whoever is signed in. without this,
+        // a shared link could quietly sign someone into a stranger's account. the session is read
+        // straight from storage, since a link that opens the app can arrive before it has loaded
+        const { data: { session: current } } = await supabase.auth.getSession()
+        const signedInId = current?.user?.id
+        if (signedInId && accountIdOfToken(params.access_token) !== signedInId) {
+          Alert.alert('Reset link problem', 'This reset link is for a different account. Sign out first, then open it again.')
+          return
+        }
+
         const { error } = await supabase.auth.setSession({
           access_token: params.access_token,
           refresh_token: params.refresh_token,
@@ -159,90 +188,120 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           return
         }
         recovered = true
+        recoveryStartedSignedIn.current = !!signedInId
+        setRecoveryEmail(null)
         setIsPasswordRecovery(true)
         return
       }
 
-      // an expired/used link comes back with an error instead of tokens
+      // an expired or already-used link comes back with an error instead of tokens
       if (!recovered && (params.error_description || params.error)) {
-        Alert.alert('Reset link problem', params.error_description || 'This link is invalid or has expired. Please request a new one.')
+        Alert.alert('Reset link problem', 'This link is invalid or has expired. Please request a new one.')
       }
     }
 
-    // cold start (app opened by the link) + warm (app already running)
+    // the link can open the app from scratch, or arrive while it's already running
     Linking.getInitialURL().then(handleUrl)
     const sub = Linking.addEventListener('url', ({ url }) => handleUrl(url))
     return () => sub.remove()
   }, [])
 
-  const signUpHandler = async (email: string, password: string) => {
+  /* ─── password reset ─────────────────────────────────────────────────────── */
+
+  const startCodeRecovery = useCallback(async (email: string) => {
+    // supabase answers the same way whether or not the email has an account,
+    // so this can't be used to find out who has signed up
+    const { error } = await supabase.auth.resetPasswordForEmail(email)
+    if (error) throw error
+    recoveryStartedSignedIn.current = !!userRef.current
+    setRecoveryEmail(email)
+    setIsPasswordRecovery(true)
+  }, [])
+
+  const verifyRecoveryCode = useCallback(async (code: string) => {
+    if (!recoveryEmail) throw new Error('No reset in progress.')
+    const { error } = await supabase.auth.verifyOtp({ email: recoveryEmail, token: code, type: 'recovery' })
+    if (error) throw error
+  }, [recoveryEmail])
+
+  const leaveRecovery = useCallback(() => {
+    setIsPasswordRecovery(false)
+    setRecoveryEmail(null)
+    recoveryStartedSignedIn.current = false
+  }, [])
+
+  const finishPasswordRecovery = useCallback(async () => {
+    // anyone else still signed in to this account (an old phone, or whoever made the reset
+    // necessary) gets signed out. this device stays signed in
+    const { error } = await supabase.auth.signOut({ scope: 'others' })
+    if (error) console.error('[auth] could not sign out other devices:', error.message)
+    leaveRecovery()
+  }, [leaveRecovery])
+
+  const cancelPasswordRecovery = useCallback(async () => {
+    // a reset that signed them in shouldn't leave them signed in without a new password
+    if (!recoveryStartedSignedIn.current && userRef.current) {
+      await supabase.auth.signOut({ scope: 'local' })
+    }
+    leaveRecovery()
+  }, [leaveRecovery])
+
+  /* ─── sign up / in / out ─────────────────────────────────────────────────── */
+
+  const signUp = useCallback(async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signUp({ email, password })
     if (error) throw error
-    setUser(data.user)
-  }
+    // with email confirmation on, there's no session until they tap the link in the email.
+    // otherwise they're signed in straight away, and onAuthStateChange takes it from there
+    return { needsEmailConfirmation: !data.session }
+  }, [])
 
-  const signInHandler = async (email: string, password: string) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+  const signIn = useCallback(async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) throw error
-    // **LOG
-    console.log('[**LOG auth] signed in as:', data.user?.email)
-    setUser(data.user)
-  }
+  }, [])
 
-  const signOutHandler = async () => {
-    // **LOG
-    console.log('[**LOG auth] signing out — clearing AsyncStorage cache keys')
-    await AsyncStorage.multiRemove([
-      STORAGE_KEYS.RESET_TIME,
-      STORAGE_KEYS.HABITS_CACHE,
-      STORAGE_KEYS.HABITS_DIRTY,
-      STORAGE_KEYS.TOGGLE_STATE,
-      STORAGE_KEYS.JOURNAL_CACHE,
-      STORAGE_KEYS.JOURNAL_DIRTY,
-      STORAGE_KEYS.USER_SETTINGS,
-      STORAGE_KEYS.TOTAL_POINTS,
-      STORAGE_KEYS.REDEEMED_POINTS,
-      STORAGE_KEYS.EXCHANGE_RATE,
-    ])
-    // lock the encrypted journal on this device: clear the master key from the
-    // keychain so signing back in requires the passphrase again
-    if (user?.id) {
-      try { await lockThisDevice(user.id) } catch (err) {
-        console.error('[auth] failed to lock journal on sign-out:', err)
-      }
+  const signOut = useCallback(async () => {
+    const signedOutUserId = userRef.current?.id
+
+    // clear what this phone knows about them first, so nothing is left behind even if the
+    // network call below fails: cached data, reminders, and what the widgets show
+    await AsyncStorage.multiRemove(USER_CACHE_KEYS)
+    await clearAllReminders().catch(err => console.error('[auth] could not clear reminders:', err))
+    clearWidgetData([COUNTDOWN_WIDGET_KEY, MEAL_PLAN_WIDGET_KEY])
+
+    // lock the encrypted journal, so signing back in asks for the passphrase again
+    if (signedOutUserId) {
+      await lockThisDevice(signedOutUserId).catch(err => console.error('[auth] could not lock the journal:', err))
     }
-    const { error } = await supabase.auth.signOut()
-    if (error) throw error
-    setUser(null)
-  }
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        loading,
-        isPasswordRecovery,
-        recoveryEmail,
-        startCodeRecovery: startCodeRecoveryHandler,
-        clearPasswordRecovery: () => {
-          setIsPasswordRecovery(false)
-          setRecoveryEmail(null)
-        },
-        signUp: signUpHandler,
-        signIn: signInHandler,
-        signOut: signOutHandler,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  )
+    // signs out this phone only. other devices stay signed in
+    const { error } = await supabase.auth.signOut({ scope: 'local' })
+    if (error) throw error
+  }, [])
+
+  const value = useMemo<AuthContextType>(() => ({
+    user,
+    loading,
+    isPasswordRecovery,
+    recoveryEmail,
+    startCodeRecovery,
+    verifyRecoveryCode,
+    finishPasswordRecovery,
+    cancelPasswordRecovery,
+    signUp,
+    signIn,
+    signOut,
+  }), [
+    user, loading, isPasswordRecovery, recoveryEmail, startCodeRecovery, verifyRecoveryCode,
+    finishPasswordRecovery, cancelPasswordRecovery, signUp, signIn, signOut,
+  ])
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
-// custom hook to use auth context
 export const useAuth = () => {
   const context = useContext(AuthContext)
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
+  if (!context) throw new Error('useAuth must be used within an AuthProvider')
   return context
 }

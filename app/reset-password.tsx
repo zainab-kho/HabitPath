@@ -1,7 +1,7 @@
-// Deep-link target for Supabase password-reset emails (habitpath://reset-password).
-// Renders the ResetPassword screen; AuthContext's deep-link handler establishes the
-// recovery session from the URL tokens, and the router also steers here via
-// isPasswordRecovery.
+// @/app/reset-password.tsx
+// where reset links from the email land (habitpath://reset-password#...).
+// AuthContext reads the link and signs them in for the reset; this just shows the same
+// reset screen as the code flow
 import ResetPasswordScreen from './auth/ResetPassword'
 
 export default function ResetPasswordRoute() {

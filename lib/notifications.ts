@@ -360,3 +360,14 @@ export async function syncCountdownReminders(countdowns: Countdown[], userId: st
         await resyncRemindersForUser(userId);
     }
 }
+
+// on sign out: cancels every reminder this app scheduled and forgets the habits and
+// countdowns they were built from, so the next person to sign in doesn't get them.
+// waits for any sync already running, so it can't reschedule them right after
+export async function clearAllReminders(): Promise<void> {
+    lastHabitSync = null;
+    await syncQueue;
+    await AsyncStorage.removeItem(STORAGE_KEYS.COUNTDOWNS_CACHE);
+    if (!isSupported) return;
+    await Notifications.cancelAllScheduledNotificationsAsync();
+}

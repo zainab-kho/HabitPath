@@ -6,7 +6,7 @@ import { saveWidgetData } from '@/lib/widgetStorage';
 import { Countdown } from '@/types/Countdown';
 
 // these two have to match the swift side (CountdownData.swift and CountdownWidget.swift)
-const WIDGET_KEY = 'countdowns';
+export const COUNTDOWN_WIDGET_KEY = 'countdowns';
 const WIDGET_KIND = 'CountdownWidget';
 
 // saves the whole list where the widget can read it
@@ -22,7 +22,7 @@ function syncWidget(countdowns: Countdown[]) {
         showProgress: countdown.showProgress,
     }));
 
-    saveWidgetData(WIDGET_KEY, shared, WIDGET_KIND);
+    saveWidgetData(COUNTDOWN_WIDGET_KEY, shared, WIDGET_KIND);
 }
 
 // call this with the full list whenever countdowns load or change.

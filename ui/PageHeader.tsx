@@ -5,6 +5,10 @@ import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native'
 
 import { SYSTEM_ICONS } from '@/constants';
 import { fontStyles } from '@/styles';
+import { OPACITY, withOpacity } from '@/colors';
+
+// the right-hand icons sit a little behind the title
+const SECONDARY_ICON = withOpacity('#000000', OPACITY.Secondary);
 
 interface PageHeaderProps {
   title: string;
@@ -72,7 +76,7 @@ export default function PageHeader({
             <Image
               source={rightIcon}
               style={{ width: 20, height: 20 }}
-              tintColor="rgba(0,0,0,0.7)"
+              tintColor={SECONDARY_ICON}
             />
           </Pressable>
         )}
@@ -85,7 +89,7 @@ export default function PageHeader({
             <Image
               source={SYSTEM_ICONS.more}
               style={{ width: 20, height: 20 }}
-              tintColor="rgba(0,0,0,0.7)"
+              tintColor={SECONDARY_ICON}
             />
           </Pressable>
         )}

@@ -4,7 +4,7 @@
 import React from 'react';
 import { Pressable, Text } from 'react-native';
 
-import { BUTTON_COLORS, PAGE } from '@/colors';
+import { BUTTON_COLORS, OPACITY, PAGE } from '@/colors';
 import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 
@@ -28,7 +28,7 @@ export default function AuthButton({ label, loadingLabel, loading, onPress, colo
                 disabled={loading}
                 style={({ pressed }) => [
                     { alignItems: 'center', paddingVertical: 8 },
-                    pressed && !loading && { opacity: 0.8 },
+                    pressed && !loading && { opacity: OPACITY.Pressed },
                 ]}
             >
                 <Text style={fontStyles.body}>{loading ? loadingLabel : label}</Text>

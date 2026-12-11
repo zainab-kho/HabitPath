@@ -14,9 +14,12 @@ import {
     View,
 } from 'react-native';
 
-import { PAGE } from '@/colors';
+import { OPACITY, PAGE, withOpacity } from '@/colors';
 import { fontStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
+
+// the subtitle and footer prompt sit a little behind the title
+const SECONDARY_TEXT = withOpacity('#000000', OPACITY.Secondary);
 
 interface AuthScreenProps {
     title: string;
@@ -63,7 +66,7 @@ export default function AuthScreen({
                         }}>
                             <View style={{ marginBottom: 25, alignItems: 'center', gap: 8 }}>
                                 <Text style={fontStyles.h1}>{title}</Text>
-                                <Text style={[fontStyles.body, { color: 'rgba(0,0,0,0.6)', textAlign: 'center' }]}>
+                                <Text style={[fontStyles.body, { color: SECONDARY_TEXT, textAlign: 'center' }]}>
                                     {subtitle}
                                 </Text>
                             </View>
@@ -75,12 +78,12 @@ export default function AuthScreen({
                                 borderTopWidth: 1,
                                 borderTopColor: 'rgba(0,0,0,0.1)',
                             }}>
-                                <Text style={[fontStyles.bodyLight, { color: 'rgba(0,0,0,0.6)', textAlign: 'center' }]}>
+                                <Text style={[fontStyles.bodyLight, { color: SECONDARY_TEXT, textAlign: 'center' }]}>
                                     {footerPrompt}
                                 </Text>
                                 <Pressable
                                     onPress={onFooterLinkPress}
-                                    style={({ pressed }) => ({ paddingVertical: 8, opacity: pressed ? 0.6 : 1 })}
+                                    style={({ pressed }) => ({ paddingVertical: 8, opacity: pressed ? OPACITY.Pressed : 1 })}
                                 >
                                     <Text style={[fontStyles.body, { color: PAGE.auth.primary[1], textAlign: 'center' }]}>
                                         {footerLinkLabel}

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Alert, Keyboard, Pressable, Text } from 'react-native'
 import type { TextInputInstance } from 'react-native'
 
-import { COLORS, PAGE } from '@/colors'
+import { COLORS, OPACITY, PAGE } from '@/colors'
 import AuthButton from '@/components/auth/AuthButton'
 import AuthField from '@/components/auth/AuthField'
 import AuthScreen from '@/components/auth/AuthScreen'
@@ -146,7 +146,7 @@ export default function ResetPassword() {
           <Pressable
             onPress={handleResend}
             disabled={resendIn > 0}
-            style={({ pressed }) => ({ alignSelf: 'flex-end', marginTop: 8, marginBottom: 15, opacity: pressed ? 0.6 : 1 })}
+            style={({ pressed }) => ({ alignSelf: 'flex-end', marginTop: 8, marginBottom: 15, opacity: pressed ? OPACITY.Pressed : 1 })}
           >
             <Text style={[fontStyles.caption, { color: resendIn > 0 ? COLORS.Placeholder : PAGE.auth.primary[1] }]}>
               {resendIn > 0 ? `Send a new code in ${resendIn}s` : 'Send a new code'}

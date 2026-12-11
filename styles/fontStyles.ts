@@ -1,6 +1,7 @@
 // @/styles/fontStyles.ts
 // the app's text styles, used on almost every page. the fonts are loaded in app/_layout.tsx:
 // apercu_med and apercu_reg are apercu medium and regular, label is inter medium.
+import { OPACITY } from '@/colors';
 import { StyleSheet } from 'react-native';
 
 export const fontStyles = StyleSheet.create({
@@ -57,6 +58,6 @@ export const fontStyles = StyleSheet.create({
     fontSize: 12,
     fontFamily: 'label',
     color: '#000',
-    opacity: 0.7,
+    opacity: OPACITY.Secondary,
   },
 });

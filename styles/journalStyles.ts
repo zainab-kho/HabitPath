@@ -1,6 +1,6 @@
 // @/styles/journalStyles.ts
 // the cards on the journal entry pages (new entry and viewing an entry)
-import { PAGE } from '@/colors';
+import { OPACITY, PAGE } from '@/colors';
 import { StyleSheet } from 'react-native';
 
 // what every journal card shares: the rounded border in the journal's green
@@ -33,7 +33,7 @@ export const journalStyles = StyleSheet.create({
   moodLabel: {
     fontFamily: 'label',
     fontSize: 11,
-    opacity: 0.5,
+    opacity: OPACITY.Secondary,
   },
 
   // where you were when you wrote it

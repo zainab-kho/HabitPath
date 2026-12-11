@@ -10,7 +10,8 @@ import {
 } from '@10play/tentap-editor';
 import { Pressable, ScrollView, StyleSheet, Text, type TextStyle, View } from 'react-native';
 
-import { PAGE } from '@/colors';
+import { OPACITY, PAGE } from '@/colors';
+import { fontStyles } from '@/styles';
 
 /* ============================================================================
    BUTTONS
@@ -84,10 +85,10 @@ export function NoteToolbar({ editor }: { editor: EditorBridge }) {
           return (
             <Pressable
               key={item.key}
-              style={[styles.button, active && styles.buttonActive]}
+              style={({ pressed }) => [styles.button, active && styles.buttonActive, pressed && styles.buttonPressed]}
               onPress={() => item.onPress(editor, state)}
             >
-              <Text style={[styles.label, item.labelStyle, active && styles.labelActive]}>
+              <Text style={[fontStyles.bodySmall, item.labelStyle, active && styles.labelActive]}>
                 {item.label}
               </Text>
             </Pressable>
@@ -105,13 +106,13 @@ export function NoteToolbar({ editor }: { editor: EditorBridge }) {
 const styles = StyleSheet.create({
   // the pill. it clips the scrolling buttons to its rounded corners
   bar: {
+    overflow: 'hidden',
     marginHorizontal: 10,
     marginBottom: 10,
     backgroundColor: PAGE.notes.primary[1],
     borderWidth: 2,
     borderColor: PAGE.notes.primary[0],
     borderRadius: 20,
-    overflow: 'hidden',
   },
   // exactly as tall as the buttons plus padding, so the bar can only scroll sideways
   scroll: {
@@ -120,25 +121,24 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
     paddingVertical: BAR_PADDING,
     paddingHorizontal: 8,
+    gap: 4,
   },
   button: {
+    justifyContent: 'center',
+    alignItems: 'center',
     minWidth: 40,
     height: BUTTON_HEIGHT,
     paddingHorizontal: 8,
     borderRadius: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   buttonActive: {
     backgroundColor: '#000',
   },
-  label: {
-    fontFamily: 'apercu_med',
-    fontSize: 14,
-    color: '#000',
+  // fades while your finger is on it, like the bottom nav
+  buttonPressed: {
+    opacity: OPACITY.Pressed,
   },
   labelActive: {
     color: '#fff',

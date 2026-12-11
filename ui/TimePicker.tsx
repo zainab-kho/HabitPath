@@ -1,7 +1,7 @@
 // @/ui/TimePicker.tsx
 // the hour : minute : am/pm wheels used everywhere a time gets picked (journal, settings,
 // notifications, reminders, courses, assignments, countdowns). each wheel is a TimeWheel below
-import { BUTTON_COLORS, COLORS } from '@/colors';
+import { BUTTON_COLORS, COLORS, OPACITY } from '@/colors';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   itemText: {
     fontFamily: 'apercu_med',
     fontSize: 14,
-    opacity: 0.35,
+    opacity: OPACITY.Faded,
   },
   selectedText: {
     fontFamily: 'apercu_bold',

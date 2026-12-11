@@ -8,6 +8,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { SYSTEM_ICONS } from '@/constants';
 import { fontStyles } from '@/styles';
 import { formatLocalDate, getWeekStartDow } from '@/utils/dateUtils';
+import { OPACITY } from '@/colors';
 
 /* ============================================================================
    SIZES
@@ -112,7 +113,7 @@ export default function Calendar({
       <View style={{ flexDirection: 'row', marginBottom: 8 }}>
         {Array.from({ length: 7 }, (_, i) => (
           <View key={i} style={{ flex: 1, alignItems: 'center' }}>
-            <Text style={[fontStyles.label, { fontSize: 11, opacity: 0.6 }]}>
+            <Text style={[fontStyles.label, { fontSize: 11 }]}>
               {DAY_LETTERS[(weekStartDay + i) % 7]}
             </Text>
           </View>
@@ -170,7 +171,7 @@ export default function Calendar({
                 }}
               >
                 {/* days that can't be picked fade the most, other months' days a little less */}
-                <Text style={[fontStyles.caption, { opacity: disabled ? 0.25 : otherMonth ? 0.4 : 1 }]}>
+                <Text style={[fontStyles.caption, { opacity: disabled ? OPACITY.Disabled : otherMonth ? OPACITY.Faded : 1 }]}>
                   {date.getDate()}
                 </Text>
               </View>

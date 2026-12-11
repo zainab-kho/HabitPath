@@ -5,7 +5,7 @@ import { useRef, useState } from 'react'
 import { Alert, Keyboard, Pressable, Text } from 'react-native'
 import type { TextInputInstance } from 'react-native'
 
-import { PAGE } from '@/colors'
+import { OPACITY, PAGE } from '@/colors'
 import AuthButton from '@/components/auth/AuthButton'
 import AuthField from '@/components/auth/AuthField'
 import AuthScreen from '@/components/auth/AuthScreen'
@@ -143,7 +143,7 @@ export default function LoginScreen() {
       ) : (
         <Pressable
           onPress={() => router.push('/auth/ForgotPassword')}
-          style={({ pressed }) => ({ alignSelf: 'flex-end', marginTop: 8, marginBottom: 10, opacity: pressed ? 0.6 : 1 })}
+          style={({ pressed }) => ({ alignSelf: 'flex-end', marginTop: 8, marginBottom: 10, opacity: pressed ? OPACITY.Pressed : 1 })}
         >
           <Text style={[fontStyles.caption, { color: PAGE.auth.primary[1] }]}>Forgot Password?</Text>
         </Pressable>

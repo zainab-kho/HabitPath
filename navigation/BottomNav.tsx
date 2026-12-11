@@ -1,5 +1,5 @@
 // @/navigation/BottomNav.tsx
-import { COLORS } from '@/colors';
+import { COLORS, OPACITY } from '@/colors';
 import { FIXED_TAB, NAV_DESTINATIONS } from '@/constants';
 import { useNavTabs } from '@/navigation/NavTabsContext';
 import { usePathname, useRouter } from 'expo-router';
@@ -43,7 +43,7 @@ export function BottomNav() {
                             flex: 1,
                             alignItems: 'center',
                             paddingVertical: 8,
-                            opacity: pressed ? 0.6 : 1,
+                            opacity: pressed ? OPACITY.Pressed : 1,
                         })}
                     >
                         <Image

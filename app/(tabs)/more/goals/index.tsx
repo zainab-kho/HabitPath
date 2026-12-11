@@ -28,7 +28,7 @@ import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
-import SimpleCalendar from '@/ui/SimpleCalendar';
+import Calendar from '@/ui/Calendar';
 import { formatDisplayDateString, formatLocalDate, getHabitDate, parseLocalDate } from '@/utils/dateUtils';
 import { getNextOccurrence, isHabitActiveToday } from '@/utils/habitUtils';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -650,7 +650,7 @@ export default function AllGoalsPage() {
 
                                     {showDayCalendar && (
                                         <ShadowBox>
-                                            <SimpleCalendar
+                                            <Calendar
                                                 selectedDate={dayFilter ? parseLocalDate(dayFilter) : today}
                                                 onSelectDate={(date) => {
                                                     setDayFilter(formatLocalDate(date));

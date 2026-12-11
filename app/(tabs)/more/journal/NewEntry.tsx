@@ -34,13 +34,10 @@ import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
-import SimpleCalendar from '@/ui/SimpleCalendar';
-import { TimeWheel, pickerStyles, toggleMeridiem } from '@/ui/TimeWheel';
+import Calendar from '@/ui/Calendar';
+import TimePicker from '@/ui/TimePicker';
 import ToggleRow from '@/ui/ToggleRow';
 
-const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1));
-const MINUTES = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
-const MERIDIEM = ['AM', 'PM'];
 
 
 export default function JournalPage() {
@@ -265,7 +262,7 @@ export default function JournalPage() {
                         label="Lock entry?"
                         value={lock}
                         onValueChange={setLock}
-                        trackColorTrue={PAGE.journal.primary[1]}
+                        color={PAGE.journal.primary[1]}
                     />
 
                     {/* mood */}
@@ -488,24 +485,14 @@ export default function JournalPage() {
                             showsVerticalScrollIndicator={false}
                         >
                             <ShadowBox>
-                                <SimpleCalendar
+                                <Calendar
                                     selectedDate={tempDate}
                                     onSelectDate={setTempDate}
                                     selectedDateColor={PAGE.journal.primary[1]}
                                 />
                             </ShadowBox>
 
-                            <View style={pickerStyles.container}>
-                                <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
-                                    <TimeWheel data={HOURS} selected={tempHour} wrapAfter="11" onSelect={(h, wraps) => { setTempHour(h); if (wraps % 2) setTempMeridiem(toggleMeridiem); }} />
-                                    <TimeWheel data={MINUTES} selected={tempMinute} onSelect={setTempMinute} />
-                                    <TimeWheel
-                                        data={MERIDIEM}
-                                        selected={tempMeridiem}
-                                        onSelect={(value) => setTempMeridiem(value as 'AM' | 'PM')}
-                                    />
-                                </View>
-                            </View>
+                            <TimePicker hour={tempHour} minute={tempMinute} meridiem={tempMeridiem} onChange={(h, m, ap) => { setTempHour(h); setTempMinute(m); setTempMeridiem(ap); }} />
                         </GHScrollView>
 
                         <View style={{ flexDirection: 'row', borderTopWidth: 1, padding: 10, gap: 10 }}>

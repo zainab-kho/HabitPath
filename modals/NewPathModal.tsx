@@ -1,5 +1,5 @@
 // @/modals/NewPathModal.tsx
-import { BUTTON_COLORS, COLORS, PAGE, PATH_COLOR_OPTIONS, PathColorKey } from '@/colors';
+import { BUTTON_COLORS, COLORS, DEFAULT_PATH_COLOR, PAGE, PATH_COLORS } from '@/colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { fontStyles, uiStyles } from '@/styles';
@@ -24,12 +24,12 @@ interface NewPathModalProps {
 export default function NewPathModal({ visible, onClose, onCreated }: NewPathModalProps) {
     const { user } = useAuth();
     const [name, setName] = useState('');
-    const [selectedColor, setSelectedColor] = useState<PathColorKey>('green');
+    const [selectedColor, setSelectedColor] = useState<string>(DEFAULT_PATH_COLOR);
     const [isSaving, setIsSaving] = useState(false);
 
     const handleClose = () => {
         setName('');
-        setSelectedColor('green');
+        setSelectedColor(DEFAULT_PATH_COLOR);
         onClose();
     };
 
@@ -89,9 +89,9 @@ export default function NewPathModal({ visible, onClose, onCreated }: NewPathMod
                             <View style={{ marginBottom: 20 }}>
                                 <ColorPicker
                                     selected={selectedColor}
-                                    onSelect={(value) => setSelectedColor(value as PathColorKey)}
+                                    onSelect={setSelectedColor}
                                     backgroundColor={PAGE.path.background[0]}
-                                    options={PATH_COLOR_OPTIONS.map(({ name, hex }) => ({ value: name, hex }))}
+                                    options={PATH_COLORS}
                                 />
                             </View>
                         </View>

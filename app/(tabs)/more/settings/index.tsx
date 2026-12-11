@@ -11,7 +11,7 @@ import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
-import { TimeWheel, pickerStyles, toggleMeridiem } from '@/ui/TimeWheel';
+import TimePicker from '@/ui/TimePicker';
 import { getResetTime } from '@/lib/supabase/queries';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { clearWishlist, resetPointsBalance, getExchangeRate, saveExchangeRate } from '@/services/rewards/rewards';
@@ -27,9 +27,6 @@ export default function SettingsPage() {
     const router = useRouter();
     const { user, signOut, startCodeRecovery } = useAuth();
 
-    const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1));
-    const MINUTES = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
-    const MERIDIEM = ['AM', 'PM'];
 
     // set default reset time to 4:00AM
     const [hour, setHour] = useState('4');
@@ -270,17 +267,7 @@ export default function SettingsPage() {
 
                     {showTimePicker && (
                         <View style={{ alignItems: 'center', gap: 10, }}>
-                            <View style={pickerStyles.container}>
-                                <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
-                                    <TimeWheel data={HOURS} selected={hour} wrapAfter="11" onSelect={(h, wraps) => { setHour(h); if (wraps % 2) setMeridiem(toggleMeridiem); }} />
-                                    <TimeWheel data={MINUTES} selected={minute} onSelect={setMinute} />
-                                    <TimeWheel
-                                        data={MERIDIEM}
-                                        selected={meridiem}
-                                        onSelect={(value) => setMeridiem(value as 'AM' | 'PM')}
-                                    />
-                                </View>
-                            </View>
+                            <TimePicker hour={hour} minute={minute} meridiem={meridiem} onChange={(h, m, ap) => { setHour(h); setMinute(m); setMeridiem(ap); }} />
 
                             <ShadowBox
                                 shadowBorderRadius={20}

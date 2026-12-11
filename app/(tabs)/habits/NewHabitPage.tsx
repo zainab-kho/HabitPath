@@ -20,7 +20,7 @@ import type { ScrollViewInstance, TextInputInstance, ViewInstance } from 'react-
 import uuid from 'react-native-uuid';
 
 
-import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE, PATH_COLORS, REWARD_COLORS, withOpacity, type PathColorKey } from '@/colors';
+import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE, REWARD_COLORS, withOpacity } from '@/colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { STORAGE_KEYS } from '@/storage/keys';
@@ -36,7 +36,7 @@ import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
-import SimpleCalendar from '@/ui/SimpleCalendar';
+import Calendar from '@/ui/Calendar';
 import { useGradientForTime } from '@/utils/gradients';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -462,7 +462,7 @@ export default function NewHabitPage() {
             const selectedPath = paths.find(p => p.id === selectedPathId) ?? null;
             const pathName = selectedPath?.name ?? null;
             const pathColorHex = selectedPath
-                ? (PATH_COLORS[selectedPath.color as PathColorKey] ?? null)
+                ? selectedPath.color
                 : null;
 
             const habitData = {
@@ -688,7 +688,7 @@ export default function NewHabitPage() {
                                 {showCalendar && (
                                     <View style={{ marginVertical: 5, gap: 8 }}>
                                         <ShadowBox>
-                                            <SimpleCalendar
+                                            <Calendar
                                                 selectedDate={startDate}
                                                 onSelectDate={(date) => {
                                                     if (isWeeklyGoal) {
@@ -909,7 +909,7 @@ export default function NewHabitPage() {
 
                                             {showMonthlyCalendar && (
                                                 <ShadowBox>
-                                                    <SimpleCalendar
+                                                    <Calendar
                                                         selectedDate={monthlyPickDate}
                                                         onSelectDate={(date) => {
                                                             setMonthlyPickDate(date);
@@ -1088,7 +1088,7 @@ export default function NewHabitPage() {
 
                                             {addEndDate && showEndCalendar && (
                                                 <ShadowBox>
-                                                    <SimpleCalendar
+                                                    <Calendar
                                                         selectedDate={endDate ?? startDate}
                                                         onSelectDate={(date) => {
                                                             setEndDate(isWeeklyGoal ? getSundayOfWeek(date) : date);
@@ -1172,7 +1172,7 @@ export default function NewHabitPage() {
                                     ) : (
                                         paths.map((path) => {
                                             const selected = selectedPathId === path.id;
-                                            const colorHex = PATH_COLORS[path.color as PathColorKey] ?? '#999';
+                                            const colorHex = path.color || '#999';
                                             return (
                                                 <Pressable key={path.id} onPress={() => togglePath(path.id)}>
                                                     <ShadowBox

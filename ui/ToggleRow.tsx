@@ -1,56 +1,45 @@
 // @/ui/ToggleRow.tsx
+// a label on the left (with an optional line under it) and an on / off switch on the right
 import React from 'react';
-import { Switch, Text, View, ViewStyle } from 'react-native';
+import { StyleProp, Switch, Text, View, ViewStyle } from 'react-native';
 
+import { COLORS } from '@/colors';
 import { fontStyles } from '@/styles';
 
-type ToggleRowProps = {
+interface ToggleRowProps {
   label: string;
+  // a smaller line under the label explaining what the switch does
+  description?: string;
   value: boolean;
   onValueChange: (next: boolean) => void;
-
-  // optional customization
-  trackColorTrue?: string;
+  // the switch's color when it's on. defaults to the app's main green
+  color?: string;
   disabled?: boolean;
-  style?: ViewStyle;
-  description?: string;
-};
+  style?: StyleProp<ViewStyle>;
+}
 
 export default function ToggleRow({
   label,
+  description,
   value,
   onValueChange,
-  trackColorTrue,
+  color = COLORS.Primary,
   disabled = false,
   style,
-  description,
 }: ToggleRowProps) {
   return (
-    <View
-      style={[
-        {
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 10,
-        },
-        style,
-      ]}
-    >
-      <View style={{ flex: 1, paddingRight: 12 }}>
+    <View style={[{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 10 }, style]}>
+      <View style={{ flex: 1 }}>
         <Text style={fontStyles.body}>{label}</Text>
-        {!!description && (
-          <Text style={[fontStyles.label, { opacity: 0.7, marginTop: 2 }]}>
-            {description}
-          </Text>
-        )}
+        {!!description && <Text style={[fontStyles.label, { marginTop: 2 }]}>{description}</Text>}
       </View>
 
       <Switch
-        disabled={disabled}
-        trackColor={trackColorTrue ? { true: trackColorTrue } : undefined}
         value={value}
         onValueChange={onValueChange}
+        disabled={disabled}
+        trackColor={{ false: '#DDDDDD', true: color }}
+        thumbColor="#fff"
       />
     </View>
   );

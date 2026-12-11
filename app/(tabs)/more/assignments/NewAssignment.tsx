@@ -14,8 +14,8 @@ import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
-import SimpleCalendar from '@/ui/SimpleCalendar';
-import { TimeWheel, toggleMeridiem } from '@/ui/TimeWheel';
+import Calendar from '@/ui/Calendar';
+import TimePicker from '@/ui/TimePicker';
 import { formatLocalDate, parseLocalDate } from '@/utils/dateUtils';
 
 export default function NewAssignment() {
@@ -46,9 +46,6 @@ export default function NewAssignment() {
     const [showCalendar, setShowCalendar] = useState(false);
 
     // time picker state
-    const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1));
-    const MINUTES = ['00', '15', '30', '45'];
-    const MERIDIEM = ['AM', 'PM'];
 
     const [hour, setHour] = useState(editTime ? editTime[1] : '11');
     const [minute, setMinute] = useState(editTime ? editTime[2] : '59');
@@ -350,7 +347,7 @@ export default function NewAssignment() {
                                 margin: 2, marginBottom: 15
                             }}>
                                 <ShadowBox>
-                                    <SimpleCalendar
+                                    <Calendar
                                         selectedDate={dueDate ? parseLocalDate(dueDate) : new Date()}
                                         onSelectDate={(date) => {
                                             const dateString = formatLocalDate(date);
@@ -396,12 +393,7 @@ export default function NewAssignment() {
                                 </ShadowBox>
 
                                 {showTimePicker && (
-                                    <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 5 }}>
-                                        <TimeWheel data={HOURS} selected={hour} wrapAfter="11" onSelect={(h, wraps) => { setHour(h); if (wraps % 2) setMeridiem(toggleMeridiem); }} />
-                                        <Text style={{ fontSize: 24, alignSelf: 'center' }}>:</Text>
-                                        <TimeWheel data={MINUTES} selected={minute} onSelect={setMinute} />
-                                        <TimeWheel data={MERIDIEM} selected={meridiem} onSelect={setMeridiem} />
-                                    </View>
+                                    <TimePicker hour={hour} minute={minute} meridiem={meridiem} minuteStep={15} onChange={(h, m, ap) => { setHour(h); setMinute(m); setMeridiem(ap); }} />
                                 )}
                             </View>
                         )}

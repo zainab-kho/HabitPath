@@ -1,9 +1,8 @@
-import type { PathColorKey } from '@/colors';
-
 export interface Path {
   id: string;
   name: string;
-  color: PathColorKey; // key like "green"
+  // a hex code like '#589B72'
+  color: string;
   habitIds: string[];
   endDate?: string;
   createdDate: string;

@@ -10,7 +10,7 @@ import { formatLocalDate, getHabitDate, parseLocalDate } from '@/utils/dateUtils
 import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants';
 import { fontStyles } from '@/styles';
-import SimpleCalendar from '@/ui/SimpleCalendar';
+import Calendar from '@/ui/Calendar';
 import ShadowBox from '@/ui/ShadowBox';
 
 interface SnoozeHabitProps {
@@ -70,7 +70,7 @@ export default function SnoozeHabitModal({
 
   const dateLabel = formatSnoozeLabel(pendingDate, resetHour, resetMin);
 
-  // convert pendingDate string to a Date for SimpleCalendar (timezone-safe)
+  // convert pendingDate string to a Date for the Calendar (timezone-safe)
   const [y, m, d] = pendingDate.split('-').map(Number);
   const calendarDate = new Date(y, m - 1, d);
 
@@ -158,7 +158,7 @@ export default function SnoozeHabitModal({
                 contentBorderColor="#000"
                 contentBorderWidth={1}
               >
-                <SimpleCalendar
+                <Calendar
                   selectedDate={calendarDate}
                   onSelectDate={handleCalendarSelect}
                   selectedDateColor={COLORS.Primary}

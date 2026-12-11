@@ -1,5 +1,5 @@
 // app/(tabs)/paths/[id].tsx
-import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE, PATH_COLORS, REWARD_COLORS, type PathColorKey } from '@/colors';
+import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE, REWARD_COLORS } from '@/colors';
 import { HABIT_ICONS, SYSTEM_ICONS } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { useHabits } from '@/hooks/useHabits';
@@ -482,7 +482,7 @@ export default function PathDetail() {
     );
   }
 
-  const colorHex = PATH_COLORS[path.color as PathColorKey] ?? '#999';
+  const colorHex = path.color || '#999';
 
   const handleSaveHabits = async (selectedIds: string[]) => {
     const currentIds = pathHabits.map(h => h.id);

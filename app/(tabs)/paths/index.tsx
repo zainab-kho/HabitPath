@@ -1,5 +1,5 @@
 // app/(tabs)/paths/index.tsx
-import { COLORS, PAGE, PATH_COLORS, type PathColorKey } from '@/colors';
+import { COLORS, PAGE } from '@/colors';
 import { getHabitStatus, isHabitActiveToday, getHabitCycleStart } from '@/utils/habitUtils';
 import { SYSTEM_ICONS } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
@@ -350,7 +350,7 @@ interface PathCardProps {
 }
 
 function PathCard({ path, habits, onPress, week, todayStr, now, resetHour, resetMin }: PathCardProps) {
-    const colorHex = PATH_COLORS[path.color as PathColorKey] ?? '#999';
+    const colorHex = path.color || '#999';
 
     const pathHabits = habits.filter(h => h.path === path.name);
 

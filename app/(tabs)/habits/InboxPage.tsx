@@ -9,7 +9,7 @@ import { Habit } from '@/types/Habit';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
-import SimpleCalendar from '@/ui/SimpleCalendar';
+import Calendar from '@/ui/Calendar';
 import { STORAGE_KEYS } from '@/storage/keys';
 import { formatDisplayDateString, formatLocalDate, getHabitDate, parseLocalDate } from '@/utils/dateUtils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -192,7 +192,7 @@ export default function InboxPage() {
 
               <View style={{ paddingHorizontal: 20, gap: 16 }}>
                 <ShadowBox>
-                  <SimpleCalendar
+                  <Calendar
                     selectedDate={scheduleDate}
                     onSelectDate={setScheduleDate}
                     selectedDateColor={COLORS.Accent}

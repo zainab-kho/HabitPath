@@ -19,8 +19,8 @@ import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ColorPicker from '@/ui/ColorPicker';
 import ShadowBox from '@/ui/ShadowBox';
-import SimpleCalendar from '@/ui/SimpleCalendar';
-import { TimeWheel, toggleMeridiem } from '@/ui/TimeWheel';
+import Calendar from '@/ui/Calendar';
+import TimePicker from '@/ui/TimePicker';
 
 // constants + styles
 import { BUTTON_COLORS, PAGE, PRESET_COLORS } from '@/colors';
@@ -28,9 +28,6 @@ import { formStyles, fontStyles } from '@/styles';
 
 
 // time wheel values. minutes go in steps of 5
-const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1));
-const MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
-const MERIDIEM = ['AM', 'PM'];
 
 const ACCENT = PAGE.countdown.primary[0];
 
@@ -240,12 +237,6 @@ export default function NewCountdown() {
         }
     };
 
-    // rolling the hour wheel past 11 <-> 12 also flips AM / PM, like a real clock
-    const handleHourSelect = (newHour: string, wraps: number) => {
-        setHour(newHour);
-        if (wraps % 2) setMeridiem(toggleMeridiem);
-    };
-
     // ─── render ──────────────────────────────────────────────────────────────
 
     return (
@@ -283,7 +274,7 @@ export default function NewCountdown() {
                             <Text style={[fontStyles.label, { marginBottom: 10 }]}>DATE</Text>
                             <View style={{ margin: 2 }}>
                                 <ShadowBox>
-                                    <SimpleCalendar
+                                    <Calendar
                                         selectedDate={date}
                                         onSelectDate={(picked) => setDate(startOfDay(picked))}
                                         selectedDateColor={ACCENT}
@@ -312,12 +303,7 @@ export default function NewCountdown() {
                             )}
 
                             {hasTime && showTimePicker && (
-                                <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 5 }}>
-                                    <TimeWheel data={HOURS} selected={hour} wrapAfter="11" onSelect={handleHourSelect} />
-                                    <Text style={{ fontSize: 24, alignSelf: 'center' }}>:</Text>
-                                    <TimeWheel data={MINUTES} selected={minute} onSelect={setMinute} />
-                                    <TimeWheel data={MERIDIEM} selected={meridiem} onSelect={setMeridiem} />
-                                </View>
+                                <TimePicker hour={hour} minute={minute} meridiem={meridiem} minuteStep={5} onChange={(h, m, ap) => { setHour(h); setMinute(m); setMeridiem(ap); }} />
                             )}
                         </View>
 

@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { WeekPlan } from '@/hooks/useAssignmentData';
-import WeekCalendar from '@/ui/WeekCalendar';
+import Calendar from '@/ui/Calendar';
 
 interface AddWeekModalProps {
     visible: boolean;
@@ -145,9 +145,14 @@ export default function AddWeekModal({ visible, weekPlans, onClose, onSave }: Ad
                         </Text>
 
                         <ShadowBox style={{ marginBottom: 20, marginHorizontal: 3 }}>
-                            <WeekCalendar
-                                selectedWeekStart={selectedWeek.start}
-                                onSelectWeek={(weekStart) => {
+                            <Calendar
+                                weekSelectMode
+                                // assignment weeks always run monday to sunday, and past weeks can't be picked
+                                weekStartDay={1}
+                                minDate={weekOptions[0].start}
+                                selectedDate={selectedWeek.start}
+                                selectedDateColor={PAGE.assignments.primary[0]}
+                                onSelectDate={(weekStart) => {
                                     const index = weekOptions.findIndex(
                                         w => w.start.toDateString() === weekStart.toDateString()
                                     );

@@ -3,13 +3,10 @@ import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
 import { formatReminderTime, REMINDER_PRESETS } from '@/lib/notifications';
 import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
-import { pickerStyles, TimeWheel, toggleMeridiem } from '@/ui/TimeWheel';
+import TimePicker from '@/ui/TimePicker';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1));
-const MINUTES = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
-const MERIDIEM = ['AM', 'PM'];
 
 // "HH:MM" (24h) -> wheel values
 function splitTime(time: string) {
@@ -95,13 +92,7 @@ export default function ReminderModal({
 
                     <View style={{ paddingHorizontal: 20, paddingBottom: 20, gap: 15 }}>
                         {/* time wheel */}
-                        <View style={pickerStyles.container}>
-                            <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
-                                <TimeWheel data={HOURS} selected={hour} wrapAfter="11" onSelect={(h, wraps) => { setHour(h); if (wraps % 2) setMeridiem(toggleMeridiem); }} />
-                                <TimeWheel data={MINUTES} selected={minute} onSelect={setMinute} />
-                                <TimeWheel data={MERIDIEM} selected={meridiem} onSelect={setMeridiem} />
-                            </View>
-                        </View>
+                        <TimePicker hour={hour} minute={minute} meridiem={meridiem} onChange={(h, m, ap) => { setHour(h); setMinute(m); setMeridiem(ap); }} />
 
                         {/* quick presets */}
                         <View style={{ flexDirection: 'row', gap: 8 }}>

@@ -9,7 +9,7 @@ import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ColorPicker from '@/ui/ColorPicker';
 import ShadowBox from '@/ui/ShadowBox';
-import { TimeWheel, toggleMeridiem } from '@/ui/TimeWheel';
+import TimePicker from '@/ui/TimePicker';
 import { useRouter } from 'expo-router';
 import { Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 
@@ -27,9 +27,6 @@ export default function NewCourse() {
     const [selectedDays, setSelectedDays] = useState<string[]>([])
 
     // time picker state
-    const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1));
-    const MINUTES = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
-    const MERIDIEM = ['AM', 'PM'];
 
     const [startHour, setStartHour] = useState('9');
     const [startMinute, setStartMinute] = useState('00');
@@ -39,8 +36,8 @@ export default function NewCourse() {
     const [endMinute, setEndMinute] = useState('15');
     const [endMeridem, setEndMeridem] = useState('AM');
 
-    const [hourTimeWheel, showHourTimeWheel] = useState(false)
-    const [minTimeWheel, showMinTimeWheel] = useState(false)
+    const [showStartPicker, setShowStartPicker] = useState(false)
+    const [showEndPicker, setShowEndPicker] = useState(false)
 
     const [isSaving, setIsSaving] = useState(false);
 
@@ -245,19 +242,14 @@ export default function NewCourse() {
                                     contentBackgroundColor={PAGE.assignments.primary[1]}
                                     style={{ width: 120, marginVertical: 10, alignSelf: 'center' }}>
                                     <Pressable
-                                        onPress={() => showHourTimeWheel(prev => !prev)}
+                                        onPress={() => setShowStartPicker(prev => !prev)}
                                         style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}>
                                         <Text style={fontStyles.body}>{startHour}:{startMinute} {startMeridem}</Text>
                                     </Pressable>
                                 </ShadowBox>
 
-                                {hourTimeWheel && (
-                                    <View style={{ flexDirection: 'row', alignSelf: 'center' }}>
-                                        <TimeWheel data={HOURS} selected={startHour} wrapAfter="11" onSelect={(h, wraps) => { setStartHour(h); if (wraps % 2) setStartMeridem(toggleMeridiem); }} />
-                                        <Text>:</Text>
-                                        <TimeWheel data={MINUTES} selected={startMinute} onSelect={setStartMinute} />
-                                        <TimeWheel data={MERIDIEM} selected={startMeridem} onSelect={setStartMeridem} />
-                                    </View>
+                                {showStartPicker && (
+                                    <TimePicker hour={startHour} minute={startMinute} meridiem={startMeridem} onChange={(h, m, ap) => { setStartHour(h); setStartMinute(m); setStartMeridem(ap); }} />
                                 )}
 
 
@@ -269,19 +261,14 @@ export default function NewCourse() {
                                     contentBackgroundColor={PAGE.assignments.primary[1]}
                                     style={{ width: 120, marginVertical: 10, alignSelf: 'center' }}>
                                     <Pressable
-                                        onPress={() => showMinTimeWheel(prev => !prev)}
+                                        onPress={() => setShowEndPicker(prev => !prev)}
                                         style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}>
                                         <Text style={fontStyles.body}>{endHour}:{endMinute} {endMeridem}</Text>
                                     </Pressable>
                                 </ShadowBox>
 
-                                {minTimeWheel && (
-                                    <View style={{ flexDirection: 'row', alignSelf: 'center' }}>
-                                        <TimeWheel data={HOURS} selected={endHour} wrapAfter="11" onSelect={(h, wraps) => { setEndHour(h); if (wraps % 2) setEndMeridem(toggleMeridiem); }} />
-                                        <Text>:</Text>
-                                        <TimeWheel data={MINUTES} selected={endMinute} onSelect={setEndMinute} />
-                                        <TimeWheel data={MERIDIEM} selected={endMeridem} onSelect={setEndMeridem} />
-                                    </View>
+                                {showEndPicker && (
+                                    <TimePicker hour={endHour} minute={endMinute} meridiem={endMeridem} onChange={(h, m, ap) => { setEndHour(h); setEndMinute(m); setEndMeridem(ap); }} />
                                 )}
                             </View>
                         )}

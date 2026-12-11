@@ -22,11 +22,8 @@ import { fontStyles, uiStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
-import { pickerStyles, TimeWheel, toggleMeridiem } from '@/ui/TimeWheel';
+import TimePicker from '@/ui/TimePicker';
 
-const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1));
-const MINUTES = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
-const MERIDIEM = ['AM', 'PM'];
 
 const NUDGE_LABELS: Record<NudgeSlot, { label: string; hint: string }> = {
     morning: { label: 'Morning nudge', hint: 'A good-morning push to start your day with a habit' },
@@ -127,31 +124,7 @@ export default function NotificationSettings() {
                                 )}
 
                                 {enabled && isOpen && (
-                                    <View style={pickerStyles.container}>
-                                        <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
-                                            <TimeWheel
-                                                data={HOURS}
-                                                selected={parts.hour}
-                                                wrapAfter="11"
-                                                // rolling past 11 ↔ 12 flips AM/PM in the same update
-                                                onSelect={(value, wraps) => setTime(slot, joinTime(
-                                                    value,
-                                                    parts.minute,
-                                                    wraps % 2 ? toggleMeridiem(parts.meridiem) : parts.meridiem
-                                                ))}
-                                            />
-                                            <TimeWheel
-                                                data={MINUTES}
-                                                selected={parts.minute}
-                                                onSelect={(value) => setTime(slot, joinTime(parts.hour, value, parts.meridiem))}
-                                            />
-                                            <TimeWheel
-                                                data={MERIDIEM}
-                                                selected={parts.meridiem}
-                                                onSelect={(value) => setTime(slot, joinTime(parts.hour, parts.minute, value))}
-                                            />
-                                        </View>
-                                    </View>
+                                    <TimePicker hour={parts.hour} minute={parts.minute} meridiem={parts.meridiem} onChange={(h, m, ap) => setTime(slot, joinTime(h, m, ap))} />
                                 )}
                             </View>
                         );

@@ -433,9 +433,8 @@ export default function JournalPage() {
           <PageHeader
             title="Journal"
             showBackButton={fromDrawer}
-            showPlusButton
-            navigateIcon={SYSTEM_ICONS.lock}
-            onNavigatePress={handleHeaderLockPress}
+            rightIcon={SYSTEM_ICONS.lock}
+            onRightPress={handleHeaderLockPress}
           />
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
             <ActivityIndicator size="small" color={'#fff'} />
@@ -451,9 +450,8 @@ export default function JournalPage() {
         <PageHeader
           title="Journal"
           showBackButton={fromDrawer}
-          showPlusButton
-          navigateIcon={isUnlocked ? SYSTEM_ICONS.padlock : SYSTEM_ICONS.lock}
-          onNavigatePress={handleHeaderLockPress}
+          rightIcon={isUnlocked ? SYSTEM_ICONS.padlock : SYSTEM_ICONS.lock}
+          onRightPress={handleHeaderLockPress}
         />
 
         {/* search / filter / sort row */}

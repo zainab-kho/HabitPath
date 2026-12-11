@@ -11,7 +11,8 @@ import ColorPicker from '@/ui/ColorPicker';
 import ShadowBox from '@/ui/ShadowBox';
 import TimePicker from '@/ui/TimePicker';
 import { useRouter } from 'expo-router';
-import { Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import ToggleRow from '@/ui/ToggleRow';
 
 export default function NewCourse() {
     const { user } = useAuth();
@@ -180,23 +181,13 @@ export default function NewCourse() {
                             marginBottom: 10,
                         }]}>SCHEDULE</Text>
 
-                        <View
-                            style={{
-                                flexDirection: 'row',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                marginBottom: 10,
-                            }}
-                        >
-                            <Text style={fontStyles.bodySmall}>Do you have a set schedule?</Text>
-
-                            <Switch
-                                value={hasSchedule}
-                                onValueChange={setHasSchedule}
-                                trackColor={{ false: '#ddd', true: PAGE.assignments.primary[0] }}
-                                thumbColor="#fff"
-                            />
-                        </View>
+                        <ToggleRow
+                            label="Do you have a set schedule?"
+                            value={hasSchedule}
+                            onValueChange={setHasSchedule}
+                            color={PAGE.assignments.primary[0]}
+                            style={{ marginBottom: 10 }}
+                        />
 
                         {hasSchedule && (
                             <View style={{ marginTop: 10 }}>

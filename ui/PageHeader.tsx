@@ -9,37 +9,23 @@ import { fontStyles } from '@/styles';
 interface PageHeaderProps {
   title: string;
   showBackButton?: boolean;
-  // **TODO: change to 'showRightButton' and 'onRightPress' for more generic usage across the app**
-  showPlusButton?: boolean;
-  onPlusPress?: () => void;
-  navigateIcon?: ImageSourcePropType;  
-  onNavigatePress?: () => void; 
-  plusNavigateTo?: string;
+  // an extra button on the right, before the More button, like the journal's lock.
+  // it shows whenever rightIcon is set
+  rightIcon?: ImageSourcePropType;
+  onRightPress?: () => void;
   textColor?: string;
 }
 
 export default function PageHeader({
   title,
   showBackButton = false,
-  showPlusButton = false,
-  onPlusPress,
-  navigateIcon,
-  onNavigatePress,
-  plusNavigateTo,
+  rightIcon,
+  onRightPress,
   textColor = 'black',
 }: PageHeaderProps) {
   const router = useRouter();
   const { openDrawer } = useDrawer();
 
-  // custom right-side action (an "add" plus, or a page-specific icon like the
-  // journal lock). the drawer is handled by the separate More button below.
-  const handleActionPress = () => {
-    if (onPlusPress) onPlusPress();
-    else if (plusNavigateTo) router.push(plusNavigateTo as any);
-    else if (onNavigatePress) onNavigatePress();
-  };
-
-  const showActionButton = showPlusButton || !!navigateIcon;
   // the More button opens the side drawer. it sits on the far right of every
   // top-level (bottom-nav) page — i.e. whenever there's no back button.
   const showMoreButton = !showBackButton;
@@ -76,15 +62,15 @@ export default function PageHeader({
         </Text>
       </View>
 
-      {/* right side: [custom action] [More] — More is always rightmost */}
+      {/* right side: [rightIcon button] [More]. More is always rightmost */}
       <View style={{ minWidth: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
-        {showActionButton && (
+        {!!rightIcon && (
           <Pressable
             style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
-            onPress={handleActionPress}
+            onPress={onRightPress}
           >
             <Image
-              source={navigateIcon ?? SYSTEM_ICONS.plus}
+              source={rightIcon}
               style={{ width: 20, height: 20 }}
               tintColor="rgba(0,0,0,0.7)"
             />

@@ -2,7 +2,7 @@
 // the new countdown page. it doubles as the edit page when it's opened from a countdown card
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 // hooks
 import { useAuth } from '@/contexts/AuthContext';
@@ -25,6 +25,7 @@ import TimePicker from '@/ui/TimePicker';
 // constants + styles
 import { BUTTON_COLORS, PAGE, PRESET_COLORS } from '@/colors';
 import { formStyles, fontStyles } from '@/styles';
+import ToggleRow from '@/ui/ToggleRow';
 
 
 // time wheel values. minutes go in steps of 5
@@ -52,31 +53,6 @@ function toHour24(hour: string, meridiem: string) {
 }
 
 // ─── small pieces ────────────────────────────────────────────────────────────
-
-// a label on the left (with an optional line under it) and a switch on the right
-function ToggleRow({ label, description, value, onValueChange }: {
-    label: string;
-    description?: string;
-    value: boolean;
-    onValueChange: (value: boolean) => void;
-}) {
-    return (
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-            <View style={{ flex: 1 }}>
-                <Text style={fontStyles.bodySmall}>{label}</Text>
-                {description && (
-                    <Text style={[fontStyles.bodyLight, { opacity: 0.6 }]}>{description}</Text>
-                )}
-            </View>
-            <Switch
-                value={value}
-                onValueChange={onValueChange}
-                trackColor={{ false: '#ddd', true: ACCENT }}
-                thumbColor="#fff"
-            />
-        </View>
-    );
-}
 
 // one of the buttons in the bar at the bottom of the card
 function FooterButton({ label, color, onPress, disabled }: {
@@ -286,7 +262,7 @@ export default function NewCountdown() {
 
                         {/* optional time. tap the time to open or close the wheels */}
                         <View style={{ gap: 10 }}>
-                            <ToggleRow label="Add a time?" value={hasTime} onValueChange={setHasTime} />
+                            <ToggleRow label="Add a time?" value={hasTime} onValueChange={setHasTime} color={ACCENT} />
 
                             {hasTime && (
                                 <ShadowBox
@@ -314,6 +290,7 @@ export default function NewCountdown() {
                                 description="A notification each day with how many days are left"
                                 value={remindMe}
                                 onValueChange={handleReminderToggle}
+                                color={ACCENT}
                             />
 
                             {/* tap the time to change it */}
@@ -332,6 +309,7 @@ export default function NewCountdown() {
                             description={`Fills up from the day you ${isEditMode ? 'created' : 'create'} this countdown`}
                             value={showProgress}
                             onValueChange={setShowProgress}
+                            color={ACCENT}
                         />
 
                         {/* card color. same picker as the new reward page */}

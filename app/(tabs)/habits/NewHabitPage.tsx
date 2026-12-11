@@ -11,7 +11,6 @@ import {
     Platform,
     Pressable,
     ScrollView,
-    Switch,
     Text,
     TextInput,
     View
@@ -39,6 +38,7 @@ import ShadowBox from '@/ui/ShadowBox';
 import Calendar from '@/ui/Calendar';
 import { useGradientForTime } from '@/utils/gradients';
 import { LinearGradient } from 'expo-linear-gradient';
+import ToggleRow from '@/ui/ToggleRow';
 
 
 const ICON_SIZE = 30;
@@ -611,15 +611,12 @@ export default function NewHabitPage() {
                                 />
                             </View>
 
-                            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                                <Text style={fontStyles.bodySmall}>Goal for the week?</Text>
-                                <Switch
-                                    value={isWeeklyGoal}
-                                    onValueChange={handleWeeklyGoalChange}
-                                    trackColor={{ false: '#ddd', true: COLORS.Primary }}
-                                    thumbColor="#fff"
-                                />
-                            </View>
+                            <ToggleRow
+                                label="Goal for the week?"
+                                value={isWeeklyGoal}
+                                onValueChange={handleWeeklyGoalChange}
+                                color={COLORS.Primary}
+                            />
 
                             {/* start date */}
                             <View style={{ gap: 10 }}>
@@ -1046,33 +1043,25 @@ export default function NewHabitPage() {
                                         </>
                                     )}
 
-                                            <View style={{
-                                                flexDirection: 'row',
-                                                alignItems: 'center',
-                                                justifyContent: 'space-between',
-                                                paddingVertical: 4,
-                                                paddingHorizontal: 2,
-                                            }}>
-                                                <Text style={fontStyles.bodySmall}>Add end date?</Text>
-                                                <Switch
-                                                    value={addEndDate}
-                                                    onValueChange={(val) => {
-                                                        setAddEndDate(val);
-                                                        if (val) {
-                                                            // seed a sensible default when first enabled
-                                                            if (!endDate) setEndDate(isWeeklyGoal ? getSundayOfWeek(startDate) : startDate);
-                                                            // opening the end-date calendar closes the others
-                                                            setShowCalendar(false);
-                                                            setShowMonthlyCalendar(false);
-                                                            setShowEndCalendar(true);
-                                                        } else {
-                                                            setShowEndCalendar(false);
-                                                        }
-                                                    }}
-                                                    trackColor={{ false: '#ddd', true: HABIT_COLORS.Frequency }}
-                                                    thumbColor="#fff"
-                                                />
-                                            </View>
+                                            <ToggleRow
+                                                label="Add end date?"
+                                                value={addEndDate}
+                                                onValueChange={(val) => {
+                                                    setAddEndDate(val);
+                                                    if (val) {
+                                                        // seed a sensible default when first enabled
+                                                        if (!endDate) setEndDate(isWeeklyGoal ? getSundayOfWeek(startDate) : startDate);
+                                                        // opening the end-date calendar closes the others
+                                                        setShowCalendar(false);
+                                                        setShowMonthlyCalendar(false);
+                                                        setShowEndCalendar(true);
+                                                    } else {
+                                                        setShowEndCalendar(false);
+                                                    }
+                                                }}
+                                                color={HABIT_COLORS.Frequency}
+                                                style={{ paddingVertical: 4, paddingHorizontal: 2 }}
+                                            />
 
                                             {addEndDate && !showEndCalendar && (
                                                 <Pressable onPress={() => {
@@ -1208,25 +1197,19 @@ export default function NewHabitPage() {
                                         <View style={{ gap: 10 }}> 
                                            {/* remind me */}
                                             <View style={{ marginBottom: 10, gap: 5 }}>
-                                                <View style={{
-                                                    flexDirection: 'row',
-                                                    justifyContent: 'space-between',
-                                                    alignItems: 'center',
-                                                }}>
-                                                    <Text style={fontStyles.body}>Remind me</Text>
-                                                    <Switch
-                                                        trackColor={{ true: COLORS.Accent }}
-                                                        value={remindMe}
-                                                        onValueChange={(val) => {
-                                                            if (val) {
-                                                                // pick the time first — the switch turns on when it's saved
-                                                                setShowReminderModal(true);
-                                                            } else {
-                                                                setRemindMe(false);
-                                                            }
-                                                        }}
-                                                    />
-                                                </View>
+                                                <ToggleRow
+                                                    label="Remind me"
+                                                    value={remindMe}
+                                                    onValueChange={(val) => {
+                                                        if (val) {
+                                                            // pick the time first — the switch turns on when it's saved
+                                                            setShowReminderModal(true);
+                                                        } else {
+                                                            setRemindMe(false);
+                                                        }
+                                                    }}
+                                                    color={COLORS.Accent}
+                                                />
 
                                                 {/* tap the time to change it */}
                                                 {remindMe && (
@@ -1239,34 +1222,22 @@ export default function NewHabitPage() {
                                             </View>
 
                                             {/* keep until until */}
-                                            <View style={{
-                                                flexDirection: 'row',
-                                                justifyContent: 'space-between',
-                                                alignItems: 'center',
-                                                marginBottom: 10,
-                                            }}>
-                                                <Text style={fontStyles.body}>Keep until finished?</Text>
-                                                <Switch
-                                                    trackColor={{ true: COLORS.Accent }}
-                                                    value={keepUntil}
-                                                    onValueChange={setKeepUntil}
-                                                />
-                                            </View>
+                                            <ToggleRow
+                                                label="Keep until finished?"
+                                                value={keepUntil}
+                                                onValueChange={setKeepUntil}
+                                                color={COLORS.Accent}
+                                                style={{ marginBottom: 10 }}
+                                            />
 
                                             {/* increment tracking toggle */}
-                                            <View style={{
-                                                flexDirection: 'row',
-                                                justifyContent: 'space-between',
-                                                alignItems: 'center',
-                                                marginBottom: 10,
-                                            }}>
-                                                <Text style={fontStyles.body}>Track in increments?</Text>
-                                                <Switch
-                                                    trackColor={{ true: COLORS.Accent }}
-                                                    value={increment}
-                                                    onValueChange={setIncrement}
-                                                />
-                                            </View>
+                                            <ToggleRow
+                                                label="Track in increments?"
+                                                value={increment}
+                                                onValueChange={setIncrement}
+                                                color={COLORS.Accent}
+                                                style={{ marginBottom: 10 }}
+                                            />
 
                                             {/* increment type & amount (only if increment enabled) */}
                                             {increment && (

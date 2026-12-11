@@ -591,6 +591,7 @@ export default function JournalEntryDetail() {
             value={editedLock}
             onValueChange={setEditedLock}
             color={PAGE.journal.primary[1]}
+            style={{ marginBottom: 10 }}
           />
 
           {/* mood */}

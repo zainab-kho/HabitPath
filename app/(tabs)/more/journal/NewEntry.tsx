@@ -263,6 +263,7 @@ export default function JournalPage() {
                         value={lock}
                         onValueChange={setLock}
                         color={PAGE.journal.primary[1]}
+                        style={{ marginBottom: 10 }}
                     />
 
                     {/* mood */}

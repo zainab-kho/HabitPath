@@ -1,7 +1,7 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 // gesture-handler scroll + root view so scrolling works inside the course modal
 import { GestureHandlerRootView, ScrollView as GHScrollView } from 'react-native-gesture-handler';
 
@@ -17,6 +17,7 @@ import ShadowBox from '@/ui/ShadowBox';
 import Calendar from '@/ui/Calendar';
 import TimePicker from '@/ui/TimePicker';
 import { formatLocalDate, parseLocalDate } from '@/utils/dateUtils';
+import ToggleRow from '@/ui/ToggleRow';
 
 export default function NewAssignment() {
     const { user } = useAuth();
@@ -362,20 +363,13 @@ export default function NewAssignment() {
                         </View>
 
                         {/* DUE TIME TOGGLE */}
-                        <View style={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            marginBottom: 10,
-                        }}>
-                            <Text style={fontStyles.bodySmall}>Add due time?</Text>
-                            <Switch
-                                value={hasDueTime}
-                                onValueChange={setHasDueTime}
-                                trackColor={{ false: '#ddd', true: PAGE.assignments.primary[1] }}
-                                thumbColor="#fff"
-                            />
-                        </View>
+                        <ToggleRow
+                            label="Add due time?"
+                            value={hasDueTime}
+                            onValueChange={setHasDueTime}
+                            color={PAGE.assignments.primary[1]}
+                            style={{ marginBottom: 10 }}
+                        />
 
                         {/* TIME PICKER */}
                         {hasDueTime && (

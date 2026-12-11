@@ -26,7 +26,7 @@ interface EmptyStateViewProps {
 
 export default function EmptyStateView({
   icon,
-  iconTintColor = COLORS.Primary,
+  iconTintColor = COLORS.Accent,
   title,
   description,
   buttonText,
@@ -36,7 +36,7 @@ export default function EmptyStateView({
 }: EmptyStateViewProps) {
   return (
     <View style={[{ flex: 1, justifyContent: 'center', alignItems: 'center' }, containerStyle]}>
-      <ShadowBox contentBorderRadius={30} shadowBorderRadius={30}>
+      <View style={{ backgroundColor: '#fff', borderWidth: 1, borderRadius: 20,}}>
         <View style={{ alignItems: 'center', gap: 20, paddingHorizontal: 20, paddingVertical: 30 }}>
           <Image source={icon} style={{ width: ICON_SIZE, height: ICON_SIZE, tintColor: iconTintColor }} />
 
@@ -58,7 +58,7 @@ export default function EmptyStateView({
             </ShadowBox>
           )}
         </View>
-      </ShadowBox>
+      </View>
     </View>
   );
 }

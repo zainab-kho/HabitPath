@@ -17,7 +17,6 @@ import {
   Image,
   Keyboard,
   Pressable,
-  Switch,
   Text,
   TextInput,
   TouchableWithoutFeedback,
@@ -28,6 +27,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 import { fontStyles, uiStyles } from '@/styles';
 import { lightenColor } from '@/utils';
 import { formatLocalDate } from '@/utils/dateUtils';
+import ToggleRow from '@/ui/ToggleRow';
 
 const PRESET_TAGS = ['Food', 'Fun', 'Self-Care', 'Shopping', 'Entertainment', 'Travel', 'Fitness', 'Learning'];
 
@@ -493,21 +493,13 @@ export default function NewRewardItem() {
                     </View>
 
                     {/* recurring toggle — same switch row style as the new habit page */}
-                    <View style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      paddingVertical: 4,
-                      paddingHorizontal: 2,
-                    }}>
-                      <Text style={fontStyles.bodySmall}>Recurring?</Text>
-                      <Switch
-                        value={recurring}
-                        onValueChange={setRecurring}
-                        trackColor={{ false: '#ddd', true: PAGE.rewards.primary[0] }}
-                        thumbColor="#fff"
-                      />
-                    </View>
+                    <ToggleRow
+                      label="Recurring?"
+                      value={recurring}
+                      onValueChange={setRecurring}
+                      color={PAGE.rewards.primary[0]}
+                      style={{ paddingVertical: 4, paddingHorizontal: 2 }}
+                    />
                   </View>
                 )}
 

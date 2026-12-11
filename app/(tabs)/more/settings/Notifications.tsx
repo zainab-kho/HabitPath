@@ -3,7 +3,7 @@
 // tick-off. Each can be turned off or moved to a different time. These are
 // device-local (AsyncStorage), separate from the per-habit reminders set on a habit.
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { COLORS, REWARD_COLORS } from '@/colors';
 import { useAuth } from '@/contexts/AuthContext';
@@ -23,6 +23,7 @@ import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import TimePicker from '@/ui/TimePicker';
+import ToggleRow from '@/ui/ToggleRow';
 
 
 const NUDGE_LABELS: Record<NudgeSlot, { label: string; hint: string }> = {
@@ -99,19 +100,13 @@ export default function NotificationSettings() {
 
                         return (
                             <View key={slot} style={{ gap: 10 }}>
-                                <View style={styles.row}>
-                                    <View style={{ flex: 1, paddingRight: 10 }}>
-                                        <Text style={fontStyles.body}>{NUDGE_LABELS[slot].label}</Text>
-                                        <Text style={[fontStyles.label, { opacity: 0.5 }]}>
-                                            {NUDGE_LABELS[slot].hint}
-                                        </Text>
-                                    </View>
-                                    <Switch
-                                        trackColor={{ true: REWARD_COLORS.Accent }}
-                                        value={enabled}
-                                        onValueChange={(value) => toggleNudge(slot, value)}
-                                    />
-                                </View>
+                                <ToggleRow
+                                    label={NUDGE_LABELS[slot].label}
+                                    description={NUDGE_LABELS[slot].hint}
+                                    value={enabled}
+                                    onValueChange={(value) => toggleNudge(slot, value)}
+                                    color={REWARD_COLORS.Accent}
+                                />
 
                                 {/* tap the time to open the wheel */}
                                 {enabled && (
@@ -134,11 +129,3 @@ export default function NotificationSettings() {
         </AppLinearGradient>
     );
 }
-
-const styles = StyleSheet.create({
-    row: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-    },
-});

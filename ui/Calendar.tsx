@@ -2,7 +2,7 @@
 // the month calendar used for picking dates: a habit's start date, snoozing, journal entries,
 // assignments, countdowns, goals. with weekSelectMode it picks a whole week instead of one day
 // (weekly goals, and the assignment week planner)
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 
 import { SYSTEM_ICONS } from '@/constants';
@@ -68,27 +68,28 @@ export default function Calendar({
   const year = shownMonth.getFullYear();
   const month = shownMonth.getMonth();
 
+  // every day in the grid: the end of last month so the 1st lands under the right weekday,
+  // this month, then the start of next month to finish the last row
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  // empty cells before the 1st, so it lands under the right weekday
-  const leadingBlanks = (new Date(year, month, 1).getDay() - weekStartDay + 7) % 7;
+  const daysBefore = (new Date(year, month, 1).getDay() - weekStartDay + 7) % 7;
+  const cellCount = Math.ceil((daysBefore + daysInMonth) / 7) * 7;
+  const cells = Array.from({ length: cellCount }, (_, i) => new Date(year, month, 1 - daysBefore + i, 12));
 
   const todayKey = formatLocalDate(new Date());
   const minKey = minDate ? formatLocalDate(minDate) : null;
   const selectedKey = selectedDate ? formatLocalDate(selectedDate) : null;
 
-  // the seven days of the picked week, in week mode
-  const selectedWeek = useMemo(() => {
-    if (!weekSelectMode || !selectedDate) return [];
-    const start = startOfWeek(selectedDate, weekStartDay);
-    return Array.from({ length: 7 }, (_, i) => {
-      const day = new Date(start);
-      day.setDate(start.getDate() + i);
-      return formatLocalDate(day);
-    });
-  }, [weekSelectMode, selectedDate, weekStartDay]);
+  // the first and last day of the picked week, in week mode. dates as 'YYYY-MM-DD'
+  // sort the same as text, so "in the week" is just "between these two"
+  const weekStart = weekSelectMode && selectedDate ? startOfWeek(selectedDate, weekStartDay) : null;
+  const weekStartKey = weekStart ? formatLocalDate(weekStart) : null;
+  const weekEndKey = weekStart
+    ? formatLocalDate(new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6))
+    : null;
 
-  const pick = (day: number) => {
-    const date = new Date(year, month, day, 12);
+  // a day from last or next month also moves the calendar to that month
+  const pick = (date: Date) => {
+    if (date.getMonth() !== month) setShownMonth(new Date(date.getFullYear(), date.getMonth(), 1));
     onSelectDate(weekSelectMode ? startOfWeek(date, weekStartDay) : date);
   };
 
@@ -120,25 +121,21 @@ export default function Calendar({
 
       {/* the days */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-        {Array.from({ length: leadingBlanks }, (_, i) => (
-          <View key={`blank-${i}`} style={{ width: CELL_WIDTH, aspectRatio: 1 }} />
-        ))}
-
-        {Array.from({ length: daysInMonth }, (_, i) => {
-          const day = i + 1;
-          const key = formatLocalDate(new Date(year, month, day));
+        {cells.map(date => {
+          const key = formatLocalDate(date);
+          const otherMonth = date.getMonth() !== month;
           const disabled = minKey !== null && key < minKey;
           const isToday = key === todayKey;
-          const inWeek = selectedWeek.includes(key);
+          const inWeek = weekStartKey !== null && weekEndKey !== null && key >= weekStartKey && key <= weekEndKey;
           const selected = weekSelectMode ? inWeek : key === selectedKey;
-          const weekStarts = inWeek && key === selectedWeek[0];
-          const weekEnds = inWeek && key === selectedWeek[6];
+          const weekStarts = key === weekStartKey;
+          const weekEnds = key === weekEndKey;
 
           return (
             <Pressable
-              key={day}
+              key={key}
               style={{ width: CELL_WIDTH, aspectRatio: 1, justifyContent: 'center', alignItems: 'center' }}
-              onPress={() => pick(day)}
+              onPress={() => pick(date)}
               disabled={disabled}
             >
               {/* the band across the picked week, rounded at both ends */}
@@ -172,13 +169,9 @@ export default function Calendar({
                   borderColor: selectedDateColor,
                 }}
               >
-                <Text
-                  style={[
-                    fontStyles.caption,
-                    disabled && { opacity: 0.25 },
-                  ]}
-                >
-                  {day}
+                {/* days that can't be picked fade the most, other months' days a little less */}
+                <Text style={[fontStyles.caption, { opacity: disabled ? 0.25 : otherMonth ? 0.4 : 1 }]}>
+                  {date.getDate()}
                 </Text>
               </View>
             </Pressable>

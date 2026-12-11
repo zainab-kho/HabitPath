@@ -7,6 +7,8 @@ import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'rea
 
 import { WeekPlan } from '@/hooks/useAssignmentData';
 import Calendar from '@/ui/Calendar';
+import { WEEK_DAYS } from '@/constants';
+import { formatLocalDate, getWeekStartDow } from '@/utils/dateUtils';
 
 interface AddWeekModalProps {
     visible: boolean;
@@ -19,7 +21,9 @@ interface AddWeekModalProps {
 }
 
 export default function AddWeekModal({ visible, weekPlans, onClose, onSave }: AddWeekModalProps) {
-    const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    // weeks start on the day picked in settings, like the rest of the app
+    const weekStartDow = getWeekStartDow();
+    const DAYS = WEEK_DAYS.map((_, i) => WEEK_DAYS[(weekStartDow + i) % 7]);
     const [selectedDays, setSelectedDays] = useState<string[]>([]);
     const [selectedWeekOffset, setSelectedWeekOffset] = useState(0); // 0 = current week, 1 = next week, etc.
 
@@ -30,9 +34,8 @@ export default function AddWeekModal({ visible, weekPlans, onClose, onSave }: Ad
 
         for (let i = 0; i < 15; i++) {
             const weekStart = new Date(today);
-            const dayOfWeek = today.getDay();
-            const daysToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-            weekStart.setDate(today.getDate() + daysToMonday + (i * 7));
+            const daysSinceWeekStart = (today.getDay() - weekStartDow + 7) % 7;
+            weekStart.setDate(today.getDate() - daysSinceWeekStart + (i * 7));
 
             const weekEnd = new Date(weekStart);
             weekEnd.setDate(weekStart.getDate() + 6);
@@ -75,8 +78,12 @@ export default function AddWeekModal({ visible, weekPlans, onClose, onSave }: Ad
             return;
         }
 
+        // any overlap counts, not just the exact same week. plans made before the week-start
+        // setting was used here start on mondays, so a new week can partly cover an old one
+        const startKey = formatLocalDate(selectedWeek.start);
+        const endKey = formatLocalDate(selectedWeek.end);
         const alreadyExists = weekPlans.some(
-            plan => plan.weekRange.label === selectedWeek.label
+            plan => formatLocalDate(plan.weekRange.start) <= endKey && formatLocalDate(plan.weekRange.end) >= startKey
         );
 
         if (alreadyExists) {
@@ -147,8 +154,7 @@ export default function AddWeekModal({ visible, weekPlans, onClose, onSave }: Ad
                         <ShadowBox style={{ marginBottom: 20, marginHorizontal: 3 }}>
                             <Calendar
                                 weekSelectMode
-                                // assignment weeks always run monday to sunday, and past weeks can't be picked
-                                weekStartDay={1}
+                                // past weeks can't be picked
                                 minDate={weekOptions[0].start}
                                 selectedDate={selectedWeek.start}
                                 selectedDateColor={PAGE.assignments.primary[0]}

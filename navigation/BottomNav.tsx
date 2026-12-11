@@ -1,6 +1,6 @@
 // @/navigation/BottomNav.tsx
-// the tab bar along the bottom of the main pages. habits is always first, the other three
-// are whichever pages were picked in settings. the open page's icon turns green
+// the tab bar along the bottom of the main pages. habits is always first, the rest are
+// whichever pages were picked in settings. the open page's icon turns green
 import { useRouter, usePathname } from 'expo-router';
 import React from 'react';
 import { Image, Pressable, View } from 'react-native';

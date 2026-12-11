@@ -11,6 +11,9 @@ export const STORAGE_KEYS = {
   // configurable bottom-nav tabs (slots 2–4; slot 1 is always Habits)
   NAV_TABS: '@nav_tabs',
 
+  // which quick-write button(s) the habits page shows: journal, notes or both
+  QUICK_WRITE_BUTTON: '@quick_write_button',
+
   JOURNAL_CACHE: '@journal_cache',
   JOURNAL_DIRTY: '@journal_dirty',
 

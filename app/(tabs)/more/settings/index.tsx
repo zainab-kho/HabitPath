@@ -19,6 +19,7 @@ import ExchangeRateModal from '@/modals/rewards/ExchangeRateModal';
 import FeedbackModal from '@/modals/FeedbackModal';
 import { STORAGE_KEYS } from '@/storage/keys';
 import { getWeekStartDow, setWeekStartDay } from '@/utils/dateUtils';
+import { QUICK_WRITE_OPTIONS, useQuickWriteButton } from '@/hooks/useQuickWriteButton';
 
 const WEEK_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -26,6 +27,8 @@ const WEEK_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 export default function SettingsPage() {
     const router = useRouter();
     const { user, signOut, startCodeRecovery } = useAuth();
+    // journal, notes or both on the habits page
+    const quickWrite = useQuickWriteButton();
 
 
     // set default reset time to 4:00AM
@@ -321,6 +324,35 @@ export default function SettingsPage() {
                             })}
                         </View>
                     )}
+
+                    {/* the quick-write button on the habits page */}
+                    <View style={{ gap: 8 }}>
+                        <Text style={fontStyles.body}>Quick button on Habits</Text>
+
+                        <View style={{ flexDirection: 'row', gap: 8 }}>
+                            {QUICK_WRITE_OPTIONS.map(({ value, label }) => {
+                                const isSelected = quickWrite.choice === value;
+                                return (
+                                    <Pressable key={value} onPress={() => quickWrite.choose(value)}>
+                                        <ShadowBox
+                                            contentBackgroundColor={isSelected ? COLORS.TimeLabel : '#fff'}
+                                            contentBorderColor={isSelected ? '#000' : COLORS.TimeLabel}
+                                            shadowBorderColor={isSelected ? '#000' : COLORS.TimeLabel}
+                                            shadowColor={isSelected ? '#000' : COLORS.TimeLabel}
+                                        >
+                                            <View style={{ paddingVertical: 6, paddingHorizontal: 10 }}>
+                                                <Text style={fontStyles.bodySmall}>{label}</Text>
+                                            </View>
+                                        </ShadowBox>
+                                    </Pressable>
+                                );
+                            })}
+                        </View>
+
+                        <Text style={fontStyles.label}>
+                            {QUICK_WRITE_OPTIONS.find(option => option.value === quickWrite.choice)?.hint}
+                        </Text>
+                    </View>
 
                     {/* navigation bar customization */}
                     <ShadowBox

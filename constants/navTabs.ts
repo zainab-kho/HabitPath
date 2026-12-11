@@ -45,10 +45,10 @@ export const NAV_DESTINATIONS: Record<NavTabId, NavDestination> = {
 export const FIXED_TAB: NavTabId = 'habits';
 
 // how many tabs after that one people get to choose
-export const CONFIGURABLE_SLOT_COUNT = 3;
+export const CONFIGURABLE_SLOT_COUNT = 4;
 
 // what those choosable tabs are until someone changes them
-export const DEFAULT_NAV_TABS: NavTabId[] = ['paths', 'assignments', 'journal'];
+export const DEFAULT_NAV_TABS: NavTabId[] = ['paths', 'assignments', 'journal', 'notes'];
 
 // everything that can be picked for a choosable tab: all pages except the fixed one
 export const SELECTABLE_TABS: NavTabId[] = (

@@ -1,6 +1,6 @@
 // @/app/(tabs)/more/settings/NavBar.tsx
-// Lets the user choose which 3 destinations fill slots 2–4 of the bottom nav.
-// Slot 1 is always Habits and is shown locked.
+// pick which pages fill the bottom nav after habits, in the order you tap them.
+// habits is always slot 1 and is shown locked
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -18,7 +18,7 @@ export default function NavBarSettings() {
     const router = useRouter();
     const { navTabs, setNavTabs, resetNavTabs } = useNavTabs();
 
-    // local draft; selection order determines slot order (slots 2 → 4)
+    // local draft; selection order determines slot order, starting at slot 2
     const [selected, setSelected] = useState<NavTabId[]>(navTabs);
     const [saving, setSaving] = useState(false);
 
@@ -60,7 +60,7 @@ export default function NavBarSettings() {
 
                 <ScrollView contentContainerStyle={{ paddingHorizontal: 30, gap: 20, paddingBottom: 120 }}>
                     <Text style={[fontStyles.body, { textAlign: 'center', opacity: 0.7 }]}>
-                        Habits always stays first. Pick 3 more, in the order you tap them.
+                        Habits always stays first. Pick {CONFIGURABLE_SLOT_COUNT} more, in the order you tap them.
                     </Text>
 
                     {/* live preview of the bar */}
@@ -102,7 +102,7 @@ export default function NavBarSettings() {
                     {/* selectable pool */}
                     <View style={{ gap: 10 }}>
                         <Text style={[fontStyles.bodyLight, { opacity: 0.5, textTransform: 'uppercase', letterSpacing: 0.5 }]}>
-                            Slots 2–4 · pick {CONFIGURABLE_SLOT_COUNT}
+                            Slots 2–{CONFIGURABLE_SLOT_COUNT + 1} · pick {CONFIGURABLE_SLOT_COUNT}
                         </Text>
 
                         {SELECTABLE_TABS.map(id => {

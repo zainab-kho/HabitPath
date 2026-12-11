@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
 
 import HabitsList from '@/components/habits/HabitsList';
 import { isHabitActiveToday } from '@/utils/habitUtils';
@@ -28,10 +28,16 @@ import {
   parseLocalDate,
 } from '@/utils/dateUtils';
 import { useGradientForTime } from '@/utils/gradients';
+import { useQuickWriteButton } from '@/hooks/useQuickWriteButton';
 
 export default function HabitsPage() {
   const { user } = useAuth();
   const gradient = useGradientForTime();
+  // which quick-write button(s) to show, picked in settings
+  const quickWrite = useQuickWriteButton();
+  const openNewEntry = () => router.push('/more/journal/NewEntry');
+  // 'new' opens an empty note with the keyboard already up
+  const openNewNote = () => router.push('/more/notes/new');
 
   const atNoon = (d: Date) =>
     new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0, 0);
@@ -282,39 +288,44 @@ export default function HabitsPage() {
           resetMin={resetTime.minute}
         />
 
-        {/* floating buttons */}
-        <View style={{ position: 'absolute', bottom: 10, right: 0, zIndex: 5 }}>
-          <View style={{ flexDirection: 'row', gap: 10, opacity: 1 }}>
-            <Pressable onPress={() => router.push('/more/journal/NewEntry')}>
-              <ShadowBox
-                contentBackgroundColor={PAGE.journal.primary[1]}
-                contentBorderRadius={30}
-                shadowBorderRadius={30}
-              >
-                <View
-                  style={{ width: 40, height: 40, justifyContent: 'center', alignItems: 'center' }}
-                >
-                  <Image source={SYSTEM_ICONS.write} style={{ width: 20, height: 20 }} />
-                </View>
-              </ShadowBox>
-            </Pressable>
-
-            <Pressable onPress={() => router.push({ pathname: '/habits/NewHabitPage', params: { startDate: formatLocalDate(viewingDate) } })}>
-              <ShadowBox
-                contentBackgroundColor={COLORS.Accent}
-                contentBorderRadius={30}
-                shadowBorderRadius={30}
-              >
-                <View
-                  style={{ width: 40, height: 40, justifyContent: 'center', alignItems: 'center' }}
-                >
-                  <Image source={SYSTEM_ICONS.plus} style={{ width: 20, height: 20 }} />
-                </View>
-              </ShadowBox>
-            </Pressable>
+        {/* floating buttons. with both quick-write buttons, notes sits alone on the left and
+            journal stays next to add-habit on the right */}
+        {quickWrite.loaded && quickWrite.choice === 'both' && (
+          <View style={{ position: 'absolute', bottom: 10, left: 0, zIndex: 5 }}>
+            <FloatingButton icon={SYSTEM_ICONS.lists} color={PAGE.notes.primary[0]} onPress={openNewNote} />
           </View>
+        )}
+        <View style={{ position: 'absolute', bottom: 10, right: 0, zIndex: 5, flexDirection: 'row', gap: 10 }}>
+          {quickWrite.loaded && quickWrite.choice === 'notes' && (
+            <FloatingButton icon={SYSTEM_ICONS.lists} color={PAGE.notes.primary[0]} onPress={openNewNote} />
+          )}
+          {quickWrite.loaded && quickWrite.choice !== 'notes' && (
+            <FloatingButton icon={SYSTEM_ICONS.write} color={PAGE.journal.primary[1]} onPress={openNewEntry} />
+          )}
+          <FloatingButton
+            icon={SYSTEM_ICONS.plus}
+            color={COLORS.Accent}
+            onPress={() => router.push({ pathname: '/habits/NewHabitPage', params: { startDate: formatLocalDate(viewingDate) } })}
+          />
         </View>
       </PageContainer>
     </LinearGradient>
+  );
+}
+
+/* ============================================================================
+   FLOATING BUTTON
+============================================================================ */
+
+// one of the round buttons floating at the bottom of the page
+function FloatingButton({ icon, color, onPress }: { icon: ImageSourcePropType; color: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress}>
+      <ShadowBox contentBackgroundColor={color} contentBorderRadius={30} shadowBorderRadius={30}>
+        <View style={{ justifyContent: 'center', alignItems: 'center', width: 40, height: 40 }}>
+          <Image source={icon} style={{ width: 20, height: 20 }} />
+        </View>
+      </ShadowBox>
+    </Pressable>
   );
 }

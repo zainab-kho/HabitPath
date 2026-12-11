@@ -1,6 +1,6 @@
 // @/navigation/NavTabsContext.tsx
-// Holds the user's configurable bottom-nav tabs (slots 2–4) and keeps BottomNav
-// and the settings screen in sync live, persisting changes to AsyncStorage.
+// the tabs picked for the bottom nav (every slot after habits). keeps the nav bar and the
+// settings page in step, and saves the picks on the phone
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
@@ -8,7 +8,7 @@ import { CONFIGURABLE_SLOT_COUNT, DEFAULT_NAV_TABS, NAV_DESTINATIONS, NavTabId, 
 import { STORAGE_KEYS } from '@/storage/keys';
 
 interface NavTabsContextType {
-  // the three configurable tab ids (slots 2–4)
+  // the picked tabs, in order, after habits
   navTabs: NavTabId[];
   // replace the configurable tabs; ignored unless exactly CONFIGURABLE_SLOT_COUNT valid ids
   setNavTabs: (tabs: NavTabId[]) => void;
@@ -18,7 +18,7 @@ interface NavTabsContextType {
 
 const NavTabsContext = createContext<NavTabsContextType | undefined>(undefined);
 
-// drop unknown/duplicate ids; only accept a fully-valid set of the right size
+// drops unknown and repeated ids. only a full set of the right size counts
 function sanitize(tabs: unknown): NavTabId[] | null {
   if (!Array.isArray(tabs)) return null;
   const seen = new Set<string>();
@@ -33,6 +33,20 @@ function sanitize(tabs: unknown): NavTabId[] | null {
   return valid.length === CONFIGURABLE_SLOT_COUNT ? valid : null;
 }
 
+// a saved layout from when there were a different number of slots: keeps the picks that are
+// still valid, in order, and fills each empty slot with that slot's default if it isn't picked
+// already, then any other default, then any other page. so going from 3 slots to 4 keeps
+// someone's 3 and adds notes, the 4th default
+function fitToSlots(tabs: unknown): NavTabId[] | null {
+  if (!Array.isArray(tabs)) return null;
+  const kept = tabs.filter((t, i): t is NavTabId =>
+    typeof t === 'string' && SELECTABLE_TABS.includes(t as NavTabId) && tabs.indexOf(t) === i,
+  );
+  const candidates = [...DEFAULT_NAV_TABS.slice(kept.length), ...DEFAULT_NAV_TABS, ...SELECTABLE_TABS];
+  const fillers = [...new Set(candidates)].filter(id => !kept.includes(id));
+  return [...kept, ...fillers].slice(0, CONFIGURABLE_SLOT_COUNT);
+}
+
 export function NavTabsProvider({ children }: { children: React.ReactNode }) {
   const [navTabs, setNavTabsState] = useState<NavTabId[]>(DEFAULT_NAV_TABS);
   const [loaded, setLoaded] = useState(false);
@@ -42,7 +56,7 @@ export function NavTabsProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       try {
         const raw = await AsyncStorage.getItem(STORAGE_KEYS.NAV_TABS);
-        const parsed = raw ? sanitize(JSON.parse(raw)) : null;
+        const parsed = raw ? fitToSlots(JSON.parse(raw)) : null;
         if (parsed) setNavTabsState(parsed);
       } catch {
         // keep default on any read/parse error

@@ -1,6 +1,8 @@
 // @/constants/navTabs.ts
 // every page that can go in the bottom nav bar. the nav bar itself and the
 // "navigation bar" page in settings both read from here, so they always agree
+import type { Href } from 'expo-router';
+
 import { SYSTEM_ICONS } from './icons';
 
 export type NavTabId =
@@ -17,7 +19,7 @@ interface NavDestination {
   id: NavTabId;
   label: string;
   // where tapping the tab goes
-  route: string;
+  route: Href;
   // how the current page's path looks when this tab is open. expo router leaves out
   // route groups like "(tabs)", so this is what the nav bar compares against to highlight the tab
   match: string;

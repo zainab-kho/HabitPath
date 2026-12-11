@@ -10,6 +10,7 @@ import { notePreview } from '@/lib/editor/noteContent';
 import { Note } from '@/types/Note';
 import ShadowBox from '@/ui/ShadowBox';
 import SwipeActionSlide from '@/ui/SwipeActionSlide';
+import { fontStyles } from '@/styles';
 
 interface NoteCardProps {
     note: Note;
@@ -124,18 +125,15 @@ const styles = StyleSheet.create({
         gap: 10,
     },
     title: {
+        ...fontStyles.bold,
         flex: 1,
-        fontFamily: 'p1',
-        fontSize: 15,
     },
     date: {
-        fontFamily: 'p2',
-        fontSize: 15,
+        ...fontStyles.body,
     },
     body: {
+        ...fontStyles.bodyLight,
         flex: 1,
-        fontFamily: 'p3',
-        fontSize: 15,
         lineHeight: 20,
     },
     time: {

@@ -76,7 +76,7 @@ export default function NotesFolderPage() {
                     <PageHeader title={title} showBackButton />
 
                     <ScrollView
-                        contentContainerStyle={{ paddingHorizontal: 3, paddingBottom: 65, paddingTop: 5 }}
+                        contentContainerStyle={{ paddingHorizontal: 3, paddingBottom: 50, paddingTop: 5 }}
                         style={{ flex: 1 }}
                         showsVerticalScrollIndicator={false}
                     >

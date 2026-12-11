@@ -652,7 +652,7 @@ export default function JournalEntryDetail() {
                 },
               ]}
               placeholder="Where are you right now?"
-              placeholderTextColor="rgba(0,0,0,0.5)"
+              placeholderTextColor={COLORS.Placeholder}
               value={editedLocation}
               onChangeText={setEditedLocation}
               cursorColor={PAGE.journal.primary[1]}
@@ -695,7 +695,7 @@ export default function JournalEntryDetail() {
                 textAlignVertical="top"
                 cursorColor={PAGE.journal.primary[1]}
                 selectionColor={PAGE.journal.primary[1]}
-                placeholderTextColor="rgba(0,0,0,0.5)"
+                placeholderTextColor={COLORS.Placeholder}
                 value={editedEntry}
                 onChangeText={setEditedEntry}
               />
@@ -718,7 +718,7 @@ export default function JournalEntryDetail() {
                   source={SYSTEM_ICONS.musicNote}
                   style={{ width: 14, height: 14 }}
                 />
-                <Text style={{ fontFamily: 'p1', fontSize: 12, color: 'rgba(0,0,0,0.3)' }} numberOfLines={1}>
+                <Text style={[fontStyles.bold, { fontSize: 12, color: 'rgba(0,0,0,0.3)' }]} numberOfLines={1}>
                   {editedSong ? editedSong.title : 'add song'}
                 </Text>
               </Pressable>
@@ -731,7 +731,7 @@ export default function JournalEntryDetail() {
                   source={SYSTEM_ICONS.journal}
                   style={{ width: 14, height: 14, opacity: 0.4 }}
                 />
-                <Text style={{ fontFamily: 'p1', fontSize: 12, color: 'rgba(0,0,0,0.3)' }} numberOfLines={1}>
+                <Text style={[fontStyles.bold, { fontSize: 12, color: 'rgba(0,0,0,0.3)' }]} numberOfLines={1}>
                   {editedBook ? editedBook.title : 'add book'}
                 </Text>
               </Pressable>
@@ -744,7 +744,7 @@ export default function JournalEntryDetail() {
                   source={SYSTEM_ICONS.show}
                   style={{ width: 14, height: 14, opacity: 0.4 }}
                 />
-                <Text style={{ fontFamily: 'p1', fontSize: 12, color: 'rgba(0,0,0,0.3)' }} numberOfLines={1}>
+                <Text style={[fontStyles.bold, { fontSize: 12, color: 'rgba(0,0,0,0.3)' }]} numberOfLines={1}>
                   {editedShow ? editedShow.title : 'add show'}
                 </Text>
               </Pressable>
@@ -868,13 +868,11 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   dateText: {
-    fontFamily: 'p1',
-    fontSize: 15,
+    ...fontStyles.bold,
     flex: 1,
   },
   timeText: {
-    fontFamily: 'p2',
-    fontSize: 14,
+    ...fontStyles.bodySmall,
   },
   moodBadge: {
     flexDirection: 'row',
@@ -898,8 +896,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   entryText: {
-    fontFamily: 'p3',
-    fontSize: 15,
+    ...fontStyles.bodyLight,
     lineHeight: 22,
     marginTop: 4,
   },

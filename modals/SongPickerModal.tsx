@@ -282,9 +282,9 @@ const styles = StyleSheet.create({
     },
 
     closeBtn: {
+        ...fontStyles.bold,
         fontSize: 16,
         color: '#888',
-        fontFamily: 'p1',
     },
 
     searchRow: {
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
     },
 
     stateText: {
-        fontFamily: 'p1',
+        ...fontStyles.bold,
         fontSize: 13,
         color: '#999',
     },
@@ -350,26 +350,25 @@ const styles = StyleSheet.create({
     },
 
     songTitle: {
-        fontFamily: 'p2',
+        ...fontStyles.bodySmall,
         fontSize: 13,
         color: '#222',
     },
 
     songArtist: {
-        fontFamily: 'p1',
+        ...fontStyles.bold,
         fontSize: 12,
         color: '#555',
     },
 
     songAlbum: {
-        fontFamily: 'p1',
+        ...fontStyles.bold,
         fontSize: 11,
         color: '#aaa',
     },
 
     addIcon: {
-        fontSize: 22,
+        ...fontStyles.h1,
         color: PAGE.journal.primary[1],
-        fontFamily: 'p2',
     },
 });

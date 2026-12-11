@@ -5,6 +5,13 @@ import { OPACITY } from '@/colors';
 import { StyleSheet } from 'react-native';
 
 export const fontStyles = StyleSheet.create({
+  // one big number that a card is about, like the time left on a countdown
+  display: {
+    color: '#000',
+    fontSize: 40,
+    lineHeight: 44,
+    fontFamily: 'apercu_med',
+  },
   // page titles
   h1: {
     color: '#000',
@@ -28,6 +35,12 @@ export const fontStyles = StyleSheet.create({
     color: '#000',
     fontSize: 15,
     fontFamily: 'apercu_med',
+  },
+  // body in bold, for the few spots that need weight, like dates on journal entries
+  bold: {
+    color: '#000',
+    fontSize: 15,
+    fontFamily: 'apercu_bold',
   },
   // a bit smaller than body, for tighter spots like chips and toggles
   bodySmall: {

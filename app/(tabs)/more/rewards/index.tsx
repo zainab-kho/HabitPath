@@ -235,7 +235,7 @@ export default function RewardsPage() {
                     pointsResetDate={pointsResetDate}
                 />
 
-                <ScrollView contentContainerStyle={{ paddingBottom: 40, marginRight: 3, }} showsVerticalScrollIndicator={false}>
+                <ScrollView contentContainerStyle={{ paddingBottom: 50, marginRight: 3, }} showsVerticalScrollIndicator={false}>
                     {loading ? (
                         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: 150 }}>
                             <ActivityIndicator size="small" color={PAGE.rewards.primary[0]} />
@@ -479,7 +479,7 @@ const s = StyleSheet.create({
         borderRadius: 4,
     },
     cardName: {
-        fontFamily: 'p2',
+        ...fontStyles.bodySmall,
         fontSize: 13,
         textAlign: 'center',
         marginBottom: 5,

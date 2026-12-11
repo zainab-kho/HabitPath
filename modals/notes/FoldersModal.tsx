@@ -259,12 +259,11 @@ const styles = StyleSheet.create({
         gap: 10,
     },
     folderTitle: {
-        fontFamily: 'p1',
-        fontSize: 15,
+        ...fontStyles.bold,
         flexShrink: 1,
     },
     folderDate: {
-        fontFamily: 'p2',
+        ...fontStyles.bodySmall,
         fontSize: 13,
     },
     deleteFolderButton: {
@@ -295,9 +294,8 @@ const styles = StyleSheet.create({
         paddingVertical: 8,
     },
     addFolderInput: {
+        ...fontStyles.bodyLightSmall,
         flex: 1,
-        fontFamily: 'p3',
-        fontSize: 14,
         color: '#333',
         padding: 0,
     },

@@ -6,6 +6,7 @@ import { PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants';
 import { MediaType, SongData } from '@/modals/SongPickerModal';
 import ShadowBox from '@/ui/ShadowBox';
+import { fontStyles } from '@/styles';
 
 const MEDIA_LABELS: Record<MediaType, { note: string; icon: keyof typeof SYSTEM_ICONS }> = {
     song: { note: 'Listening to...', icon: 'headphones' },
@@ -107,23 +108,22 @@ const styles = StyleSheet.create({
         gap: 2,
     },
     note: {
-        fontFamily: 'p1',
+        ...fontStyles.bold,
         fontSize: 10,
         color: PAGE.journal.primary[0],
         letterSpacing: 0.3,
     },
     title: {
-        fontFamily: 'p2',
-        fontSize: 14,
+        ...fontStyles.bodySmall,
         color: '#222',
     },
     artist: {
-        fontFamily: 'p1',
+        ...fontStyles.bold,
         fontSize: 12,
         color: '#444',
     },
     album: {
-        fontFamily: 'p1',
+        ...fontStyles.bold,
         fontSize: 11,
         color: '#777',
     },

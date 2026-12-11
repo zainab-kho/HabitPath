@@ -1,6 +1,7 @@
 // components/habits/ProgressBar.tsx
-import { COLORS, HABIT_COLORS, REWARD_COLORS } from '@/colors';
+import { COLORS, HABIT_COLORS, OPACITY, REWARD_COLORS, withOpacity } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants';
+import PercentBar from '@/ui/PercentBar';
 import ShadowBox from '@/ui/ShadowBox';
 import { useRouter } from 'expo-router';
 import React from 'react';
@@ -55,49 +56,14 @@ export default function ProgressBar({
         </ShadowBox>
       </Pressable>
 
-      {/* progress bar */}
+      {/* progress bar. skipped habits sit right after the done ones, so a day with skips never reaches 100% */}
       <View style={styles.progressBarContainer}>
-        <View style={{ borderRadius: 20, backgroundColor: '#fff', borderWidth: 1 }}>
-          <View style={styles.progressBar}>
-
-            {/* completed fill (green / gold when 100%) */}
-            {completedPct > 0 && (
-              <View
-                style={[
-                  styles.progressFill,
-                  {
-                    width: `${completedPct}%`,
-                    backgroundColor: isAllDone ? COLORS.Accent : COLORS.Primary,
-                    zIndex: 2,
-                  },
-                ]}
-              />
-            )}
-
-            {/* skipped habits stacks right after completed */}
-            {skippedPct > 0 && (
-              <View
-                style={[
-                  styles.progressFill,
-                  {
-                    left: `${completedPct}%`,
-                    width: `${skippedPct}%`,
-                    backgroundColor: '#D8E6DD',
-                    opacity: 0.6,
-                    zIndex: 1,
-                  },
-                ]}
-              />
-            )}
-
-            {/* percentage label */}
-            <View style={styles.progressTextContainer}>
-              <Text style={styles.progressText}>
-                {grandTotal > 0 ? `${Math.round((completedHabits / grandTotal) * 100)}%` : '0%'}
-              </Text>
-            </View>
-          </View>
-        </View>
+        <PercentBar
+          percent={completedPct}
+          color={isAllDone ? COLORS.Accent : COLORS.Primary}
+          after={{ percent: skippedPct, color: withOpacity('#D8E6DD', OPACITY.Archived) }}
+          label={grandTotal > 0 ? `${Math.round((completedHabits / grandTotal) * 100)}%` : '0%'}
+        />
       </View>
 
       {/* streak badge */}
@@ -146,34 +112,5 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     marginTop: 3,
-  },
-  progressBar: {
-    height: 30,
-    borderRadius: 20,
-    overflow: 'hidden',
-    backgroundColor: '#fff',
-    position: 'relative',
-  },
-  progressFill: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    bottom: 0,
-  },
-  progressTextContainer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 3,
-  },
-  progressText: {
-    fontSize: 12,
-    fontFamily: 'label',
-    color: '#000',
-    fontWeight: '600',
   },
 });

@@ -566,7 +566,7 @@ export default function NewRewardItem() {
                         </View>
 
                         {/* name — same font as the real wishlist card */}
-                        <Text style={{ fontFamily: 'p2', fontSize: 13, textAlign: 'center', marginBottom: 5 }} numberOfLines={1}>
+                        <Text style={[fontStyles.bodySmall, { fontSize: 13, textAlign: 'center', marginBottom: 5 }]} numberOfLines={1}>
                           {name || 'Reward Name'}
                         </Text>
 

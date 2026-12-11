@@ -1,7 +1,7 @@
 // @/app/(tabs)/more/countdown/index.tsx
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 // hooks
@@ -14,9 +14,10 @@ import EmptyStateView from '@/ui/EmptyStateView';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
+import { fontStyles } from '@/styles';
 
 // constants
-import { PAGE } from '@/colors';
+import { OPACITY, PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants';
 
 // components
@@ -33,7 +34,14 @@ export default function CountdownPage() {
     const { from } = useLocalSearchParams<{ from?: string }>();
     const fromDrawer = from === 'drawer';
 
-    const { countdowns, loading, loadData } = useCountdowns(user?.id);
+    const { countdowns, loading, loadData, setArchived } = useCountdowns(user?.id);
+
+    // the main list, and the finished ones that were archived. past ones show the most recent first
+    const activeCountdowns = countdowns.filter(countdown => !countdown.archivedAt);
+    const pastCountdowns = countdowns
+        .filter(countdown => countdown.archivedAt)
+        .sort((a, b) => b.targetAt.localeCompare(a.targetAt));
+    const [showPast, setShowPast] = useState(false);
 
     // one clock shared by every card, so they all tick together
     const [now, setNow] = useState(() => new Date());
@@ -85,16 +93,54 @@ export default function CountdownPage() {
                 <ScrollView
                     showsVerticalScrollIndicator={false}
                     // room at the bottom so the last card can scroll clear of the add button
-                    contentContainerStyle={{ paddingBottom: 80 }}
+                    contentContainerStyle={{ paddingBottom: 50 }}
                 >
-                    {countdowns.map(countdown => (
-                        <CountdownCard
-                            key={countdown.id}
-                            countdown={countdown}
-                            now={now}
-                            onPress={() => openEditCountdown(countdown)}
+                    {activeCountdowns.length > 0 ? (
+                        activeCountdowns.map(countdown => (
+                            <CountdownCard
+                                key={countdown.id}
+                                countdown={countdown}
+                                now={now}
+                                onPress={() => openEditCountdown(countdown)}
+                                onArchive={() => setArchived(countdown, true)}
+                            />
+                        ))
+                    ) : (
+                        <EmptyStateView
+                            icon={SYSTEM_ICONS.stopwatch}
+                            title="Nothing counting down"
+                            description="Your finished countdowns are in past countdowns below."
+                            buttonText="New Countdown"
+                            buttonAction={openNewCountdown}
+                            buttonColor={PAGE.countdown.primary[0]}
+                            containerStyle={{ paddingVertical: 40 }}
                         />
-                    ))}
+                    )}
+
+                    {/* past countdowns, tucked away like archived paths */}
+                    {pastCountdowns.length > 0 && (
+                        <View style={{ marginTop: 20 }}>
+                            <Pressable onPress={() => setShowPast(prev => !prev)}>
+                                <Text style={[fontStyles.label, { textAlign: 'center', opacity: OPACITY.Faded }]}>
+                                    {showPast ? 'Hide' : 'Show'} Past Countdowns ({pastCountdowns.length})
+                                </Text>
+                            </Pressable>
+
+                            {showPast && (
+                                <View style={{ marginTop: 12, opacity: OPACITY.Archived }}>
+                                    {pastCountdowns.map(countdown => (
+                                        <CountdownCard
+                                            key={countdown.id}
+                                            countdown={countdown}
+                                            now={now}
+                                            onPress={() => openEditCountdown(countdown)}
+                                            onRestore={() => setArchived(countdown, false)}
+                                        />
+                                    ))}
+                                </View>
+                            )}
+                        </View>
+                    )}
                 </ScrollView>
 
                 {/* floating add button */}

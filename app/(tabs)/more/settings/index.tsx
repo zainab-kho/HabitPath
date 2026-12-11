@@ -248,7 +248,7 @@ export default function SettingsPage() {
 
                 <ScrollView contentContainerStyle={{
                     paddingHorizontal: 30,
-                    paddingBottom: 70,
+                    paddingBottom: 50,
                     gap: 20,
                 }}>
                     {/* <View style={{gap: 10}} */}

@@ -27,6 +27,7 @@ import { PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { Note } from '@/types/Note';
+import { fontStyles } from '@/styles';
 
 const NOTES_SORT_KEY = '@notes_sort_order';
 
@@ -248,7 +249,7 @@ export default function NotesPage() {
                                         shadowOffset={{ x: 1, y: 1 }}
                                     >
                                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 32, paddingHorizontal: 12 }}>
-                                            <Text style={{ fontFamily: 'p1', fontSize: 13 }}>
+                                            <Text style={[fontStyles.bold, { fontSize: 13 }]}>
                                                 {sortOrder === 'latest' ? 'Latest' : 'Earliest'}
                                             </Text>
                                             <Image
@@ -306,7 +307,7 @@ export default function NotesPage() {
                     </ScrollView>
 
                     <ScrollView
-                        contentContainerStyle={{ paddingHorizontal: 3, paddingBottom: 65 }}
+                        contentContainerStyle={{ paddingHorizontal: 3, paddingBottom: 50 }}
                         style={{ flex: 1 }}
                         keyboardShouldPersistTaps="handled"
                         keyboardDismissMode="on-drag"
@@ -419,15 +420,13 @@ const styles = StyleSheet.create({
         paddingVertical: 8,
     },
     searchInput: {
+        ...fontStyles.bodyLightSmall,
         flex: 1,
-        fontFamily: 'p3',
-        fontSize: 14,
         color: '#333',
         padding: 0,
     },
     sectionHeader: {
-        fontFamily: 'p2',
-        fontSize: 19,
+        ...fontStyles.h2,
     },
     chipRow: {
         flexGrow: 0,
@@ -447,7 +446,7 @@ const styles = StyleSheet.create({
         backgroundColor: PAGE.notes.primary[0],
     },
     chipText: {
-        fontFamily: 'p1',
+        ...fontStyles.bold,
         fontSize: 13,
         color: '#000',
     },

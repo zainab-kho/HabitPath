@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { COLORS, Mood, MOOD_COLORS, PAGE } from '@/colors';
-import { journalStyles } from '@/styles';
+import { fontStyles, journalStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import { Modal, Pressable, Text, View } from 'react-native';
 // RN's ScrollView doesn't scroll reliably inside these modals — use gesture-handler's,
@@ -45,7 +45,7 @@ export default function MoodPickerModal({ visible, selectedMood, onClose, onSele
           }}
           onPress={() => { }}
         >
-          <Text style={{ fontFamily: 'p2', fontSize: 18, marginBottom: 15, textAlign: 'center' }}>
+          <Text style={[fontStyles.h2, { fontSize: 18, marginBottom: 15, textAlign: 'center' }]}>
             How are you feeling?
           </Text>
 

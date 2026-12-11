@@ -410,7 +410,7 @@ export default function AllGoalsPage() {
                                     shadowOffset={{ x: 1, y: 1 }}
                                 >
                                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 32, paddingHorizontal: 12 }}>
-                                        <Text style={{ fontFamily: 'p1', fontSize: 13 }}>{sort}</Text>
+                                        <Text style={[fontStyles.bold, { fontSize: 13 }]}>{sort}</Text>
                                         <Image source={SYSTEM_ICONS.sort} style={{ width: 12, height: 12 }} />
                                     </View>
                                 </ShadowBox>
@@ -467,7 +467,7 @@ export default function AllGoalsPage() {
                                     <AnimatedScrollView
                                         ref={scrollableRef}
                                         showsVerticalScrollIndicator={false}
-                                        contentContainerStyle={{ paddingBottom: 60, paddingTop: 5 }}
+                                        contentContainerStyle={{ paddingBottom: 50, paddingTop: 5 }}
                                     >
                                         <Text style={[fontStyles.label, styles.dragHint]}>
                                             Hold and drag to set the order every day starts from
@@ -522,7 +522,7 @@ export default function AllGoalsPage() {
                                 </GestureHandlerRootView>
                             </Sortable.PortalProvider>
                         ) : (
-                            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 60, paddingTop: 5 }}>
+                            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 50, paddingTop: 5 }}>
                                 {sort === 'Path' ? pathGroups.map(group => (
                                     <View key={group.name}>
                                         <HabitSectionHeader title={group.name} count={group.habits.length} />
@@ -810,7 +810,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
     },
     filterChipText: {
-        fontFamily: 'p1',
+        ...fontStyles.bold,
         fontSize: 12,
     },
 });

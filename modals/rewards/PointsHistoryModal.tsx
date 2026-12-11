@@ -614,7 +614,7 @@ const s = StyleSheet.create({
     borderRadius: 4,
   },
   cardName: {
-    fontFamily: 'p2',
+    ...fontStyles.bodySmall,
     fontSize: 13,
     textAlign: 'center',
     marginBottom: 5,

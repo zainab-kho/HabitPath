@@ -409,13 +409,13 @@ export default function JournalPage() {
           <PageHeader title="Journal" showBackButton={fromDrawer} />
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 14, paddingHorizontal: 36, paddingBottom: 60 }}>
             <Image source={SYSTEM_ICONS.lock} style={{ width: 34, height: 34, tintColor: PAGE.journal.primary[0] }} />
-            <Text style={{ fontFamily: 'p2', fontSize: 19, color: '#000', textAlign: 'center' }}>Your journal is locked</Text>
-            <Text style={{ fontFamily: 'p3', fontSize: 15, color: '#3a3646', textAlign: 'center', lineHeight: 22 }}>
+            <Text style={[fontStyles.h2, { color: '#000', textAlign: 'center' }]}>Your journal is locked</Text>
+            <Text style={[fontStyles.bodyLight, { color: '#3a3646', textAlign: 'center', lineHeight: 22 }]}>
               Enter your passphrase to unlock it on this device.
             </Text>
             <ShadowBox contentBackgroundColor={PAGE.journal.primary[0]} shadowBorderRadius={20} style={{ marginTop: 4 }}>
               <Pressable onPress={() => router.push('/(tabs)/more/journal/SetUpEncryption')} style={{ paddingVertical: 8, paddingHorizontal: 26 }}>
-                <Text style={{ fontFamily: 'p2', fontSize: 14, color: '#000' }}>Unlock</Text>
+                <Text style={[fontStyles.bodySmall, { color: '#000' }]}>Unlock</Text>
               </Pressable>
             </ShadowBox>
           </View>
@@ -485,7 +485,7 @@ export default function JournalPage() {
                   shadowOffset={{ x: 1, y: 1 }}
                 >
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 32, paddingHorizontal: 12 }}>
-                    <Text style={{ fontFamily: 'p1', fontSize: 13 }}>
+                    <Text style={[fontStyles.bold, { fontSize: 13 }]}>
                       {sortOrder === 'latest' ? 'Latest' : 'Earliest'}
                     </Text>
                     <Image
@@ -549,7 +549,7 @@ export default function JournalPage() {
 
         <ScrollView
           ref={scrollRef}
-          contentContainerStyle={{ paddingHorizontal: 3, paddingBottom: 65 }}
+          contentContainerStyle={{ paddingHorizontal: 3, paddingBottom: 50 }}
           style={{ flex: 1 }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
@@ -751,7 +751,7 @@ export default function JournalPage() {
               <Pressable style={styles.filterCard} onPress={(e) => e.stopPropagation()}>
 
                 <View style={{ marginTop: 20 }}>
-                  <Text style={{ fontFamily: 'p2', fontSize: 18, textAlign: 'center', marginBottom: 16 }}>
+                  <Text style={[fontStyles.h2, { fontSize: 18, textAlign: 'center', marginBottom: 16 }]}>
                     Filter Entries
                   </Text>
                 </View>
@@ -830,7 +830,7 @@ export default function JournalPage() {
                   >
                     <ShadowBox contentBackgroundColor="#f0f0f0" shadowBorderRadius={15}>
                       <View style={{ paddingVertical: 6 }}>
-                        <Text style={{ fontFamily: 'p2', fontSize: 14, textAlign: 'center' }}>Clear</Text>
+                        <Text style={[fontStyles.bodySmall, { textAlign: 'center' }]}>Clear</Text>
                       </View>
                     </ShadowBox>
                   </Pressable>
@@ -838,7 +838,7 @@ export default function JournalPage() {
                   <Pressable onPress={() => setFilterOpen(false)} style={{ flex: 1 }}>
                     <ShadowBox contentBackgroundColor={PAGE.journal.primary[1]} shadowBorderRadius={15}>
                       <View style={{ paddingVertical: 6 }}>
-                        <Text style={{ fontFamily: 'p2', fontSize: 14, textAlign: 'center' }}>Done</Text>
+                        <Text style={[fontStyles.bodySmall, { textAlign: 'center' }]}>Done</Text>
                       </View>
                     </ShadowBox>
                   </Pressable>
@@ -902,12 +902,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   filterChipText: {
-    fontFamily: 'p1',
+    ...fontStyles.bold,
     fontSize: 12,
   },
   monthHeader: {
-    fontFamily: 'p2',
-    fontSize: 19,
+    ...fontStyles.h2,
     marginBottom: 10,
   },
   entryCard: {
@@ -916,13 +915,11 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
   entryDate: {
-    fontFamily: 'p1',
-    fontSize: 15,
+    ...fontStyles.bold,
     marginBottom: 4,
   },
   entryTime: {
-    fontFamily: 'p2',
-    fontSize: 15,
+    ...fontStyles.body,
     marginBottom: 4,
   },
   entryLocation: {
@@ -931,14 +928,13 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
   entryText: {
-    fontFamily: 'p3',
-    fontSize: 15,
+    ...fontStyles.bodyLight,
     lineHeight: 20,
   },
   readMore: {
+    ...fontStyles.bodySmall,
     marginTop: 8,
     fontSize: 12,
-    fontFamily: 'p2',
     color: PAGE.journal.link[0],
   },
   emptyState: {

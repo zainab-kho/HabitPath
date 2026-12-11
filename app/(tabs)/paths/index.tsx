@@ -1,5 +1,5 @@
 // app/(tabs)/paths/index.tsx
-import { COLORS, PAGE } from '@/colors';
+import { COLORS, OPACITY, PAGE } from '@/colors';
 import { getHabitStatus, isHabitActiveToday, getHabitCycleStart } from '@/utils/habitUtils';
 import { SYSTEM_ICONS } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
@@ -273,7 +273,7 @@ function WeekGrid({ pathName, habits, color, week, todayStr, now, resetHour, res
 
                         <Text style={[
                             grid.dayLabel,
-                            isToday && { color, fontFamily: 'p2', opacity: 1 },
+                            isToday && [fontStyles.body, { fontSize: 10, color, opacity: 1 }],
                             isFuture && { opacity: 0.25 },
                         ]}>
                             {label}
@@ -322,8 +322,8 @@ const grid = StyleSheet.create({
         alignItems: 'center',
     },
     badge: {
+        ...fontStyles.bodySmall,
         fontSize: 7,
-        fontFamily: 'p2',
         lineHeight: 9,
         marginTop: 1,
     },
@@ -616,7 +616,7 @@ export default function Paths() {
                     <Animated.ScrollView
                         ref={scrollableRef}
                         showsVerticalScrollIndicator={false}
-                        contentContainerStyle={{ paddingBottom: 40 }}
+                        contentContainerStyle={{ paddingBottom: 50 }}
                     >
                         <DailySummary
                             habits={weekHabits}
@@ -670,7 +670,7 @@ export default function Paths() {
                                 </Pressable>
 
                                 {showInactive && (
-                                    <View style={{ marginTop: 12, opacity: 0.6 }}>
+                                    <View style={{ marginTop: 12, opacity: OPACITY.Archived }}>
                                         {inactivePaths.map(path => (
                                             <PathCard
                                                 key={path.id}

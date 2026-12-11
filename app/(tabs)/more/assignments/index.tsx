@@ -203,9 +203,9 @@ export default function Assignments() {
 
                 <ScrollView
                     ref={scrollViewRef}
-                    style={{ flex: 1, marginBottom: 30 }}
+                    style={{ flex: 1 }}
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={{ paddingBottom: 40 }}
+                    contentContainerStyle={{ paddingBottom: 50 }}
                 >
                     {/* Today's Plan */}
                     <TodaysPlan

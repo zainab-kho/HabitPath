@@ -174,8 +174,7 @@ const heatmap = StyleSheet.create({
     marginBottom: 10,
   },
   monthLabel: {
-    fontFamily: 'p2',
-    fontSize: 14,
+    ...fontStyles.bodySmall,
     textAlign: 'center',
     opacity: 0.7,
   },

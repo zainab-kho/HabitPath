@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   title: {
-    fontFamily: 'p2',
+    ...fontStyles.h3,
     fontSize: 16,
     alignSelf: 'center',
   },
@@ -177,8 +177,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   monthLabel: {
+    ...fontStyles.bold,
     fontSize: 11,
-    fontFamily: 'p1',
     marginBottom: 8,
   },
   daysGrid: {

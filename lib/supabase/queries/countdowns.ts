@@ -21,6 +21,7 @@ const mapCountdown = (row: any): Countdown => ({
     showProgress: row.show_progress ?? true,
     remindMe: row.remind_me ?? false,
     reminderTime: row.reminder_time ?? null,
+    archivedAt: row.archived_at ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
 });
@@ -80,6 +81,17 @@ export async function deleteCountdown(countdownId: string, userId: string): Prom
     const { error } = await supabase
         .from('countdowns')
         .delete()
+        .eq('id', countdownId)
+        .eq('user_id', userId);
+
+    if (error) throw error;
+}
+
+// moves a countdown to past countdowns, or back again. the row stays, so nothing is lost
+export async function setCountdownArchived(userId: string, countdownId: string, archived: boolean): Promise<void> {
+    const { error } = await supabase
+        .from('countdowns')
+        .update({ archived_at: archived ? new Date().toISOString() : null, updated_at: new Date().toISOString() })
         .eq('id', countdownId)
         .eq('user_id', userId);
 

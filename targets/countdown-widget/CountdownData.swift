@@ -99,6 +99,36 @@ func daysLabel(_ days: Int) -> String {
     days == 1 ? "day" : "days"
 }
 
+// "1 month", "2 months"
+func plural(_ count: Int, _ word: String) -> String {
+    count == 1 ? word : "\(word)s"
+}
+
+// the big number on the medium and large widgets, and the smaller line under it.
+// mirrors splitTimeLeft in components/countdown/CountdownCard.tsx, minus the seconds,
+// since a widget only refreshes once a minute
+struct TimeLeft {
+    let value: Int
+    let unit: String
+    let rest: String
+}
+
+func splitTimeLeft(_ parts: TimeParts) -> TimeLeft {
+    let minutes = String(format: "%02d", parts.minutes)
+    let clock = "\(parts.hours)h \(minutes)m"
+
+    if parts.months > 0 {
+        return TimeLeft(value: parts.months, unit: plural(parts.months, "month"), rest: "\(parts.days) \(plural(parts.days, "day")) · \(clock)")
+    }
+    if parts.days > 0 {
+        return TimeLeft(value: parts.days, unit: plural(parts.days, "day"), rest: clock)
+    }
+    if parts.hours > 0 {
+        return TimeLeft(value: parts.hours, unit: plural(parts.hours, "hour"), rest: "\(minutes)m")
+    }
+    return TimeLeft(value: parts.minutes, unit: plural(parts.minutes, "minute"), rest: "")
+}
+
 // ─── picking a countdown (long-press → Edit Widget) ──────────────────────────
 
 struct CountdownEntity: AppEntity {
@@ -145,19 +175,21 @@ struct SelectCountdownIntent: WidgetConfigurationIntent {
 }
 
 // ─── font ────────────────────────────────────────────────────────────────────
-// the app's body font (apercu medium, the same one fontStyles.body uses).
-// the font file sits in this folder so it gets bundled with the widget
+// the app's fonts: apercu medium (what fontStyles.body uses) and apercu regular
+// (what fontStyles.bodyLight uses). the font files sit in this folder so they get bundled with the widget
 
-enum AppFont {
-    // the font's internal name, not its file name
-    static let name = "ApercuPro-Medium"
-    private static let fileName = "apercu_medium_pro"
+enum AppFont: String {
+    // each case is the font's internal name, not its file name
+    case medium = "ApercuPro-Medium"
+    case regular = "ApercuPro"
 
-    // widgets can't see the fonts the app loads, so the widget registers its own copy.
+    // widgets can't see the fonts the app loads, so the widget registers its own copies.
     // a static let only ever runs once, no matter how many times register() is called
-    private static let isRegistered: Bool = {
-        guard let url = Bundle.main.url(forResource: fileName, withExtension: "otf") else { return false }
-        return CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    private static let isRegistered: Void = {
+        for file in ["apercu_medium_pro", "apercu_regular_pro"] {
+            guard let url = Bundle.main.url(forResource: file, withExtension: "otf") else { continue }
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
     }()
 
     static func register() {
@@ -166,22 +198,24 @@ enum AppFont {
 }
 
 extension Font {
-    // the app font at a given size. if the font can't be loaded, ios falls back to its own font
-    static func app(_ size: CGFloat) -> Font {
+    // the app font at a given size, medium unless asked otherwise.
+    // if the font can't be loaded, ios falls back to its own font
+    static func app(_ size: CGFloat, _ weight: AppFont = .medium) -> Font {
         AppFont.register()
-        return .custom(AppFont.name, fixedSize: size)
+        return .custom(weight.rawValue, fixedSize: size)
     }
 }
 
 // ─── colors ──────────────────────────────────────────────────────────────────
 
+// copies of the app's colors (colors/core.ts, colors/buttons.ts, colors/pages.ts), since the widget can't import them
 enum WidgetColors {
-    static let defaultCard = Color(hex: "#ff6868")   // PAGE.countdown.primary[0]
-    static let progress = Color(hex: "#9BDEAC")      // COLORS.Primary
-    static let progressDone = Color(hex: "#F682A4")  // COLORS.PrimaryLight
-    static let badgeBackground = Color(hex: "#E4E986") // COLORS.RewardsBackground
-    static let badgeBorder = Color(hex: "#7FD1AE")     // COLORS.RewardsAccent
-    static let badgeIcon = Color(hex: "#FF7F50")       // COLORS.Rewards
+    static let defaultCard = Color(hex: "#FF6868")    // PAGE.countdown.primary[0]
+    static let progress = Color(hex: "#9BDEAC")       // COLORS.Primary
+    static let progressDone = Color(hex: "#F682A4")   // COLORS.Accent
+    static let finishedCard = Color(hex: "#F2F2F2")   // BUTTON_COLORS.Quiet
+    static let finishedBorder = Color(hex: "#9BDEAC") // COLORS.Primary
+    static let badgeIcon = Color(hex: "#FF6868")      // PAGE.countdown.primary[0]
 }
 
 extension Color {

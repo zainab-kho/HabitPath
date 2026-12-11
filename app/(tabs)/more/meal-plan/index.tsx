@@ -148,7 +148,7 @@ export default function MealPlanPage() {
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 // room at the bottom so the last day can scroll clear of the floating buttons
-                contentContainerStyle={{ paddingBottom: 80 }}
+                contentContainerStyle={{ paddingBottom: 50 }}
             >
                 {dayView ? renderDay(selectedDate) : weekDates.map(renderDay)}
             </ScrollView>

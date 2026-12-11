@@ -19,6 +19,9 @@ export interface Countdown {
     remindMe: boolean;
     reminderTime: string | null;
 
+    // when it was moved to past countdowns, or null while it's still on the main list
+    archivedAt: string | null;
+
     createdAt: string;
     updatedAt: string;
 }

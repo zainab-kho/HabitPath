@@ -326,7 +326,7 @@ export default function JournalPage() {
                                 },
                             ]}
                             placeholder="Where are you right now?"
-                            placeholderTextColor="rgba(0,0,0,0.5)"
+                            placeholderTextColor={COLORS.Placeholder}
                             value={location}
                             onChangeText={setLocation}
                             cursorColor={PAGE.journal.primary[1]}
@@ -369,7 +369,7 @@ export default function JournalPage() {
                                 textAlignVertical="top"
                                 cursorColor={PAGE.journal.primary[1]}
                                 selectionColor={PAGE.journal.primary[1]}
-                                placeholderTextColor="rgba(0,0,0,0.5)"
+                                placeholderTextColor={COLORS.Placeholder}
                                 value={entry}
                                 onChangeText={setEntry}
                             />
@@ -392,7 +392,7 @@ export default function JournalPage() {
                                     source={SYSTEM_ICONS.musicNote}
                                     style={{ width: 14, height: 14, opacity: 0.4 }}
                                 />
-                                <Text style={{ fontFamily: 'p1', fontSize: 12, color: 'rgba(0,0,0,0.3)' }} numberOfLines={1}>
+                                <Text style={[fontStyles.bold, { fontSize: 12, color: 'rgba(0,0,0,0.3)' }]} numberOfLines={1}>
                                     {song ? song.title : 'add song'}
                                 </Text>
                             </Pressable>
@@ -405,7 +405,7 @@ export default function JournalPage() {
                                     source={SYSTEM_ICONS.journal}
                                     style={{ width: 14, height: 14, opacity: 0.4 }}
                                 />
-                                <Text style={{ fontFamily: 'p1', fontSize: 12, color: 'rgba(0,0,0,0.3)' }} numberOfLines={1}>
+                                <Text style={[fontStyles.bold, { fontSize: 12, color: 'rgba(0,0,0,0.3)' }]} numberOfLines={1}>
                                     {book ? book.title : 'add book'}
                                 </Text>
                             </Pressable>
@@ -418,7 +418,7 @@ export default function JournalPage() {
                                     source={SYSTEM_ICONS.show}
                                     style={{ width: 14, height: 14, opacity: 0.4 }}
                                 />
-                                <Text style={{ fontFamily: 'p1', fontSize: 12, color: 'rgba(0,0,0,0.3)' }} numberOfLines={1}>
+                                <Text style={[fontStyles.bold, { fontSize: 12, color: 'rgba(0,0,0,0.3)' }]} numberOfLines={1}>
                                     {show ? show.title : 'add show'}
                                 </Text>
                             </Pressable>

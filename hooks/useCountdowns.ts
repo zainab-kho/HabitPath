@@ -2,7 +2,7 @@
 import { useCallback, useState } from 'react';
 
 import { syncCountdowns } from '@/lib/countdown/widgetSync';
-import { loadCountdowns } from '@/lib/supabase/queries/countdowns';
+import { loadCountdowns, setCountdownArchived } from '@/lib/supabase/queries/countdowns';
 import { Countdown } from '@/types/Countdown';
 
 // loads the countdown list for the countdown page.
@@ -23,8 +23,10 @@ export function useCountdowns(userId?: string) {
             const fresh = await loadCountdowns(userId);
             setCountdowns(fresh);
 
-            // keep the widget and reminders in step. not awaited, so the page never waits on it
-            syncCountdowns(fresh, userId).catch(err => console.error('Error syncing countdowns:', err));
+            // keep the widget and reminders in step with the ones still on the main list.
+            // not awaited, so the page never waits on it
+            const active = fresh.filter(countdown => !countdown.archivedAt);
+            syncCountdowns(active, userId).catch(err => console.error('Error syncing countdowns:', err));
         } catch (err) {
             console.error('Error loading countdowns:', err);
         } finally {
@@ -32,5 +34,16 @@ export function useCountdowns(userId?: string) {
         }
     }, [userId]);
 
-    return { countdowns, loading, loadData };
+    // moves one to past countdowns (or back), then reloads so the lists and the widget update
+    const setArchived = useCallback(async (countdown: Countdown, archived: boolean) => {
+        if (!userId) return;
+        try {
+            await setCountdownArchived(userId, countdown.id, archived);
+            await loadData();
+        } catch (err) {
+            console.error('Error archiving countdown:', err);
+        }
+    }, [userId, loadData]);
+
+    return { countdowns, loading, loadData, setArchived };
 }

@@ -164,7 +164,7 @@ export default function AllAssignments() {
                         <View style={{ width: TAB_WIDTH }}>
                             <ScrollView
                                 showsVerticalScrollIndicator={false}
-                                contentContainerStyle={{ paddingBottom: 40, padding: 3 }}
+                                contentContainerStyle={{ paddingBottom: 50, padding: 3 }}
                             >
                                 {upcomingAssignments.length === 0 ? (
                                     <View style={{ paddingTop: 40, alignItems: 'center' }}>
@@ -180,7 +180,7 @@ export default function AllAssignments() {
                         <View style={{ width: TAB_WIDTH }}>
                             <ScrollView
                                 showsVerticalScrollIndicator={false}
-                                contentContainerStyle={{ paddingBottom: 40, padding: 3, }}
+                                contentContainerStyle={{ paddingBottom: 50, padding: 3, }}
                             >
                                 {pastAssignments.length === 0 ? (
                                     <View style={{ paddingTop: 40, alignItems: 'center' }}>

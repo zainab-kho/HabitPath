@@ -28,11 +28,11 @@ struct CountdownProvider: AppIntentTimelineProvider {
         let countdown = resolve(configuration)
         let now = Date()
 
-        // the card-style widgets show hours and minutes, the others only show days
-        let showsMinutes = context.family == .systemMedium || context.family == .systemLarge
+        // the medium widget shows hours and minutes, the others only show days
+        let showsMinutes = context.family == .systemMedium
         var dates = showsMinutes ? minuteDates(from: now) : midnightDates(from: now)
 
-        // switch to "you did it!" at the exact moment the countdown ends
+        // switch to the finished look at the exact moment the countdown ends
         if let countdown, let last = dates.last, countdown.targetDate > now, countdown.targetDate < last {
             dates.append(countdown.targetDate)
         }
@@ -92,7 +92,6 @@ struct CountdownWidget: Widget {
         .supportedFamilies([
             .systemSmall,
             .systemMedium,
-            .systemLarge,
             .accessoryCircular,
             .accessoryRectangular,
             .accessoryInline,
@@ -129,14 +128,11 @@ struct CountdownWidgetView: View {
                 InlineView(countdown: countdown, days: days, isDone: isDone)
                     .containerBackground(for: .widget) { Color.clear }
             case .systemMedium:
-                CardView(countdown: countdown, days: days, isDone: isDone, now: entry.date, style: .compact)
-                    .containerBackground(for: .widget) { cardColor(countdown) }
-            case .systemLarge:
-                CardView(countdown: countdown, days: days, isDone: isDone, now: entry.date, style: .full)
-                    .containerBackground(for: .widget) { cardColor(countdown) }
+                CardView(countdown: countdown, days: days, isDone: isDone, now: entry.date)
+                    .containerBackground(for: .widget) { cardBackground(countdown, isDone: isDone) }
             default:
                 SmallView(countdown: countdown, days: days, isDone: isDone)
-                    .containerBackground(for: .widget) { cardColor(countdown) }
+                    .containerBackground(for: .widget) { cardBackground(countdown, isDone: isDone) }
             }
         } else {
             NoCountdownView(family: family)
@@ -149,28 +145,18 @@ struct CountdownWidgetView: View {
     private func cardColor(_ countdown: SharedCountdown) -> Color {
         countdown.color.map(Color.init(hex:)) ?? WidgetColors.defaultCard
     }
-}
 
-// the white bordered box from the app's countdown cards
-private struct NumberBox: View {
-    let value: String
-    let size: CGFloat
-
-    var body: some View {
-        Text(value)
-            .font(.app(size))
-            .minimumScaleFactor(0.4)
-            .lineLimit(1)
-            .foregroundStyle(.black)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .frame(maxWidth: .infinity)
-            .background(
-                RoundedRectangle(cornerRadius: 12).fill(.white)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12).stroke(.black, lineWidth: 1)
-            )
+    // the card's own color, or grey with a green outline once it's finished, like the app's card
+    @ViewBuilder
+    private func cardBackground(_ countdown: SharedCountdown, isDone: Bool) -> some View {
+        if isDone {
+            ZStack {
+                WidgetColors.finishedCard
+                ContainerRelativeShape().strokeBorder(WidgetColors.finishedBorder, lineWidth: 2)
+            }
+        } else {
+            cardColor(countdown)
+        }
     }
 }
 
@@ -188,7 +174,7 @@ private struct ProgressBarView: View {
                     .fill(isDone ? WidgetColors.progressDone : WidgetColors.progress)
                     .frame(width: geo.size.width * value)
                 Text("\(isDone ? 100 : Int(value * 100))%")
-                    .font(.app(10))
+                    .font(.app(10, isDone ? .regular : .medium))
                     .foregroundStyle(.black)
                     .frame(maxWidth: .infinity)
             }
@@ -199,108 +185,125 @@ private struct ProgressBarView: View {
     }
 }
 
+// the small widget: the title and date, then just the days left as one big number,
+// in the same style as the medium widget and the app's card
 private struct SmallView: View {
     let countdown: SharedCountdown
     let days: Int
     let isDone: Bool
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(countdown.title)
-                .font(.app(15))
+                .font(.app(15, isDone ? .regular : .medium))
                 .lineLimit(2)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.black)
-
-            Spacer(minLength: 0)
-
-            if isDone {
-                Text("🎉").font(.system(size: 38))
-                Text("YOU DID IT!")
-                    .font(.app(11))
-                    .foregroundStyle(.black)
-            } else {
-                NumberBox(value: "\(days)", size: 40)
-                Text("\(daysLabel(days).uppercased()) LEFT")
-                    .font(.app(11))
-                    .foregroundStyle(.black)
-            }
-        }
-    }
-}
-
-// the medium and large widgets: a copy of the countdown card in the app
-// (components/countdown/CountdownCard.tsx), minus the seconds box, since widgets can't update every second.
-// medium fits everything on one row of boxes, large uses the same two rows as the app
-private struct CardView: View {
-    enum Style { case compact, full }
-
-    let countdown: SharedCountdown
-    let days: Int
-    let isDone: Bool
-    let now: Date
-    let style: Style
-
-    private var isFull: Bool { style == .full }
-
-    var body: some View {
-        let parts = timeParts(until: countdown.targetDate, from: now)
-
-        // same rule as the app: boxes that would only show a leading zero are hidden
-        let showMonths = parts.months > 0
-        let showDays = showMonths || parts.days > 0
-        let showHours = showDays || parts.hours > 0
-
-        VStack(spacing: isFull ? 10 : 4) {
-            Text(countdown.title)
-                .font(.app(isFull ? 20 : 16))
-                .lineLimit(1)
-                // keeps a long title from running under the badge
-                .padding(.horizontal, 62)
-            Text(countdown.targetDate, format: dateFormat)
-                .font(.app(isFull ? 12 : 10))
+            Text(countdown.targetDate, format: .dateTime.month(.abbreviated).day().year())
+                .font(.app(10, isDone ? .regular : .medium))
                 .opacity(0.7)
 
             Spacer(minLength: 0)
 
             if isDone {
-                Text("YOU DID IT!").font(.app(isFull ? 20 : 16))
-            } else if isFull {
-                if showDays {
-                    HStack(spacing: 12) {
-                        if showMonths { TimeBox(value: parts.months, label: "MONTHS", isLarge: true) }
-                        TimeBox(value: parts.days, label: "DAYS", isLarge: true)
-                    }
-                }
-                HStack(spacing: 12) {
-                    if showHours { TimeBox(value: parts.hours, label: "HOURS", isLarge: true) }
-                    TimeBox(value: parts.minutes, label: "MINUTES", isLarge: true)
-                }
+                Text("Finished")
+                    .font(.app(15, .regular))
+                    .opacity(0.7)
+            } else if days == 0 {
+                Text("Today")
+                    .font(.app(36))
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
             } else {
-                HStack(spacing: 10) {
-                    if showMonths { TimeBox(value: parts.months, label: "MONTHS", isLarge: false) }
-                    if showDays { TimeBox(value: parts.days, label: "DAYS", isLarge: false) }
-                    if showHours { TimeBox(value: parts.hours, label: "HOURS", isLarge: false) }
-                    TimeBox(value: parts.minutes, label: "MINUTES", isLarge: false)
+                // "42 days left" on one line. if a long number leaves no room, it drops "left"
+                // rather than wrapping onto a second line
+                ViewThatFits(in: .horizontal) {
+                    daysLine(unit: "\(daysLabel(days)) left")
+                    daysLine(unit: daysLabel(days))
                 }
+            }
+        }
+        .foregroundStyle(.black)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    // the big number with its unit beside it, kept on one line
+    private func daysLine(unit: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text("\(days)")
+                .font(.app(36))
+                .lineLimit(1)
+            Text(unit)
+                .font(.app(15))
+                .lineLimit(1)
+        }
+        .fixedSize()
+    }
+}
+
+// the medium widget: the same layout as the app's countdown card (components/countdown/CountdownCard.tsx).
+// the title and date on the left, the time left as one big number with the rest underneath,
+// and the progress bar. widgets only refresh once a minute, so the line under the big number stops at minutes
+private struct CardView: View {
+    let countdown: SharedCountdown
+    let days: Int
+    let isDone: Bool
+    let now: Date
+
+    var body: some View {
+        let parts = timeParts(until: countdown.targetDate, from: now)
+        let timeLeft = splitTimeLeft(parts)
+        // the total days only add something while the big number is in months
+        let showBadge = !isDone && parts.months > 0
+
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(countdown.title)
+                        .font(.app(16, isDone ? .regular : .medium))
+                        .lineLimit(1)
+                    Text(countdown.targetDate, format: dateFormat)
+                        .font(.app(10, isDone ? .regular : .medium))
+                        .opacity(0.7)
+                }
+                Spacer(minLength: 0)
+                if showBadge { DaysLeftBadge(days: days) }
             }
 
             Spacer(minLength: 0)
+
+            if isDone {
+                Text("Finished")
+                    .font(.app(15, .regular))
+                    .opacity(0.7)
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("\(timeLeft.value)")
+                        .font(.app(36))
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
+                    Text(timeLeft.unit)
+                        .font(.app(15))
+                }
+                if !timeLeft.rest.isEmpty {
+                    Text(timeLeft.rest)
+                        .font(.app(12))
+                        .opacity(0.7)
+                        .padding(.top, 2)
+                }
+            }
+
+            // keeps a gap between the time left and the progress bar even when space is tight
+            Spacer(minLength: 10)
 
             if countdown.showProgress {
                 ProgressBarView(
                     value: progress(of: countdown, at: now),
                     isDone: isDone,
-                    height: isFull ? 28 : 18
+                    height: 28
                 )
             }
         }
         .foregroundStyle(.black)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // the badge floats in the corner so it doesn't push the title off center
-        .overlay(alignment: .topTrailing) {
-            if !isDone { DaysLeftBadge(days: days) }
-        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
     private var dateFormat: Date.FormatStyle {
@@ -310,29 +313,8 @@ private struct CardView: View {
     }
 }
 
-// one white number box with its label underneath, like the boxes on the app's card
-private struct TimeBox: View {
-    let value: Int
-    let label: String
-    let isLarge: Bool
-
-    var body: some View {
-        VStack(spacing: isLarge ? 5 : 3) {
-            Text("\(value)")
-                .font(.app(isLarge ? 24 : 15))
-                .minimumScaleFactor(0.6)
-                .lineLimit(1)
-                .frame(width: isLarge ? 72 : 50, height: isLarge ? 56 : 32)
-                .background(RoundedRectangle(cornerRadius: 10).fill(.white))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(.black, lineWidth: 1))
-            Text(label)
-                .font(.app(isLarge ? 11 : 9))
-                .opacity(0.7)
-        }
-    }
-}
-
-// total days left, in the same yellow and green as the badge on the app's card
+// total days left, in the corner: white with a black outline, and the calendar in the
+// countdown page's red, like the badge on the app's card
 private struct DaysLeftBadge: View {
     let days: Int
 
@@ -341,14 +323,14 @@ private struct DaysLeftBadge: View {
             Image(systemName: "calendar")
                 .font(.system(size: 9))
                 .foregroundStyle(WidgetColors.badgeIcon)
-            Text(days == 0 ? "Today" : "\(days) \(daysLabel(days))")
+            Text("\(days) \(daysLabel(days))")
                 .font(.app(10))
                 .foregroundStyle(.black)
         }
-        .padding(.horizontal, 7)
+        .padding(.horizontal, 10)
         .padding(.vertical, 3)
-        .background(RoundedRectangle(cornerRadius: 8).fill(WidgetColors.badgeBackground))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(WidgetColors.badgeBorder, lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 12).fill(.white))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(.black, lineWidth: 1))
     }
 }
 

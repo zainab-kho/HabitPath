@@ -10,7 +10,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useAuth } from '@/contexts/AuthContext';
 import { BUTTON_COLORS } from '@/colors';
@@ -22,6 +22,10 @@ import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
+
+// a font where every character is the same width, so the recovery key lines up.
+// 'monospace' only exists on android, iphones have menlo
+const MONO_FONT = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
 type Screen = 'loading' | 'create' | 'recovery' | 'unlock' | 'unlockRecovery' | 'ready' | 'regen';
 
@@ -415,12 +419,11 @@ function Button({ label, onPress, disabled }: { label: string; onPress: () => vo
 const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 30, paddingBottom: 60, gap: 20 },
   heading: { textAlign: 'center' },
-  body: { fontFamily: 'p3', fontSize: 15, lineHeight: 22, color: '#333', textAlign: 'center' },
+  body: { ...fontStyles.bodyLight, lineHeight: 22, color: '#333', textAlign: 'center' },
   field: { gap: 8 },
   fieldHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   input: {
-    fontFamily: 'p2',
-    fontSize: 14,
+    ...fontStyles.bodySmall,
     color: '#000',
     backgroundColor: '#fff',
     borderWidth: 1.5,
@@ -429,7 +432,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
-  mono: { fontFamily: 'monospace', letterSpacing: 1 },
+  mono: { fontFamily: MONO_FONT, letterSpacing: 1 },
   hint: { fontFamily: 'label', fontSize: 12 },
   note: {
     backgroundColor: '#fff',
@@ -438,13 +441,13 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 14,
   },
-  noteText: { fontFamily: 'p3', fontSize: 13.5, lineHeight: 20, color: '#6b6678' },
-  errorText: { fontFamily: 'p3', fontSize: 14, color: DANGER, textAlign: 'center' },
-  recovery: { fontFamily: 'monospace', fontSize: 16, lineHeight: 26, letterSpacing: 1, textAlign: 'center', padding: 18, color: '#000' },
+  noteText: { ...fontStyles.bodyLightSmall, fontSize: 13.5, lineHeight: 20, color: '#6b6678' },
+  errorText: { ...fontStyles.bodyLightSmall, color: DANGER, textAlign: 'center' },
+  recovery: { fontFamily: MONO_FONT, fontSize: 16, lineHeight: 26, letterSpacing: 1, textAlign: 'center', padding: 18, color: '#000' },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   checkbox: { width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: ACCENT, alignItems: 'center', justifyContent: 'center' },
   checkboxOn: { backgroundColor: ACCENT },
-  checkmark: { color: '#fff', fontFamily: 'p2', fontSize: 14 },
+  checkmark: { ...fontStyles.bodySmall, color: '#fff' },
   link: { fontFamily: 'label', fontSize: 13, color: ACCENT },
   centerLink: { alignSelf: 'center', paddingVertical: 8 },
 });

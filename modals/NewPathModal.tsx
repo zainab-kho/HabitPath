@@ -106,9 +106,9 @@ export default function NewPathModal({ visible, onClose, onCreated }: NewPathMod
                             </ShadowBox>
                         </Pressable>
 
-                        <Pressable onPress={canSave ? handleSave : undefined} style={{ flex: 1, opacity: canSave ? 1 : 0.5 }}>
+                        <Pressable onPress={handleSave} disabled={!canSave} style={{ flex: 1 }}>
                             <ShadowBox
-                                contentBackgroundColor={BUTTON_COLORS.Save}
+                                contentBackgroundColor={canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
                                 shadowBorderRadius={15}
                             >
                                 <View style={{ paddingVertical: 6 }}>

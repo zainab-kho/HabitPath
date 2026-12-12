@@ -702,7 +702,7 @@ export default function PathDetail() {
                       <>
                         {archivedHabits.length > 0 && (
                           <Pressable onPress={() => setShowArchived(true)}>
-                            <ShadowBox contentBackgroundColor="#f0f0f0" shadowBorderRadius={15} shadowOffset={{ x: 0, y: 3 }}>
+                            <ShadowBox contentBackgroundColor="#f0f0f0" shadowOffset={{ x: 0, y: 3 }}>
                               <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
                                 <Text style={[fontStyles.bodySmall]}>Archived</Text>
                               </View>
@@ -739,8 +739,6 @@ export default function PathDetail() {
                           key={habit.id}
                           contentBackgroundColor={isDone ? colorHex : '#fff'}
                           contentBorderColor="#000"
-                          contentBorderWidth={1}
-                          shadowBorderRadius={15}
                           shadowOffset={isDone ? { x: 0, y: 0 } : { x: 0, y: 5 }}
                           shadowColor={colorHex}
                           style={{ marginBottom: 12 }}
@@ -782,7 +780,6 @@ export default function PathDetail() {
                 ) : pathHabits.length === 0 ? (
                   <ShadowBox
                     contentBackgroundColor="#fff"
-                    shadowBorderRadius={15}
                     shadowOffset={{ x: 0, y: 5 }}
                     shadowColor={colorHex}
                     style={{ marginBottom: 12 }}
@@ -805,7 +802,6 @@ export default function PathDetail() {
                         contentBackgroundColor="#fff"
                         contentBorderColor="#000"
                         contentBorderWidth={1}
-                        shadowBorderRadius={15}
                         shadowOffset={{ x: 0, y: 5 }}
                         shadowColor={colorHex}
                         style={{ marginBottom: 12 }}
@@ -865,7 +861,6 @@ export default function PathDetail() {
                   contentBorderColor="#000"
                   shadowColor={colorHex}
                   contentBorderWidth={1}
-                  shadowBorderRadius={15}
                   shadowOffset={{ x: 0, y: 5 }}
                 >
                   <Pressable
@@ -952,7 +947,6 @@ export default function PathDetail() {
                     contentBackgroundColor={isDoneToday ? colorHex : '#fff'}
                     contentBorderColor="#000"
                     contentBorderWidth={1}
-                    shadowBorderRadius={15}
                     shadowOffset={isDoneToday ? { x: 0, y: 0 } : { x: 0, y: 5 }}
                     shadowColor={isDoneToday ? '#000' : colorHex}
                     style={{ marginBottom: 12 }}
@@ -1004,7 +998,6 @@ export default function PathDetail() {
                     contentBackgroundColor="#fff"
                     contentBorderColor="#000"
                     contentBorderWidth={1}
-                    shadowBorderRadius={15}
                     shadowOffset={{ x: 0, y: 5 }}
                     shadowColor={COLORS.Primary}
                     style={{ marginBottom: 12 }}
@@ -1035,7 +1028,6 @@ export default function PathDetail() {
                       <Pressable onPress={() => handleAddHabit(habit.id)}>
                         <ShadowBox
                           contentBackgroundColor={colorHex}
-                          shadowBorderRadius={15}
                           shadowOffset={{ x: 0, y: 3 }}
                         >
                           <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
@@ -1055,7 +1047,6 @@ export default function PathDetail() {
             <Pressable onPress={handleTogglePause} style={{ flex: 1, maxWidth: 100 }}>
               <ShadowBox
                 contentBackgroundColor={path.paused ? colorHex : BUTTON_COLORS.Cancel}
-                shadowBorderRadius={20}
               >
                 <View style={{ paddingVertical: 5, alignItems: 'center' }}>
                   <Text style={fontStyles.body}>
@@ -1066,7 +1057,7 @@ export default function PathDetail() {
             </Pressable>
 
             <Pressable onPress={handleToggleArchive} style={{ flex: 1, maxWidth: 100 }}>
-              <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={20}>
+              <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel}>
                 <View style={{ paddingVertical: 5, alignItems: 'center' }}>
                   <Text style={fontStyles.body}>
                     {path.archived_at ? 'Unarchive' : 'Archive'}
@@ -1076,7 +1067,7 @@ export default function PathDetail() {
             </Pressable>
 
             <Pressable onPress={handleDeletePath} style={{ flex: 1, maxWidth: 100 }}>
-              <ShadowBox contentBackgroundColor={BUTTON_COLORS.Delete} shadowBorderRadius={20}>
+              <ShadowBox contentBackgroundColor={BUTTON_COLORS.Delete}>
                 <View style={{ paddingVertical: 5, alignItems: 'center' }}>
                   <Text style={fontStyles.body}>Delete</Text>
                 </View>
@@ -1134,7 +1125,6 @@ export default function PathDetail() {
                         contentBackgroundColor={isDone ? colorHex : '#fff'}
                         contentBorderColor="#000"
                         contentBorderWidth={1}
-                        shadowBorderRadius={15}
                         shadowOffset={isDone ? { x: 0, y: 0 } : { x: 0, y: 5 }}
                         shadowColor={colorHex}
                         style={{ marginBottom: 12 }}
@@ -1172,7 +1162,7 @@ export default function PathDetail() {
 
               <View style={{ flexDirection: 'row', borderTopWidth: 1, padding: 10 }}>
                 <Pressable onPress={() => setShowArchived(false)} style={{ flex: 1 }}>
-                  <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={15}>
+                  <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel}>
                     <View style={{ paddingVertical: 6 }}>
                       <Text style={[fontStyles.body, { textAlign: 'center' }]}>Close</Text>
                     </View>

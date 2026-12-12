@@ -64,6 +64,8 @@ export default function NewRewardItem() {
   const [exchangeRate, setExchangeRate] = useState(10);
   const [photoUri, setPhotoUri] = useState<string | undefined>(editReward?.photoUri);
   const [saving, setSaving] = useState(false);
+  // save stays off until the reward has a name
+  const canSave = name.trim().length > 0 && !saving;
   const [recurring, setRecurring] = useState(editReward?.recurring ?? false);
   const [link, setLink] = useState(editReward?.link ?? '');
   const [moreOptions, setMoreOptions] = useState(
@@ -598,9 +600,9 @@ export default function NewRewardItem() {
                     </ShadowBox>
                   </Pressable>
 
-                  <Pressable onPress={handleSave} disabled={saving} style={{ flex: 1, maxWidth: 100 }}>
+                  <Pressable onPress={handleSave} disabled={!canSave} style={{ flex: 1, maxWidth: 100 }}>
                     <ShadowBox
-                      contentBackgroundColor={saving ? BUTTON_COLORS.Disabled : BUTTON_COLORS.Save}
+                      contentBackgroundColor={canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
                       shadowBorderRadius={20}
                     >
                       <View style={{ paddingVertical: 5, alignItems: 'center' }}>

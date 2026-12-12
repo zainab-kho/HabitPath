@@ -54,6 +54,8 @@ export default function NewAssignment() {
 
     const [showTimePicker, setShowTimePicker] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
+    // save stays off until the assignment has a name
+    const canSave = name.trim().length > 0 && !isSaving;
 
     // load courses from Supabase
     const loadCourses = async () => {
@@ -413,10 +415,13 @@ export default function NewAssignment() {
 
                             <Pressable
                                 onPress={handleSave}
-                                disabled={isSaving}
-                                style={{ flex: 1, maxWidth: 100, opacity: isSaving ? 0.6 : 1 }}
+                                disabled={!canSave}
+                                style={{ flex: 1, maxWidth: 100 }}
                             >
-                                <ShadowBox contentBackgroundColor={BUTTON_COLORS.Save} shadowBorderRadius={20}>
+                                <ShadowBox
+                                    contentBackgroundColor={canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
+                                    shadowBorderRadius={20}
+                                >
                                     <View style={{ paddingVertical: 5, alignItems: 'center' }}>
                                         <Text style={fontStyles.body}>
                                             {isSaving ? 'Saving...' : 'Save'}

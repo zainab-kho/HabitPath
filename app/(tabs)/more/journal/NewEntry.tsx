@@ -67,6 +67,9 @@ export default function JournalPage() {
     const [song, setSong] = useState<SongData | null>(null);
     const [book, setBook] = useState<SongData | null>(null);
     const [show, setShow] = useState<SongData | null>(null);
+
+    // save stays off until the entry has something in it: a mood, a place, words, or media
+    const canSave = !!(selectedMood || location || entry || song || book || show) && !isSaving;
     // which media picker is open (they share one modal)
     const [mediaPicker, setMediaPicker] = useState<'song' | 'book' | 'show' | null>(null);
 
@@ -431,10 +434,13 @@ export default function JournalPage() {
                     <View style={{ flexDirection: 'row', justifyContent: 'center', margin: 20 }}>
                         <Pressable
                             onPress={handleSave}
-                            disabled={isSaving}
-                            style={{ flex: 1, maxWidth: 100, opacity: isSaving ? 0.6 : 1 }}
+                            disabled={!canSave}
+                            style={{ flex: 1, maxWidth: 100 }}
                         >
-                            <ShadowBox contentBackgroundColor={PAGE.journal.primary[1]} shadowBorderRadius={20}>
+                            <ShadowBox
+                                contentBackgroundColor={canSave ? PAGE.journal.primary[1] : BUTTON_COLORS.Disabled}
+                                shadowBorderRadius={20}
+                            >
                                 <View style={{ paddingVertical: 5, alignItems: 'center' }}>
                                     <Text style={fontStyles.body}>
                                         {isSaving ? 'Saving...' : 'Save'}

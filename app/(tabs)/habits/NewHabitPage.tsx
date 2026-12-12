@@ -312,6 +312,8 @@ export default function NewHabitPage() {
 
     // ui state
     const [isSaving, setIsSaving] = useState(false);
+    // save stays off until the habit has a name
+    const canSave = habitName.trim().length > 0 && !isSaving;
 
     // get date label for display
     const getDateLabel = (date: Date): string => {
@@ -1491,11 +1493,11 @@ export default function NewHabitPage() {
                         <Pressable
                             onPress={handleSave}
                             style={{ flex: 1 }}
-                            disabled={isSaving}
+                            disabled={!canSave}
                         >
                             <ShadowBox
                                 contentBackgroundColor={
-                                    isSaving ? BUTTON_COLORS.Disabled : BUTTON_COLORS.Save
+                                    canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled
                                 }
                                 shadowBorderRadius={15}
                             >

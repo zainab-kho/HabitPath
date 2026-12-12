@@ -83,6 +83,8 @@ export default function NewMeal() {
     const [recipeSteps, setRecipeSteps] = useState(() => toLines(editMeal?.recipeSteps ?? []));
 
     const [isSaving, setIsSaving] = useState(false);
+    // save stays off until the meal has a name
+    const canSave = name.trim().length > 0 && !isSaving;
 
     const toggleMealType = (type: MealType) =>
         setMealTypes(prev => (prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]));
@@ -256,9 +258,9 @@ export default function NewMeal() {
 
                         <FooterButton
                             label={isSaving ? 'Saving...' : 'Save'}
-                            color={isSaving ? BUTTON_COLORS.Disabled : BUTTON_COLORS.Save}
+                            color={canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
                             onPress={handleSave}
-                            disabled={isSaving}
+                            disabled={!canSave}
                         />
                     </View>
                 </View>

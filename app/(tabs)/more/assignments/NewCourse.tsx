@@ -41,6 +41,8 @@ export default function NewCourse() {
     const [showEndPicker, setShowEndPicker] = useState(false)
 
     const [isSaving, setIsSaving] = useState(false);
+    // save stays off until the course has a number or a name
+    const canSave = (courseNumber.trim().length > 0 || courseName.trim().length > 0) && !isSaving;
 
     const handleSave = async () => {
         if (!courseName && !courseNumber) {
@@ -275,10 +277,13 @@ export default function NewCourse() {
 
                             <Pressable
                                 onPress={handleSave}
-                                disabled={isSaving}
-                                style={{ flex: 1, maxWidth: 100, opacity: isSaving ? 0.6 : 1 }}
+                                disabled={!canSave}
+                                style={{ flex: 1, maxWidth: 100 }}
                             >
-                                <ShadowBox contentBackgroundColor={BUTTON_COLORS.Save} shadowBorderRadius={20}>
+                                <ShadowBox
+                                    contentBackgroundColor={canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
+                                    shadowBorderRadius={20}
+                                >
                                     <View style={{ paddingVertical: 5, alignItems: 'center' }}>
                                         <Text style={fontStyles.body}>
                                             {isSaving ? 'Saving...' : 'Save'}

@@ -47,11 +47,12 @@ const HabitCard = React.memo(function HabitCard({ habit, isChecked, inPath, path
     return (
         <Pressable onPress={() => onToggle(habit.id)} style={{ marginBottom: 12 }}>
             <ShadowBox
-                contentBackgroundColor={isChecked ? (inPath ? '#fff' : COLORS.Primary) : '#fff'}
-                contentBorderColor="#000"
-                contentBorderWidth={1}
-                shadowBorderRadius={15}
-                shadowColor={inPath ? pathColor : '#000'}
+                contentBackgroundColor={isChecked ? (inPath ? pathColor : COLORS.Primary) : '#fff'}
+                // contentBorderColor="#000"
+                // contentBorderWidth={1}
+                // shadowBorderRadius={15}
+                // shadowColor={inPath ? pathColor : '#000'}
+                shadowOffset={{x: 0, y: 0}}
             >
                 <View style={s.habitRow}>
                     <View style={s.habitIconWrap}>
@@ -250,7 +251,7 @@ export default function AddHabitsToPathModal({
 
                     <View style={{ flexDirection: 'row', borderTopWidth: 1, padding: 10, gap: 10 }}>
                         <Pressable onPress={handleCancel} style={{ flex: 1 }}>
-                            <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={15}>
+                            <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel}>
                                 <View style={{ paddingVertical: 6 }}>
                                     <Text style={[fontStyles.body, { textAlign: 'center' }]}>Cancel</Text>
                                 </View>
@@ -260,7 +261,6 @@ export default function AddHabitsToPathModal({
                         <Pressable onPress={handleSave} style={{ flex: 1 }}>
                             <ShadowBox
                                 contentBackgroundColor={changedCount === 0 ? BUTTON_COLORS.Disabled : BUTTON_COLORS.Save}
-                                shadowBorderRadius={15}
                             >
                                 <View style={{ paddingVertical: 6 }}>
                                     <Text style={[fontStyles.body, { textAlign: 'center' }]}>

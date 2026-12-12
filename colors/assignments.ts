@@ -5,13 +5,21 @@ import type { AssignmentProgress, AssignmentType } from '@/constants';
 import { PRESET_COLORS } from './presets';
 
 // the color of each progress label, so you can tell at a glance what's left to do.
+// an assignment nobody has touched yet stays plain white
 export const PROGRESS_COLORS: Record<string, string> = {
-  'Not started': '#EEEBEB',
+  'Not started': '#FFFFFF',
   'In progress': '#FFA5C8',
   'Will do later': '#FCBD6A',
   'Finished (not submitted)': '#99CCF6',
   'Done': '#CCD5AE',
 } satisfies Record<AssignmentProgress, string>;
+
+// the progress buttons on the new / edit assignment page. same colors, except not started
+// is gray: an unpicked button is white with a colored outline, so a white outline wouldn't show
+export const PROGRESS_PICKER_COLORS: Record<string, string> = {
+  ...PROGRESS_COLORS,
+  'Not started': '#EEEBEB',
+};
 
 // the color of each assignment type label, taken from the shared preset colors
 // so assignments use the same palette as rewards, courses and countdowns.

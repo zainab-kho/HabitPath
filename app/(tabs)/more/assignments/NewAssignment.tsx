@@ -5,7 +5,7 @@ import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View 
 // gesture-handler scroll + root view so scrolling works inside the course modal
 import { GestureHandlerRootView, ScrollView as GHScrollView } from 'react-native-gesture-handler';
 
-import { ASSIGNMENT_TYPE_COLORS, BUTTON_COLORS, COLORS, PAGE, PROGRESS_COLORS } from '@/colors';
+import { ASSIGNMENT_TYPE_COLORS, BUTTON_COLORS, COLORS, PAGE, PROGRESS_PICKER_COLORS } from '@/colors';
 import { ASSIGNMENT_PROGRESS, ASSIGNMENT_TYPES } from '@/constants';
 import { supabase } from '@/lib/supabase';
 import { fontStyles, uiStyles } from '@/styles';
@@ -308,23 +308,23 @@ export default function NewAssignment() {
                                     <ShadowBox
                                         contentBackgroundColor={
                                             progress === progressOption
-                                                ? PROGRESS_COLORS[progressOption]
+                                                ? PROGRESS_PICKER_COLORS[progressOption]
                                                 : '#fff'
                                         }
                                         contentBorderColor={
                                             progress === progressOption
                                                 ? '#000'
-                                                : PROGRESS_COLORS[progressOption]
+                                                : PROGRESS_PICKER_COLORS[progressOption]
                                         }
                                         shadowColor={
                                             progress === progressOption
                                                 ? '#000'
-                                                : PROGRESS_COLORS[progressOption]
+                                                : PROGRESS_PICKER_COLORS[progressOption]
                                         }
                                         shadowBorderColor={
                                             progress === progressOption
                                                 ? '#000'
-                                                : PROGRESS_COLORS[progressOption]
+                                                : PROGRESS_PICKER_COLORS[progressOption]
                                         }
                                     >
                                         <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>

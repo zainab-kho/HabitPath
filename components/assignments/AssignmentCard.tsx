@@ -22,9 +22,7 @@ export function AssignmentCard({ assignment, showDelete = false, onDelete, onSta
             contentBackgroundColor={PROGRESS_COLORS[assignment.progress]}
             contentBorderColor='#000'
             contentBorderWidth={1}
-            shadowBorderRadius={15}
             shadowOffset={{ x: 0, y: 0 }}
-            shadowColor={'#000'}
         >
             <View
                 style={{
@@ -81,13 +79,11 @@ export function AssignmentCard({ assignment, showDelete = false, onDelete, onSta
                     >
                         <ShadowBox
                             contentBackgroundColor={PROGRESS_COLORS[assignment.progress]}
-                            contentBorderRadius={12}
-                            shadowBorderRadius={25}
-                            shadowOffset={{ x: 0, y: 2 }}
+                            shadowOffset={{ x: 0, y: 1 }}
                         >
                             <Text style={[fontStyles.label, { paddingVertical: 5, paddingHorizontal: 6 }]}>
                                 {assignment.progress == 'Finished (not submitted)' ? 'Not submitted' : assignment.progress}
-                                </Text>
+                            </Text>
                         </ShadowBox>
 
                         <View style={{

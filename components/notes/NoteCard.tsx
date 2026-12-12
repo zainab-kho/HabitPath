@@ -84,9 +84,11 @@ export default function NoteCard({
             overshootRight={false}
             friction={2}
         >
-            <ShadowBox 
-                shadowOffset={{ x: 0, y: 3 }} 
+            <ShadowBox
+                contentBorderRadius={20}
                 shadowColor={PAGE.notes.primary[0]}
+                shadowBorderRadius={25}
+                shadowOffset={{ x: 0, y: 5 }}
                 style={styles.cardWrap}>
                 <Pressable onPress={onPress} style={styles.card}>
                     <View style={styles.row}>
@@ -109,8 +111,7 @@ export default function NoteCard({
 
 const styles = StyleSheet.create({
     cardWrap: {
-        marginBottom: 12,
-        // marginRight: 2,
+        marginBottom: 18,
     },
     card: {
         // match the journal entry card

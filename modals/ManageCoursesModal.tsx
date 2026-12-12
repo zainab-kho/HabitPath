@@ -102,7 +102,6 @@ export function ManageCoursesModal({ visible, courses, onClose, onChanged }: Man
                                 <ShadowBox
                                     key={course.id}
                                     contentBackgroundColor={course.color ?? '#fff'}
-                                    shadowBorderRadius={15}
                                     shadowOffset={{ x: 0, y: 0 }}
                                     style={{ marginBottom: 12 }}
                                 >

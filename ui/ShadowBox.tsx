@@ -32,7 +32,7 @@ export default function ShadowBox({
   contentBackgroundColor = '#fff',
   contentBorderColor = '#000',
   contentBorderWidth = 1,
-  contentBorderRadius = 15,
+  contentBorderRadius = 20,
 
   shadowColor = '#000',
   shadowBorderColor = '#000',

@@ -321,7 +321,7 @@ export default function HabitsPage() {
 function FloatingButton({ icon, color, onPress }: { icon: ImageSourcePropType; color: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress}>
-      <ShadowBox contentBackgroundColor={color} contentBorderRadius={30} shadowBorderRadius={30}>
+      <ShadowBox contentBackgroundColor={color} contentBorderRadius={30} shadowBorderRadius={30} shadowOffset={{ x: 1, y: 1 }}>
         <View style={{ justifyContent: 'center', alignItems: 'center', width: 40, height: 40 }}>
           <Image source={icon} style={{ width: 20, height: 20 }} />
         </View>

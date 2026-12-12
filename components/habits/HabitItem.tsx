@@ -290,9 +290,6 @@ export default function HabitItem({
       <ShadowBox
         style={styles.container}
         contentBackgroundColor={effectivelyCompleted ? habitColor : '#fff'}
-        contentBorderColor="#000"
-        contentBorderWidth={1}
-        shadowBorderRadius={15}
         shadowOffset={effectivelyCompleted ? { x: 0, y: 0 } : { x: 0, y: 5 }}
         shadowColor={effectivelyCompleted ? '#000' : habitColor}
       >
@@ -409,7 +406,7 @@ export default function HabitItem({
                 contentBackgroundColor="#fff"
                 shadowColor={habit.keepUntil ? COLORS.Primary : '#000'}
                 shadowBorderColor={habit.keepUntil ? COLORS.Primary : '#000'}
-                shadowOffset={{ x: -1, y: 1 }}
+                shadowOffset={{ x: 0, y: 1 }}
               >
                 <View style={styles.checkbox}>
                   {isIncrement ? (

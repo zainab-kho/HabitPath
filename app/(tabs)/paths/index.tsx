@@ -379,9 +379,9 @@ function PathCard({ path, habits, onPress, week, todayStr, now, resetHour, reset
     return (
         <Pressable onPress={onPress}>
             <ShadowBox
-                contentBorderRadius={25}
+                contentBorderRadius={20}
                 shadowColor={colorHex}
-                shadowBorderRadius={30}
+                shadowBorderRadius={25}
                 shadowOffset={{ x: 0, y: 5 }}
                 style={{ marginBottom: 18 }}
             >
@@ -702,6 +702,7 @@ export default function Paths() {
                                 contentBackgroundColor={PAGE.path.primary[0]}
                                 contentBorderRadius={30}
                                 shadowBorderRadius={30}
+                                shadowOffset={{ x: 1, y: 1 }}
                             >
                                 <View
                                     style={{ width: 40, height: 40, justifyContent: 'center', alignItems: 'center' }}

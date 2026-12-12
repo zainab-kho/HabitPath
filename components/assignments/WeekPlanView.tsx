@@ -54,7 +54,7 @@ const WeekPlanView: React.FC<WeekPlanViewProps> = ({
   // get assignments for a specific day, sorted by when they were added to the plan
   const getAssignmentsForDay = (date: Date) => {
     const dateString = formatLocalDate(date);
-    
+
     // get all day plan assignments for this date
     const dayPlanForDate = dayPlanAssignments
       .filter(dpa => dpa.planned_date === dateString);
@@ -63,7 +63,7 @@ const WeekPlanView: React.FC<WeekPlanViewProps> = ({
     const sortedPlans = [...dayPlanForDate].sort((a, b) => {
       const aCreatedAt = (a as any).created_at;
       const bCreatedAt = (b as any).created_at;
-      
+
       if (!aCreatedAt && !bCreatedAt) return 0;
       if (!aCreatedAt) return 1;
       if (!bCreatedAt) return -1;
@@ -177,6 +177,7 @@ const WeekPlanView: React.FC<WeekPlanViewProps> = ({
                     <ShadowBox
                       key={assignment.id}
                       contentBackgroundColor={PROGRESS_COLORS[assignment.progress]}
+                      shadowOffset={{ x: 0, y: 2 }}
                       style={{ marginBottom: 8, position: 'relative' }}
                     >
                       <Pressable
@@ -194,7 +195,9 @@ const WeekPlanView: React.FC<WeekPlanViewProps> = ({
 
                           <View style={{ flexDirection: 'row', gap: 5, alignItems: 'center' }}>
                             {assignment.course && (
-                              <ShadowBox contentBackgroundColor={assignment.course.color || '#fff'}>
+                              <ShadowBox
+                                contentBackgroundColor={assignment.course.color || '#fff'}
+                                shadowOffset={{ x: 0, y: 0 }}>
                                 <View style={{ paddingHorizontal: 10, paddingVertical: 2 }}>
                                   <Text style={fontStyles.bodyLight}>
                                     {assignment.course.course_number}
@@ -237,6 +240,7 @@ const WeekPlanView: React.FC<WeekPlanViewProps> = ({
                     <ShadowBox
                       contentBackgroundColor={PAGE.assignments.background[1]}
                       shadowBorderRadius={20}
+                      shadowOffset={{ x: 0, y: 2 }}
                       style={{ alignSelf: 'center', width: '100%' }}
                     >
                       <View style={{

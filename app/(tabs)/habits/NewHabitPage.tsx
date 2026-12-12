@@ -4,10 +4,10 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
     Alert,
+    Animated,
     Dimensions,
     Image,
     Keyboard,
-    LayoutAnimation,
     Platform,
     Pressable,
     ScrollView,
@@ -62,27 +62,23 @@ export default function NewHabitPage() {
     // distance from the card's bottom edge to the bottom of the screen, excluding its margin
     const cardOffsetFromBottom = useRef(0);
     const [keyboardHeight, setKeyboardHeight] = useState(0);
+    // the Cancel/Save bar fades out while the card jumps above the keyboard, then fades back in
+    const footerOpacity = useRef(new Animated.Value(1)).current;
 
-    // lift the card (and its pinned Cancel/Save footer) so it sits right above the keyboard
+    // lift the card (and its pinned Cancel/Save footer) so it sits right above the keyboard.
+    // the card jumps in one step. the footer fades out first and back in after, so the
+    // jump is never seen
     useEffect(() => {
         const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
         const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-        const animate = (duration?: number) => {
-            if (Platform.OS === 'ios') {
-                LayoutAnimation.configureNext({
-                    duration: duration || 250,
-                    update: { type: LayoutAnimation.Types.keyboard },
-                });
-            }
+        const moveCard = (height: number) => {
+            Animated.timing(footerOpacity, { toValue: 0, duration: 40, useNativeDriver: true }).start(() => {
+                setKeyboardHeight(height);
+                Animated.timing(footerOpacity, { toValue: 1, duration: 80, useNativeDriver: true }).start();
+            });
         };
-        const showSub = Keyboard.addListener(showEvent, (e) => {
-            animate(e.duration);
-            setKeyboardHeight(e.endCoordinates.height);
-        });
-        const hideSub = Keyboard.addListener(hideEvent, (e) => {
-            animate(e.duration);
-            setKeyboardHeight(0);
-        });
+        const showSub = Keyboard.addListener(showEvent, (e) => moveCard(e.endCoordinates.height));
+        const hideSub = Keyboard.addListener(hideEvent, () => moveCard(0));
         return () => {
             showSub.remove();
             hideSub.remove();
@@ -1476,7 +1472,7 @@ export default function NewHabitPage() {
                         </ScrollView>
 
                     {/* action buttons — pinned footer, matches AddAssignmentToDaySheet */}
-                    <View style={{ flexDirection: 'row', borderTopWidth: 1, padding: 10, gap: 10, backgroundColor: '#fff' }}>
+                    <Animated.View style={{ flexDirection: 'row', borderTopWidth: 1, padding: 10, gap: 10, backgroundColor: '#fff', opacity: footerOpacity }}>
                         <Pressable onPress={() => router.back()} style={{ flex: 1 }}>
                             <ShadowBox
                                 contentBackgroundColor={BUTTON_COLORS.Cancel}
@@ -1508,7 +1504,7 @@ export default function NewHabitPage() {
                                 </View>
                             </ShadowBox>
                         </Pressable>
-                    </View>
+                    </Animated.View>
                 </View>
             </PageContainer>
 

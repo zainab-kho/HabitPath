@@ -439,42 +439,53 @@ export default function NewAssignment() {
                         <Pressable style={pickerModal.overlay} onPress={() => showCourseDropdown(false)}>
                             <Pressable style={pickerModal.card} onPress={(e) => e.stopPropagation()}>
 
-                                <View style={{ marginTop: 20 }}>
-                                    <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 16 }]}>
-                                        Select Course
-                                    </Text>
-                                </View>
+                                <Text style={[fontStyles.h3, pickerModal.title]}>Select Course</Text>
 
-                                <GHScrollView
-                                    contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}
-                                    showsVerticalScrollIndicator={false}
-                                >
-                                    {courses.map((course) => {
-                                        const isSelected = selectedCourse?.id === course.id;
-                                        return (
-                                            <Pressable
-                                                key={course.id}
-                                                onPress={() => {
-                                                    setSelectedCourse(course);
-                                                    showCourseDropdown(false);
-                                                }}
-                                                style={{ marginBottom: 10 }}
-                                            >
-                                                <ShadowBox
-                                                    contentBackgroundColor={isSelected ? PAGE.assignments.primary[1] : '#fff'}
-                                                    contentBorderColor={isSelected ? '#000' : PAGE.assignments.primary[1]}
-                                                    shadowBorderColor={isSelected ? '#000' : PAGE.assignments.primary[1]}
-                                                    shadowColor={isSelected ? '#000' : PAGE.assignments.primary[1]}
+                                <GHScrollView showsVerticalScrollIndicator={false}>
+                                    {courses.length === 0 ? (
+                                        <Text style={pickerModal.empty}>No courses yet.</Text>
+                                    ) : (
+                                        courses.map(course => {
+                                            const isSelected = selectedCourse?.id === course.id;
+                                            return (
+                                                <Pressable
+                                                    key={course.id}
+                                                    onPress={() => {
+                                                        setSelectedCourse(course);
+                                                        showCourseDropdown(false);
+                                                    }}
+                                                    style={pickerModal.rowSpacing}
                                                 >
-                                                    <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
-                                                        <Text numberOfLines={1} ellipsizeMode="tail" style={fontStyles.bodySmall}>
-                                                            {course.course_number} - {course.course_name}
-                                                        </Text>
-                                                    </View>
-                                                </ShadowBox>
-                                            </Pressable>
-                                        );
-                                    })}
+                                                    <ShadowBox
+                                                        contentBackgroundColor={course.color ?? '#fff'}
+                                                        shadowOffset={{ x: 0, y: 0 }}
+                                                    >
+                                                        <View style={pickerModal.row}>
+                                                            <View style={{ flex: 1 }}>
+                                                                <Text style={fontStyles.bodySmall} numberOfLines={1}>
+                                                                    {course.course_number}
+                                                                </Text>
+                                                                {!!course.course_name && (
+                                                                    <Text style={pickerModal.courseName} numberOfLines={1}>
+                                                                        {course.course_name}
+                                                                    </Text>
+                                                                )}
+                                                            </View>
+
+                                                            {/* the chosen course gets a pill where the courses modal has its delete button */}
+                                                            {isSelected && (
+                                                                <ShadowBox contentBackgroundColor="#fff" shadowBorderRadius={12} shadowOffset={{ x: 0, y: 1 }}>
+                                                                    <View style={pickerModal.selectedPill}>
+                                                                        <Text style={[fontStyles.bodySmall, { fontSize: 12 }]}>Selected</Text>
+                                                                    </View>
+                                                                </ShadowBox>
+                                                            )}
+                                                        </View>
+                                                    </ShadowBox>
+                                                </Pressable>
+                                            );
+                                        })
+                                    )}
                                 </GHScrollView>
 
                             </Pressable>
@@ -486,20 +497,50 @@ export default function NewAssignment() {
     );
 }
 
+// matches the courses modal (modals/ManageCoursesModal.tsx)
 const pickerModal = StyleSheet.create({
     overlay: {
         flex: 1,
-        backgroundColor: COLORS.Backdrop,
         justifyContent: 'center',
-        alignItems: 'center',
+        paddingHorizontal: 20,
+        backgroundColor: COLORS.Backdrop,
     },
     card: {
+        maxHeight: '70%',
+        padding: 20,
         backgroundColor: '#fff',
+        borderWidth: 1.5,
         borderRadius: 20,
-        borderWidth: 3,
-        borderColor: PAGE.assignments.primary[1],
-        maxHeight: '60%',
-        width: '90%',
-        alignSelf: 'center',
+        borderColor: PAGE.assignments.primary[0],
+    },
+    title: {
+        marginBottom: 10,
+        textAlign: 'center',
+    },
+    empty: {
+        ...fontStyles.bodyLight,
+        paddingVertical: 10,
+        textAlign: 'center',
+        opacity: 0.5,
+    },
+    rowSpacing: {
+        marginBottom: 12,
+    },
+    row: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 10,
+        paddingVertical: 8,
+        paddingHorizontal: 12,
+    },
+    courseName: {
+        ...fontStyles.bodyLight,
+        fontSize: 12,
+        opacity: 0.7,
+    },
+    selectedPill: {
+        paddingVertical: 4,
+        paddingHorizontal: 12,
     },
 });

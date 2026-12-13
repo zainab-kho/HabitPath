@@ -43,54 +43,56 @@ export default function MoodPreview({ entries }: MoodPreviewProps) {
   }, [entries]);
 
   const renderDayCell = (moods: string[] | undefined) => {
-  if (!moods || moods.length === 0) {
-    return <View style={[styles.dayCell, { backgroundColor: '#f0f0f0ff' }]} />;
-  }
+    if (!moods || moods.length === 0) {
+      return <View style={[styles.dayCell, { backgroundColor: '#f0f0f0ff' }]} />;
+    }
 
-  const unique = [...moods].reverse().slice(0, 6); // reverse if you want newest first visually
-  const colors = unique.map(m => MOOD_COLORS[m as Mood]);
+    const unique = [...moods].reverse().slice(0, 6); // reverse if you want newest first visually
+    const colors = unique.map(m => MOOD_COLORS[m as Mood]);
 
-  if (colors.length === 1) {
-    return <View style={[styles.dayCell, { backgroundColor: colors[0] }]} />;
-  }
+    if (colors.length === 1) {
+      return <View style={[styles.dayCell, { backgroundColor: colors[0] }]} />;
+    }
 
-  // 2–3 moods: keep your original stripes
-  if (colors.length <= 3) {
+    // 2–3 moods: keep your original stripes
+    if (colors.length <= 3) {
+      return (
+        <View style={styles.dayCell}>
+          {colors.map((c, idx) => (
+            <View key={idx} style={{ flex: 1, backgroundColor: c }} />
+          ))}
+        </View>
+      );
+    }
+
+    // 4–6 moods: 3 on top, remaining on bottom
+    const top = colors.slice(0, 3);
+    const bottom = colors.slice(3); // length 1..3
+
     return (
-      <View style={styles.dayCell}>
-        {colors.map((c, idx) => (
-          <View key={idx} style={{ flex: 1, backgroundColor: c }} />
-        ))}
+      <View style={[styles.dayCell, { flexDirection: 'column' }]}>
+        {/* top row */}
+        <View style={{ flex: 1, flexDirection: 'row' }}>
+          {top.map((c, idx) => (
+            <View key={idx} style={{ flex: 1, backgroundColor: c }} />
+          ))}
+        </View>
+
+        {/* bottom row */}
+        <View style={{ flex: 1, flexDirection: 'row' }}>
+          {bottom.map((c, idx) => (
+            <View key={idx} style={{ flex: 1, backgroundColor: c }} />
+          ))}
+        </View>
       </View>
     );
-  }
-
-  // 4–6 moods: 3 on top, remaining on bottom
-  const top = colors.slice(0, 3);
-  const bottom = colors.slice(3); // length 1..3
-
-  return (
-    <View style={[styles.dayCell, { flexDirection: 'column' }]}>
-      {/* top row */}
-      <View style={{ flex: 1, flexDirection: 'row' }}>
-        {top.map((c, idx) => (
-          <View key={idx} style={{ flex: 1, backgroundColor: c }} />
-        ))}
-      </View>
-
-      {/* bottom row */}
-      <View style={{ flex: 1, flexDirection: 'row' }}>
-        {bottom.map((c, idx) => (
-          <View key={idx} style={{ flex: 1, backgroundColor: c }} />
-        ))}
-      </View>
-    </View>
-  );
-};
+  };
 
   return (
     <ShadowBox
       shadowColor={PAGE.journal.primary[1]}
+      shadowBorderRadius={25}
+      shadowOffset={{ x: 0, y: 5 }}
       style={{ marginBottom: 20 }}
     >
       {/* **TODO: re-enable navigation once the YearInPixels page exists */}

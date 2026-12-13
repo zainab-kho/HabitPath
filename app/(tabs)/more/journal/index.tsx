@@ -591,6 +591,9 @@ export default function JournalPage() {
                     <ShadowBox
                       key={entry.id}
                       contentBackgroundColor={bgColor}
+                      shadowOffset={{x: 0, y: 5}}
+                      shadowBorderRadius={25}
+                      shadowColor={PAGE.journal.primary[0]}
                       style={{ marginBottom: 15 }}
                     >
                       {/* whole card navigates to detail — locked entries go through the PIN first */}

@@ -85,7 +85,6 @@ export default function NoteCard({
             friction={2}
         >
             <ShadowBox
-                contentBorderRadius={20}
                 shadowColor={PAGE.notes.primary[0]}
                 shadowBorderRadius={25}
                 shadowOffset={{ x: 0, y: 5 }}

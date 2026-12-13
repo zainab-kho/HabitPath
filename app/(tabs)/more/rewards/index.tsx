@@ -243,7 +243,11 @@ export default function RewardsPage() {
                     ) : (
                         <View>
                             {/* points summary card */}
-                            <ShadowBox shadowColor={PAGE.rewards.primary[0]}>
+                            <ShadowBox
+                                shadowColor={PAGE.rewards.primary[0]}
+                                shadowBorderRadius={25}
+                                shadowOffset={{ x: 0, y: 5 }}
+                            >
                                 <View style={s.statsCard}>
 
                                     <Text style={[fontStyles.body, { marginBottom: 15, alignSelf: 'center' }]}>
@@ -313,97 +317,97 @@ export default function RewardsPage() {
                                 />
                             ) : (
                                 <>
-                            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 15 }}>
-                                <Text style={fontStyles.body}>My Wishlist ({unclaimedRewards.length})</Text>
-                            </View>
+                                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 15 }}>
+                                        <Text style={fontStyles.body}>My Wishlist ({unclaimedRewards.length})</Text>
+                                    </View>
 
-                            <View style={{marginBottom: 50}}>
-                                {/* 2-column grid */}
-                                <View style={s.grid}>
-                                    {unclaimedRewards.map(reward => {
-                                        const canAfford = availablePoints >= reward.costPoints;
-                                        const bgColor = reward.backgroundColor || '#FFF3D0';
-                                        return (
-                                            <View key={reward.id} style={s.gridItem}>
-                                                <Pressable onPress={() => handleCardPress(reward)}>
-                                                    <ShadowBox
-                                                        contentBackgroundColor={bgColor}
-                                                        contentBorderColor='#000'
-                                                        shadowColor={PAGE.rewards.primary[0]}
-                                                        contentBorderRadius={15}
-                                                        shadowBorderRadius={15}
-                                                    >
-                                                        <View style={s.card}>
-                                                            {/* Points badge */}
-                                                            <View style={s.pointsBadge}>
-                                                                <Image
-                                                                    source={SYSTEM_ICONS.reward}
-                                                                    style={{ width: 11, height: 11, tintColor: REWARD_COLORS.Points }}
-                                                                />
-                                                                <Text style={[fontStyles.label, { fontSize: 9, opacity: 1 }]}>
-                                                                    {reward.costPoints} pts
-                                                                </Text>
-                                                            </View>
-
-                                                            {/* Image area */}
-                                                            <View style={s.imageContainer}>
-                                                                {reward.photoUri ? (
-                                                                    <Image source={{ uri: reward.photoUri }} style={s.cardImage} />
-                                                                ) : (
-                                                                    <View style={[s.cardImage, {
-                                                                        justifyContent: 'center',
-                                                                        alignItems: 'center',
-                                                                        backgroundColor: lightenColor(bgColor, 0.15),
-                                                                    }]}>
+                                    <View style={{ marginBottom: 50 }}>
+                                        {/* 2-column grid */}
+                                        <View style={s.grid}>
+                                            {unclaimedRewards.map(reward => {
+                                                const canAfford = availablePoints >= reward.costPoints;
+                                                const bgColor = reward.backgroundColor || '#FFF3D0';
+                                                return (
+                                                    <View key={reward.id} style={s.gridItem}>
+                                                        <Pressable onPress={() => handleCardPress(reward)}>
+                                                            <ShadowBox
+                                                                contentBackgroundColor={bgColor}
+                                                                contentBorderColor='#000'
+                                                                shadowColor={PAGE.rewards.primary[0]}
+                                                                contentBorderRadius={15}
+                                                                shadowBorderRadius={15}
+                                                            >
+                                                                <View style={s.card}>
+                                                                    {/* Points badge */}
+                                                                    <View style={s.pointsBadge}>
                                                                         <Image
-                                                                            source={SYSTEM_ICONS.gift}
-                                                                            style={{ width: 40, height: 40, tintColor: REWARD_COLORS.Points }}
+                                                                            source={SYSTEM_ICONS.reward}
+                                                                            style={{ width: 11, height: 11, tintColor: REWARD_COLORS.Points }}
                                                                         />
+                                                                        <Text style={[fontStyles.label, { fontSize: 9, opacity: 1 }]}>
+                                                                            {reward.costPoints} pts
+                                                                        </Text>
                                                                     </View>
-                                                                )}
-                                                            </View>
 
-                                                            {/* Name */}
-                                                            <Text style={s.cardName} numberOfLines={1}>
-                                                                {reward.name}
-                                                            </Text>
-
-                                                            {/* Tags */}
-                                                            <View style={s.tagsContainer}>
-                                                                {(reward.tags ?? []).slice(0, 2).map(tag => (
-                                                                    <View key={tag} style={s.tag}>
-                                                                        <Text style={{ fontSize: 8, fontFamily: 'label' }}>{tag}</Text>
+                                                                    {/* Image area */}
+                                                                    <View style={s.imageContainer}>
+                                                                        {reward.photoUri ? (
+                                                                            <Image source={{ uri: reward.photoUri }} style={s.cardImage} />
+                                                                        ) : (
+                                                                            <View style={[s.cardImage, {
+                                                                                justifyContent: 'center',
+                                                                                alignItems: 'center',
+                                                                                backgroundColor: lightenColor(bgColor, 0.15),
+                                                                            }]}>
+                                                                                <Image
+                                                                                    source={SYSTEM_ICONS.gift}
+                                                                                    style={{ width: 40, height: 40, tintColor: REWARD_COLORS.Points }}
+                                                                                />
+                                                                            </View>
+                                                                        )}
                                                                     </View>
-                                                                ))}
-                                                            </View>
-                                                        </View>
-                                                    </ShadowBox>
-                                                </Pressable>
 
-                                                {/* Redeem button */}
-                                                <Pressable
-                                                    onPress={() => handleRedeem(reward)}
-                                                    disabled={!canAfford}
-                                                    style={{ marginTop: 8 }}
-                                                >
-                                                    <ShadowBox
-                                                        contentBackgroundColor={canAfford ? PAGE.rewards.primary[1] : '#d1d6db'}
-                                                        shadowColor={canAfford ? '#000' : '#aaa'}
-                                                        contentBorderRadius={100}
-                                                        shadowBorderRadius={100}
-                                                    >
-                                                        <View style={{ paddingVertical: 7, paddingHorizontal: 10, alignItems: 'center' }}>
-                                                            <Text style={[fontStyles.label, { fontSize: 11, opacity: 1, color: '#000' }]}>
-                                                                {canAfford ? 'Redeem' : `Need ${reward.costPoints - availablePoints} more`}
-                                                            </Text>
-                                                        </View>
-                                                    </ShadowBox>
-                                                </Pressable>
-                                            </View>
-                                        );
-                                    })}
-                                </View>
-                            </View>
+                                                                    {/* Name */}
+                                                                    <Text style={s.cardName} numberOfLines={1}>
+                                                                        {reward.name}
+                                                                    </Text>
+
+                                                                    {/* Tags */}
+                                                                    <View style={s.tagsContainer}>
+                                                                        {(reward.tags ?? []).slice(0, 2).map(tag => (
+                                                                            <View key={tag} style={s.tag}>
+                                                                                <Text style={{ fontSize: 8, fontFamily: 'label' }}>{tag}</Text>
+                                                                            </View>
+                                                                        ))}
+                                                                    </View>
+                                                                </View>
+                                                            </ShadowBox>
+                                                        </Pressable>
+
+                                                        {/* Redeem button */}
+                                                        <Pressable
+                                                            onPress={() => handleRedeem(reward)}
+                                                            disabled={!canAfford}
+                                                            style={{ marginTop: 8 }}
+                                                        >
+                                                            <ShadowBox
+                                                                contentBackgroundColor={canAfford ? PAGE.rewards.primary[1] : '#d1d6db'}
+                                                                shadowColor={canAfford ? '#000' : '#aaa'}
+                                                                contentBorderRadius={100}
+                                                                shadowBorderRadius={100}
+                                                            >
+                                                                <View style={{ paddingVertical: 7, paddingHorizontal: 10, alignItems: 'center' }}>
+                                                                    <Text style={[fontStyles.label, { fontSize: 11, opacity: 1, color: '#000' }]}>
+                                                                        {canAfford ? 'Redeem' : `Need ${reward.costPoints - availablePoints} more`}
+                                                                    </Text>
+                                                                </View>
+                                                            </ShadowBox>
+                                                        </Pressable>
+                                                    </View>
+                                                );
+                                            })}
+                                        </View>
+                                    </View>
                                 </>
                             )}
                         </View>

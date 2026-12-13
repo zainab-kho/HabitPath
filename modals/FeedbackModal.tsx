@@ -75,7 +75,7 @@ export default function FeedbackModal({ visible, onClose, page = null }: Props) 
               value={message}
               onChangeText={setMessage}
               placeholder="What happened / what would you like?"
-              placeholderTextColor="rgba(0,0,0,0.35)"
+              placeholderTextColor={COLORS.Placeholder}
               multiline
               autoFocus
             />

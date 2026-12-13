@@ -190,7 +190,7 @@ export default function FoldersModal({
                                         value={newFolderName}
                                         onChangeText={setNewFolderName}
                                         placeholder="Folder name..."
-                                        placeholderTextColor="rgba(0,0,0,0.35)"
+                                        placeholderTextColor={COLORS.Placeholder}
                                         autoFocus
                                         cursorColor={PAGE.notes.primary[0]}
                                         selectionColor={PAGE.notes.primary[0]}

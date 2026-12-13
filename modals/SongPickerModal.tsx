@@ -1,5 +1,5 @@
 // @/modals/SongPickerModal.tsx
-import { PAGE } from '@/colors';
+import { COLORS, PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants';
 import { fontStyles, modalStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
@@ -222,7 +222,7 @@ export default function SongPickerModal({ visible, onClose, onSelect, mediaType 
                                 value={query}
                                 onChangeText={handleQueryChange}
                                 placeholder={config.placeholder}
-                                placeholderTextColor="#aaa"
+                                placeholderTextColor={COLORS.Placeholder}
                                 style={[fontStyles.bodySmall, styles.searchInput]}
                                 returnKeyType="search"
                                 onSubmitEditing={() => searchSongs(query)}

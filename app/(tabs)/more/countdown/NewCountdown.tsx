@@ -25,7 +25,7 @@ import Calendar from '@/ui/Calendar';
 import TimePicker from '@/ui/TimePicker';
 
 // constants + styles
-import { BUTTON_COLORS, PAGE, PRESET_COLORS } from '@/colors';
+import { BUTTON_COLORS, COLORS, PAGE, PRESET_COLORS } from '@/colors';
 import { fontStyles } from '@/styles';
 import ToggleRow from '@/ui/ToggleRow';
 
@@ -237,7 +237,7 @@ export default function NewCountdown() {
                                 { borderBottomWidth: 1, borderBottomColor: ACCENT, paddingVertical: 10 },
                             ]}
                             placeholder="e.g. Graduation"
-                            placeholderTextColor="rgba(0,0,0,0.4)"
+                            placeholderTextColor={COLORS.Placeholder}
                             value={title}
                             onChangeText={setTitle}
                             cursorColor={PAGE.countdown.primary[1]}

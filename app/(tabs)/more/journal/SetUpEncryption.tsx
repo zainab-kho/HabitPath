@@ -13,7 +13,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useAuth } from '@/contexts/AuthContext';
-import { BUTTON_COLORS } from '@/colors';
+import { BUTTON_COLORS, COLORS } from '@/colors';
 import { passphraseStrength, generateRandomPassword } from '@/lib/crypto/journalCrypto';
 import * as Vault from '@/lib/crypto/journalVault';
 import { migrateJournalEntries } from '@/lib/journal/migrateJournal';
@@ -204,7 +204,7 @@ export default function SetUpEncryption() {
                   value={passphrase}
                   onChangeText={setPassphrase}
                   placeholder="your passphrase"
-                  placeholderTextColor="rgba(0,0,0,0.35)"
+                  placeholderTextColor={COLORS.Placeholder}
                   secureTextEntry={!showPass}
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -274,7 +274,7 @@ export default function SetUpEncryption() {
                   value={unlockPass}
                   onChangeText={setUnlockPass}
                   placeholder="your passphrase"
-                  placeholderTextColor="rgba(0,0,0,0.35)"
+                  placeholderTextColor={COLORS.Placeholder}
                   secureTextEntry
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -305,7 +305,7 @@ export default function SetUpEncryption() {
                   value={recoveryInput}
                   onChangeText={setRecoveryInput}
                   placeholder="XXXX-XXXX-XXXX-…"
-                  placeholderTextColor="rgba(0,0,0,0.35)"
+                  placeholderTextColor={COLORS.Placeholder}
                   autoCapitalize="characters"
                   autoCorrect={false}
                   multiline
@@ -368,7 +368,7 @@ export default function SetUpEncryption() {
                   value={regenPass}
                   onChangeText={setRegenPass}
                   placeholder="your passphrase"
-                  placeholderTextColor="rgba(0,0,0,0.35)"
+                  placeholderTextColor={COLORS.Placeholder}
                   secureTextEntry
                   autoCapitalize="none"
                   autoCorrect={false}

@@ -241,7 +241,7 @@ export default function NewRewardItem() {
                       },
                     ]}
                     placeholder="Enter reward name..."
-                    placeholderTextColor="rgba(0,0,0,0.4)"
+                    placeholderTextColor={COLORS.Placeholder}
                     value={name}
                     onChangeText={setName}
                     cursorColor={PAGE.rewards.primary[0]}
@@ -473,7 +473,7 @@ export default function NewRewardItem() {
                     <TextInput
                       style={[uiStyles.inputField, { borderColor: '#000' }]}
                       placeholder="https://..."
-                      placeholderTextColor="rgba(0,0,0,0.4)"
+                      placeholderTextColor={COLORS.Placeholder}
                       value={link}
                       onChangeText={setLink}
                       autoCapitalize="none"
@@ -495,7 +495,7 @@ export default function NewRewardItem() {
                         textAlignVertical: 'top',
                       }]}
                       placeholder="Any extra details..."
-                      placeholderTextColor="rgba(0,0,0,0.4)"
+                      placeholderTextColor={COLORS.Placeholder}
                       multiline
                       numberOfLines={3}
                       value={notes}

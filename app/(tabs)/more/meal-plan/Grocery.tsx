@@ -28,7 +28,7 @@ import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
 
 // constants + styles
-import { BUTTON_COLORS, PAGE } from '@/colors';
+import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
 import { fontStyles } from '@/styles';
 
 const ACCENT = PAGE.mealPlan.primary[0];
@@ -249,7 +249,7 @@ export default function GroceryPage() {
                         <TextInput
                             style={[fontStyles.body, { flex: 1, paddingVertical: 8 }]}
                             placeholder="Add an item..."
-                            placeholderTextColor="rgba(0,0,0,0.4)"
+                            placeholderTextColor={COLORS.Placeholder}
                             value={newItemName}
                             onChangeText={setNewItemName}
                             onSubmitEditing={handleAddItem}

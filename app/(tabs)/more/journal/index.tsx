@@ -464,7 +464,7 @@ export default function JournalPage() {
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 placeholder="Search entries..."
-                placeholderTextColor="rgba(0,0,0,0.35)"
+                placeholderTextColor={COLORS.Placeholder}
                 autoFocus
                 autoCorrect={false}
                 cursorColor={PAGE.journal.primary[1]}

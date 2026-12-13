@@ -47,7 +47,7 @@ export default function ExchangeRateModal({ visible, onComplete, initialRate, on
                 onChangeText={setRate}
                 keyboardType="number-pad"
                 placeholder="10"
-                placeholderTextColor="rgba(0,0,0,0.4)"
+                placeholderTextColor={COLORS.Placeholder}
               />
             </View>
 

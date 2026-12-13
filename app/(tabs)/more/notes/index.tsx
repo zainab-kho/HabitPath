@@ -23,7 +23,7 @@ import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
 
 // constants
-import { PAGE } from '@/colors';
+import { COLORS, PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { Note } from '@/types/Note';
@@ -228,7 +228,7 @@ export default function NotesPage() {
                                     value={searchQuery}
                                     onChangeText={setSearchQuery}
                                     placeholder="Search notes..."
-                                    placeholderTextColor="rgba(0,0,0,0.35)"
+                                    placeholderTextColor={COLORS.Placeholder}
                                     autoFocus
                                     autoCorrect={false}
                                     cursorColor={PAGE.notes.primary[0]}

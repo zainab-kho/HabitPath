@@ -22,7 +22,7 @@ import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
 
 // constants + styles
-import { BUTTON_COLORS, PAGE } from '@/colors';
+import { BUTTON_COLORS, COLORS, PAGE } from '@/colors';
 import { fontStyles } from '@/styles';
 
 
@@ -183,7 +183,7 @@ export default function NewMeal() {
                                 { borderBottomWidth: 1, borderBottomColor: ACCENT, paddingVertical: 10 },
                             ]}
                             placeholder="Enter meal name..."
-                            placeholderTextColor="rgba(0,0,0,0.4)"
+                            placeholderTextColor={COLORS.Placeholder}
                             value={name}
                             onChangeText={setName}
                             cursorColor={PAGE.mealPlan.primary[1]}
@@ -234,7 +234,7 @@ export default function NewMeal() {
                                 { borderBottomWidth: 1, borderBottomColor: ACCENT, paddingVertical: 10 },
                             ]}
                             placeholder="Paste a link to the recipe..."
-                            placeholderTextColor="rgba(0,0,0,0.4)"
+                            placeholderTextColor={COLORS.Placeholder}
                             value={recipeLink}
                             onChangeText={setRecipeLink}
                             autoCapitalize="none"

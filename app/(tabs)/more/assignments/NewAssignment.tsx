@@ -234,6 +234,7 @@ export default function NewAssignment() {
                             marginBottom: 15,
                         }]}
                         placeholder='Chapter 5 Homework'
+                        placeholderTextColor={COLORS.Placeholder}
                         returnKeyType="next"
                         value={name}
                         onChangeText={setName}

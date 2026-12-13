@@ -28,7 +28,7 @@ import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
 
 // constants + styles
-import { PAGE } from '@/colors';
+import { COLORS, PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants';
 import { fontStyles } from '@/styles';
 
@@ -228,7 +228,7 @@ export default function MealsPage() {
                             <TextInput
                                 style={[fontStyles.bodySmall, { flex: 1, paddingVertical: 6 }]}
                                 placeholder="Add your own, like Work break..."
-                                placeholderTextColor="rgba(0,0,0,0.4)"
+                                placeholderTextColor={COLORS.Placeholder}
                                 value={newSectionName}
                                 onChangeText={setNewSectionName}
                                 onSubmitEditing={() => addSection(newSectionName)}

@@ -524,7 +524,7 @@ export default function NewHabitPage() {
                                 }
                             ]}
                             placeholder="Enter habit name..."
-                            placeholderTextColor="rgba(0,0,0,0.4)"
+                            placeholderTextColor={COLORS.Placeholder}
                             value={habitName}
                             onChangeText={setHabitName}
                             autoFocus={false}

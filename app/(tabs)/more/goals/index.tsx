@@ -390,7 +390,7 @@ export default function AllGoalsPage() {
                                 value={search}
                                 onChangeText={setSearch}
                                 placeholder="Search habits..."
-                                placeholderTextColor="rgba(0,0,0,0.35)"
+                                placeholderTextColor={COLORS.Placeholder}
                                 autoFocus
                                 autoCorrect={false}
                                 cursorColor={COLORS.Primary}

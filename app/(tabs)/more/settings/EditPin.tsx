@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
-import { BUTTON_COLORS } from '@/colors';
+import { BUTTON_COLORS, COLORS } from '@/colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { fontStyles, uiStyles } from '@/styles';
@@ -79,6 +79,7 @@ export default function EditPinPage() {
                         <TextInput
                             style={uiStyles.inputField}
                             placeholder="Password"
+                            placeholderTextColor={COLORS.Placeholder}
                             value={password}
                             onChangeText={setPassword}
                             autoCapitalize="none"

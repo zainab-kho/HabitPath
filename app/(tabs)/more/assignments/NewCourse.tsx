@@ -1,7 +1,7 @@
 import { useAuth } from '@/contexts/AuthContext';
 import React, { useEffect, useRef, useState } from 'react';
 
-import { BUTTON_COLORS, PAGE, PRESET_COLORS } from '@/colors';
+import { BUTTON_COLORS, COLORS, PAGE, PRESET_COLORS } from '@/colors';
 import { supabase } from '@/lib/supabase';
 import { fontStyles, uiStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
@@ -140,6 +140,7 @@ export default function NewCourse() {
                             marginBottom: 15,
                         }]}
                         placeholder='Software Engineering'
+                        placeholderTextColor={COLORS.Placeholder}
                         returnKeyType="next"
                         value={courseName}
                         onChangeText={setCourseName}
@@ -157,6 +158,7 @@ export default function NewCourse() {
                             marginBottom: 15,
                         }]}
                         placeholder='CSCI4000'
+                        placeholderTextColor={COLORS.Placeholder}
                         returnKeyType="next"
                         value={courseNumber}
                         onChangeText={setCourseNumber}
@@ -174,6 +176,7 @@ export default function NewCourse() {
                             marginBottom: 15,
                         }]}
                         placeholder='Dr. Reynolds'
+                        placeholderTextColor={COLORS.Placeholder}
                         returnKeyType="next"
                         value={instructor}
                         onChangeText={setInstructor}

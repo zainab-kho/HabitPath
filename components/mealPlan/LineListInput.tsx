@@ -3,7 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import type { TextInputInstance } from 'react-native';
 
-import { PAGE } from '@/colors';
+import { COLORS, PAGE } from '@/colors';
 import { fontStyles } from '@/styles';
 
 // one line of the list. the id stays the same while the text changes,
@@ -81,7 +81,7 @@ export function LineListInput({ lines, onChange, placeholder, numbered = false, 
                         ref={input => { inputs.current[line.id] = input; }}
                         style={[fontStyles.body, styles.input]}
                         placeholder={placeholder}
-                        placeholderTextColor="rgba(0,0,0,0.4)"
+                        placeholderTextColor={COLORS.Placeholder}
                         value={line.text}
                         onChangeText={text => updateText(line.id, text)}
                         onSubmitEditing={() => handleSubmit(index)}

@@ -80,7 +80,7 @@ export default function NewPathModal({ visible, onClose, onCreated }: NewPathMod
                                     autoFocus
                                     style={fontStyles.body}
                                     placeholder="e.g. Health & Fitness"
-                                    placeholderTextColor="#aaa"
+                                    placeholderTextColor={COLORS.Placeholder}
                                     value={name}
                                     onChangeText={setName}
                                     returnKeyType="done"

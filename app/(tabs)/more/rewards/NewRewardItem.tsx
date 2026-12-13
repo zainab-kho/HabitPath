@@ -7,6 +7,7 @@ import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ColorPicker from '@/ui/ColorPicker';
+import FormCard, { FormButton, FormCardHandle } from '@/ui/FormCard';
 import ShadowBox from '@/ui/ShadowBox';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -23,7 +24,6 @@ import {
   View,
 } from 'react-native';
 import type { TextInputInstance } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { fontStyles, uiStyles } from '@/styles';
 import { lightenColor } from '@/utils';
 import { formatLocalDate } from '@/utils/dateUtils';
@@ -38,7 +38,10 @@ const REWARD_CARD_WIDTH = (Dimensions.get('window').width * 0.9 - 20) * 0.45;
 export default function NewRewardItem() {
   const router = useRouter();
   const { user } = useAuth();
-  const scrollRef = useRef<KeyboardAwareScrollView>(null);
+  // the card the form sits in. it handles the keyboard; this scrolls a tapped field into view
+  const formRef = useRef<FormCardHandle>(null);
+  const scrollToFocusedInput = () => formRef.current?.scrollToFocusedInput();
+  const nameRef = useRef<TextInputInstance>(null);
   const priceInputRef = useRef<TextInputInstance>(null);
   const pointsInputRef = useRef<TextInputInstance>(null);
 
@@ -53,6 +56,13 @@ export default function NewRewardItem() {
     !(Number.isInteger(editReward.costDollars) && editReward.costPoints === editReward.costDollars * 10);
 
   const [name, setName] = useState(editReward?.name ?? '');
+
+  // a new reward starts with the keyboard up on its name
+  useEffect(() => {
+    if (isEditMode) return;
+    const timer = setTimeout(() => nameRef.current?.focus(), 100);
+    return () => clearTimeout(timer);
+  }, [isEditMode]);
   const [notes, setNotes] = useState(editReward?.notes ?? '');
   const [backgroundColor, setBackgroundColor] = useState<string>(editReward?.backgroundColor ?? PRESET_COLORS[0]);
   const [selectedTags, setSelectedTags] = useState<string[]>(editReward?.tags ?? []);
@@ -64,8 +74,6 @@ export default function NewRewardItem() {
   const [exchangeRate, setExchangeRate] = useState(10);
   const [photoUri, setPhotoUri] = useState<string | undefined>(editReward?.photoUri);
   const [saving, setSaving] = useState(false);
-  // save stays off until the reward has a name
-  const canSave = name.trim().length > 0 && !saving;
   const [recurring, setRecurring] = useState(editReward?.recurring ?? false);
   const [link, setLink] = useState(editReward?.link ?? '');
   const [moreOptions, setMoreOptions] = useState(
@@ -91,6 +99,9 @@ export default function NewRewardItem() {
   // The points that will actually be saved — manual override wins, otherwise derived from price
   const finalPoints = pointsOverridden ? points : price;
   const costDollars = exchangeRate > 0 ? finalPoints / exchangeRate : 0;
+
+  // save stays off until the reward has a name and costs more than 0 points
+  const canSave = name.trim().length > 0 && finalPoints > 0 && !saving;
 
   const handlePickPhoto = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -195,427 +206,404 @@ export default function NewRewardItem() {
       <PageContainer>
         <PageHeader title={isEditMode ? 'Edit Reward' : 'New Reward'} showBackButton />
 
-        <KeyboardAwareScrollView
-          ref={scrollRef}
-          enableOnAndroid
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 50 }}
-          extraHeight={120}
-          keyboardOpeningTime={0}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
+        {/* main card: the fields scroll inside, the buttons stay pinned above the keyboard */}
+        <FormCard
+          ref={formRef}
+          contentStyle={{ padding: 30 }}
+          footer={
+            <>
+              <FormButton label="Cancel" color={BUTTON_COLORS.Cancel} onPress={() => router.back()} />
+              <FormButton
+                label={saving ? 'Saving...' : 'Save'}
+                color={canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
+                onPress={handleSave}
+                disabled={!canSave}
+              />
+            </>
+          }
         >
+          {/* tapping an empty part of the card puts the keyboard away */}
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <View>
-              {/* ── main white card ───────────────────────────────── */}
-              <View style={{
-                borderWidth: 1,
-                backgroundColor: '#fff',
-                borderRadius: 20,
-                padding: 30,
-                gap: 20,
-              }}>
+            <View style={{ gap: 20 }}>
 
-                {/* photo + name — mirrors the icon + name row on the new habit page */}
-                <View style={{ gap: 6 }}>
-                  <View style={{ marginBottom: 10 }}>
-                    <TextInput
-                      style={[
-                        fontStyles.body,
-                        {
-                          flex: 1,
-                          borderBottomWidth: 1,
-                          borderBottomColor: PAGE.rewards.primary[0],
-                          paddingVertical: 10,
-                        },
-                      ]}
-                      placeholder="Enter reward name..."
-                      placeholderTextColor="rgba(0,0,0,0.4)"
-                      value={name}
-                      onChangeText={setName}
-                      cursorColor={PAGE.rewards.primary[0]}
-                      selectionColor={PAGE.rewards.primary[0]}
-                      onFocus={e => scrollRef.current?.scrollToFocusedInput(e.nativeEvent.target)}
-                    />
-                  </View>
-
-                  <View style={{ gap: 10 }}>
-                    <Text style={fontStyles.label}>ADD A PHOTO</Text>
-
-                    {photoUri ? (
-                      <View style={{ alignItems: 'center', gap: 10, backgroundColor: PAGE.rewards.primary[0] + '95', paddingVertical: 15, borderRadius: 15 }}>
-                        <Pressable
-                          onPress={handlePickPhoto}
-                          style={{ width: 150, height: 150, borderWidth: 1 }}
-                        >
-                          <Image source={{ uri: photoUri }} style={{ width: '100%', height: '100%' }} />
-                        </Pressable>
-
-                        <Pressable onPress={() => setPhotoUri(undefined)}>
-                          <ShadowBox
-                            contentBackgroundColor={BUTTON_COLORS.Delete}
-                            style={{ width: 55, alignContent: 'center' }}>
-                            <Text style={[fontStyles.body, { fontSize: 10, paddingHorizontal: 10, paddingVertical: 3, textAlign: 'center' }]}>CLEAR</Text>
-                          </ShadowBox>
-                        </Pressable>
-                      </View>
-                    ) : (
-                      /* same button style as the end date button on the new habit page */
-                      <Pressable onPress={handlePickPhoto}>
-                        <ShadowBox
-                          contentBackgroundColor={PAGE.rewards.primary[0]}
-                          contentBorderRadius={10}
-                        >
-                          <View style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            gap: 10,
-                            paddingVertical: 5,
-                            paddingHorizontal: 15,
-                          }}>
-                            <Image source={SYSTEM_ICONS.photo} style={{ width: 17, height: 17 }} />
-                            <Text style={fontStyles.bodySmall}>Choose a photo</Text>
-                          </View>
-                        </ShadowBox>
-                      </Pressable>
-                    )}
-                  </View>
-                </View>
-
-                {/* cost of reward */}
-                <View style={{ gap: 10 }}>
-                  <Text style={fontStyles.label}>COST OF REWARD</Text>
-
-                  <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10, marginTop: 10 }}>
-                    <ShadowBox shadowColor={PAGE.rewards.primary[0]}>
-                      <Pressable
-                        onPress={() => setRewardPrice(prev => Math.max(0, parseInt(prev) - 1).toString())}
-                        style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
-                      >
-                        <Text style={fontStyles.body}>-</Text>
-                      </Pressable>
-                    </ShadowBox>
-
-                    <ShadowBox shadowColor={PAGE.rewards.primary[0]}>
-                      {/* "$" lives outside the editable text so the cursor can only
-                          ever be in the number; tapping anywhere in the bubble focuses it */}
-                      <Pressable
-                        onPress={() => priceInputRef.current?.focus()}
-                        style={{ paddingVertical: 2, width: 100, borderRadius: 20, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}
-                      >
-                        <Text style={[fontStyles.body, price <= 0 && { color: COLORS.Placeholder }]}>$</Text>
-                        <TextInput
-                          ref={priceInputRef}
-                          style={[fontStyles.body, { textAlign: 'left', padding: 0 }]}
-                          keyboardType="number-pad"
-                          placeholder='0'
-                          placeholderTextColor={COLORS.Placeholder}
-                          value={price > 0 ? rewardPrice : ''}
-                          onChangeText={text => setRewardPrice(text.replace(/[^0-9]/g, ''))}
-                          onFocus={(e) => scrollRef.current?.scrollToFocusedInput(e.nativeEvent.target)}
-                        />
-                      </Pressable>
-                    </ShadowBox>
-
-                    <ShadowBox shadowColor={PAGE.rewards.primary[0]}>
-                      <Pressable
-                        onPress={() =>
-                          setRewardPrice((prev) => {
-                            if (prev === '' || isNaN(Number(prev))) return '1';
-                            return (Number(prev) + 1).toString();
-                          })
-                        }
-                        style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
-                      >
-                        <Text style={fontStyles.body}>+</Text>
-                      </Pressable>
-                    </ShadowBox>
-                  </View>
-
-                  {price > 0 && (
-                    <View style={[uiStyles.badge, {
-                      alignSelf: 'center',
-                      width: 175,
-                      paddingVertical: 4,
-                      backgroundColor: REWARD_COLORS.Background,
-                      borderWidth: 0
-                    }]}>
-                      <Text style={[fontStyles.caption, { textAlign: 'center' }]}>
-                        {price}
-                      </Text>
-                      <Image source={SYSTEM_ICONS.reward} style={{ width: 11, height: 11, tintColor: REWARD_COLORS.Points }} />
-                      <Text style={[fontStyles.label, { textAlign: 'center' }]}>
-                        ({exchangeRate} pts = $1)
-                      </Text>
-                    </View>
-                  )}
-                </View>
-
-                {/* reward points */}
-                <View style={{ gap: 10 }}>
-                  <Text style={fontStyles.label}>REWARD POINTS</Text>
-
-                  <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10, marginTop: 10 }}>
-                    <ShadowBox shadowColor={PAGE.rewards.primary[1]}>
-                      <Pressable
-                        onPress={() => {
-                          setPointsOverridden(true);
-                          setRewardPoints(prev => Math.max(0, parseInt(prev) - 1).toString());
-                        }}
-                        style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
-                      >
-                        <Text style={fontStyles.body}>-</Text>
-                      </Pressable>
-                    </ShadowBox>
-
-                    <ShadowBox shadowColor={PAGE.rewards.primary[1]}>
-                      {/* "pts" lives outside the editable text so the cursor can only
-                          ever be in the number; tapping anywhere in the bubble focuses it */}
-                      <Pressable
-                        onPress={() => pointsInputRef.current?.focus()}
-                        style={{ paddingVertical: 2, width: 100, borderRadius: 20, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}
-                      >
-                        <TextInput
-                          ref={pointsInputRef}
-                          style={[fontStyles.body, { textAlign: 'right', padding: 0 }]}
-                          keyboardType="number-pad"
-                          value={points > 0 ? rewardPoints : ''}
-                          placeholder='0'
-                          placeholderTextColor={COLORS.Placeholder}
-                          onChangeText={text => {
-                            setPointsOverridden(true);
-                            setRewardPoints(text.replace(/[^0-9]/g, ''));
-                          }}
-                          onFocus={(e) => scrollRef.current?.scrollToFocusedInput(e.nativeEvent.target)}
-                        />
-                        <Text style={[fontStyles.body, points <= 0 && { color: COLORS.Placeholder }]}> pts</Text>
-                      </Pressable>
-                    </ShadowBox>
-
-                    <ShadowBox shadowColor={PAGE.rewards.primary[1]}>
-                      <Pressable
-                        onPress={() => {
-                          setPointsOverridden(true);
-                          setRewardPoints((prev) => {
-                            if (prev === '' || isNaN(Number(prev))) return '1';
-                            return (Number(prev) + 1).toString();
-                          });
-                        }}
-                        style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
-                      >
-                        <Text style={fontStyles.body}>+</Text>
-                      </Pressable>
-                    </ShadowBox>
-                  </View>
-                </View>
-
-                {/* CARD COLOR */}
-                <View style={{ gap: 10 }}>
-                  <Text style={fontStyles.label}>CARD COLOR</Text>
-                  <ColorPicker
-                    selected={backgroundColor}
-                    onSelect={setBackgroundColor}
-                    backgroundColor={PAGE.rewards.background[1]}
+              {/* photo + name — mirrors the icon + name row on the new habit page */}
+              <View style={{ gap: 6 }}>
+                <View style={{ marginBottom: 10 }}>
+                  <TextInput
+                    ref={nameRef}
+                    style={[
+                      fontStyles.body,
+                      {
+                        flex: 1,
+                        borderBottomWidth: 1,
+                        borderBottomColor: PAGE.rewards.primary[0],
+                        paddingVertical: 10,
+                      },
+                    ]}
+                    placeholder="Enter reward name..."
+                    placeholderTextColor="rgba(0,0,0,0.4)"
+                    value={name}
+                    onChangeText={setName}
+                    cursorColor={PAGE.rewards.primary[0]}
+                    selectionColor={PAGE.rewards.primary[0]}
+                    onFocus={scrollToFocusedInput}
                   />
                 </View>
 
-                {/* more options — tags, link, notes, recurring */}
-                <Pressable
-                  onPress={() => setMoreOptions(!moreOptions)}
-                  style={{
-                    margin: 15,
-                    alignSelf: 'center',
-                    opacity: 0.6,
-                  }}>
-                  <Text style={fontStyles.label}>{moreOptions ? 'Less options' : 'More options'}</Text>
-                </Pressable>
-
-                {moreOptions && (
-                  <View style={{ gap: 20 }}>
-                    {/* tags */}
-                    <View style={{ gap: 10 }}>
-                      <Text style={fontStyles.label}>TAGS</Text>
-                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                        {PRESET_TAGS.map(tag => {
-                          const isSelected = selectedTags.includes(tag);
-                          return (
-                            <Pressable key={tag} onPress={() => toggleTag(tag)}>
-                              <ShadowBox
-                                contentBackgroundColor={isSelected ? PAGE.rewards.primary[0] : '#fff'}
-                                contentBorderColor={isSelected ? '#000' : PAGE.rewards.primary[0]}
-                                shadowBorderColor={isSelected ? '#000' : PAGE.rewards.primary[0]}
-                                shadowColor={isSelected ? '#000' : PAGE.rewards.primary[0]}
-                              >
-                                <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                  <Text style={fontStyles.bodySmall}>{tag}</Text>
-                                </View>
-                              </ShadowBox>
-                            </Pressable>
-                          );
-                        })}
-                      </View>
-                    </View>
-
-                    {/* link */}
-                    <View style={{ gap: 10 }}>
-                      <Text style={fontStyles.label}>LINK (OPTIONAL)</Text>
-                      <TextInput
-                        style={[uiStyles.inputField, { borderColor: '#000' }]}
-                        placeholder="https://..."
-                        placeholderTextColor="rgba(0,0,0,0.4)"
-                        value={link}
-                        onChangeText={setLink}
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        keyboardType="url"
-                        cursorColor={PAGE.rewards.primary[0]}
-                        selectionColor={PAGE.rewards.primary[0]}
-                        onFocus={e => scrollRef.current?.scrollToFocusedInput(e.nativeEvent.target)}
-                      />
-                    </View>
-
-                    {/* notes */}
-                    <View style={{ gap: 10 }}>
-                      <Text style={fontStyles.label}>NOTES (OPTIONAL)</Text>
-                      <TextInput
-                        style={[uiStyles.inputField, {
-                          borderColor: '#000',
-                          height: 80,
-                          textAlignVertical: 'top',
-                        }]}
-                        placeholder="Any extra details..."
-                        placeholderTextColor="rgba(0,0,0,0.4)"
-                        multiline
-                        numberOfLines={3}
-                        value={notes}
-                        onChangeText={setNotes}
-                        cursorColor={PAGE.rewards.primary[0]}
-                        selectionColor={PAGE.rewards.primary[0]}
-                        onFocus={e => scrollRef.current?.scrollToFocusedInput(e.nativeEvent.target)}
-                      />
-                    </View>
-
-                    {/* recurring toggle — same switch row style as the new habit page */}
-                    <ToggleRow
-                      label="Recurring?"
-                      value={recurring}
-                      onValueChange={setRecurring}
-                      color={PAGE.rewards.primary[0]}
-                      style={{ paddingVertical: 4, paddingHorizontal: 2 }}
-                    />
-                  </View>
-                )}
-
-                {/* LIVE PREVIEW */}
                 <View style={{ gap: 10 }}>
-                  <Text style={fontStyles.label}>PREVIEW</Text>
-                  <View style={{ alignItems: 'center' }}>
-                    <ShadowBox
-                      contentBackgroundColor={backgroundColor}
-                      contentBorderColor={'#000'}
-                      shadowColor={PAGE.rewards.primary[0]}
-                      contentBorderRadius={15}
-                      shadowBorderRadius={15}
-                    >
-                      {/* same layout as the wishlist card: badge → image → name → tags */}
-                      <View style={{
-                        borderRadius: 15,
-                        padding: 12,
-                        width: REWARD_CARD_WIDTH,
-                        minHeight: 200,
-                        alignItems: 'center',
-                      }}>
-                        {/* pts badge */}
+                  <Text style={fontStyles.label}>ADD A PHOTO</Text>
+
+                  {photoUri ? (
+                    <View style={{ alignItems: 'center', gap: 10, backgroundColor: PAGE.rewards.primary[0] + '95', paddingVertical: 15, borderRadius: 15 }}>
+                      <Pressable
+                        onPress={handlePickPhoto}
+                        style={{ width: 150, height: 150, borderWidth: 1 }}
+                      >
+                        <Image source={{ uri: photoUri }} style={{ width: '100%', height: '100%' }} />
+                      </Pressable>
+
+                      <Pressable onPress={() => setPhotoUri(undefined)}>
+                        <ShadowBox
+                          contentBackgroundColor={BUTTON_COLORS.Delete}
+                          style={{ width: 55, alignContent: 'center' }}>
+                          <Text style={[fontStyles.body, { fontSize: 10, paddingHorizontal: 10, paddingVertical: 3, textAlign: 'center' }]}>CLEAR</Text>
+                        </ShadowBox>
+                      </Pressable>
+                    </View>
+                  ) : (
+                    /* same button style as the end date button on the new habit page */
+                    <Pressable onPress={handlePickPhoto}>
+                      <ShadowBox
+                        contentBackgroundColor={PAGE.rewards.primary[0]}
+                        contentBorderRadius={10}
+                      >
                         <View style={{
                           flexDirection: 'row',
                           alignItems: 'center',
-                          gap: 3,
-                          backgroundColor: 'rgba(255,243,220,0.8)',
-                          paddingHorizontal: 8,
-                          paddingVertical: 3,
-                          borderRadius: 8,
-                          borderWidth: 1,
-                          borderColor: 'rgba(255,213,137,0.8)',
-                          alignSelf: 'center',
-                          marginBottom: 10,
+                          gap: 10,
+                          paddingVertical: 5,
+                          paddingHorizontal: 15,
                         }}>
-                          <Image source={SYSTEM_ICONS.reward} style={{ width: 11, height: 11, tintColor: REWARD_COLORS.Points }} />
-                          <Text style={[fontStyles.label, { fontSize: 9, opacity: 1 }]}>
-                            {finalPoints > 0 ? `${finalPoints} pts` : '0 pts'}
-                          </Text>
+                          <Image source={SYSTEM_ICONS.photo} style={{ width: 17, height: 17 }} />
+                          <Text style={fontStyles.bodySmall}>Choose a photo</Text>
                         </View>
-
-                        {/* image / placeholder */}
-                        <View style={{
-                          width: 100,
-                          height: 100,
-                          borderWidth: 1,
-                          borderColor: '#000',
-                          borderRadius: 4,
-                          marginBottom: 8,
-                          overflow: 'hidden',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          backgroundColor: lightenColor(backgroundColor, 0.15),
-                        }}>
-                          {photoUri ? (
-                            <Image source={{ uri: photoUri }} style={{ width: '100%', height: '100%' }} />
-                          ) : (
-                            <Image
-                              source={SYSTEM_ICONS.gift}
-                              style={{ width: 40, height: 40, tintColor: REWARD_COLORS.Points }}
-                            />
-                          )}
-                        </View>
-
-                        {/* name — same font as the real wishlist card */}
-                        <Text style={[fontStyles.bodySmall, { fontSize: 13, textAlign: 'center', marginBottom: 5 }]} numberOfLines={1}>
-                          {name || 'Reward Name'}
-                        </Text>
-
-                        {/* tags */}
-                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 3, justifyContent: 'center' }}>
-                          {selectedTags.slice(0, 2).map(tag => (
-                            <View key={tag} style={{
-                              backgroundColor: 'rgba(0,0,0,0.1)',
-                              paddingHorizontal: 5,
-                              paddingVertical: 2,
-                              borderRadius: 8,
-                            }}>
-                              <Text style={{ fontSize: 8, fontFamily: 'label' }}>{tag}</Text>
-                            </View>
-                          ))}
-                        </View>
-                      </View>
-                    </ShadowBox>
-                  </View>
+                      </ShadowBox>
+                    </Pressable>
+                  )}
                 </View>
+              </View>
 
-                {/* CANCEL / SAVE */}
-                <View style={{ flexDirection: 'row', gap: 10, marginTop: 10, justifyContent: 'center' }}>
-                  <Pressable onPress={() => router.back()} style={{ flex: 1, maxWidth: 100 }}>
-                    <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={20}>
-                      <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                        <Text style={fontStyles.body}>Cancel</Text>
-                      </View>
-                    </ShadowBox>
-                  </Pressable>
+              {/* cost of reward */}
+              <View style={{ gap: 10 }}>
+                <Text style={fontStyles.label}>COST OF REWARD</Text>
 
-                  <Pressable onPress={handleSave} disabled={!canSave} style={{ flex: 1, maxWidth: 100 }}>
-                    <ShadowBox
-                      contentBackgroundColor={canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
-                      shadowBorderRadius={20}
+                <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10, marginTop: 10 }}>
+                  <ShadowBox shadowColor={PAGE.rewards.primary[0]}>
+                    <Pressable
+                      onPress={() => setRewardPrice(prev => Math.max(0, parseInt(prev) - 1).toString())}
+                      style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
                     >
-                      <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                        <Text style={fontStyles.body}>{saving ? 'Saving...' : 'Save'}</Text>
-                      </View>
-                    </ShadowBox>
-                  </Pressable>
+                      <Text style={fontStyles.body}>-</Text>
+                    </Pressable>
+                  </ShadowBox>
+
+                  <ShadowBox shadowColor={PAGE.rewards.primary[0]}>
+                    {/* "$" lives outside the editable text so the cursor can only
+                        ever be in the number; tapping anywhere in the bubble focuses it */}
+                    <Pressable
+                      onPress={() => priceInputRef.current?.focus()}
+                      style={{ paddingVertical: 2, width: 100, borderRadius: 20, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}
+                    >
+                      <Text style={[fontStyles.body, price <= 0 && { color: COLORS.Placeholder }]}>$</Text>
+                      <TextInput
+                        ref={priceInputRef}
+                        style={[fontStyles.body, { textAlign: 'left', padding: 0 }]}
+                        keyboardType="number-pad"
+                        placeholder='0'
+                        placeholderTextColor={COLORS.Placeholder}
+                        value={price > 0 ? rewardPrice : ''}
+                        onChangeText={text => setRewardPrice(text.replace(/[^0-9]/g, ''))}
+                        onFocus={scrollToFocusedInput}
+                      />
+                    </Pressable>
+                  </ShadowBox>
+
+                  <ShadowBox shadowColor={PAGE.rewards.primary[0]}>
+                    <Pressable
+                      onPress={() =>
+                        setRewardPrice((prev) => {
+                          if (prev === '' || isNaN(Number(prev))) return '1';
+                          return (Number(prev) + 1).toString();
+                        })
+                      }
+                      style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
+                    >
+                      <Text style={fontStyles.body}>+</Text>
+                    </Pressable>
+                  </ShadowBox>
                 </View>
 
+                {price > 0 && (
+                  <View style={[uiStyles.badge, {
+                    alignSelf: 'center',
+                    width: 175,
+                    paddingVertical: 4,
+                    backgroundColor: REWARD_COLORS.Background,
+                    borderWidth: 0
+                  }]}>
+                    <Text style={[fontStyles.caption, { textAlign: 'center' }]}>
+                      {price}
+                    </Text>
+                    <Image source={SYSTEM_ICONS.reward} style={{ width: 11, height: 11, tintColor: REWARD_COLORS.Points }} />
+                    <Text style={[fontStyles.label, { textAlign: 'center' }]}>
+                      ({exchangeRate} pts = $1)
+                    </Text>
+                  </View>
+                )}
+              </View>
+
+              {/* reward points */}
+              <View style={{ gap: 10 }}>
+                <Text style={fontStyles.label}>REWARD POINTS</Text>
+
+                <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10, marginTop: 10 }}>
+                  <ShadowBox shadowColor={PAGE.rewards.primary[1]}>
+                    <Pressable
+                      onPress={() => {
+                        setPointsOverridden(true);
+                        setRewardPoints(prev => Math.max(0, parseInt(prev) - 1).toString());
+                      }}
+                      style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
+                    >
+                      <Text style={fontStyles.body}>-</Text>
+                    </Pressable>
+                  </ShadowBox>
+
+                  <ShadowBox shadowColor={PAGE.rewards.primary[1]}>
+                    {/* "pts" lives outside the editable text so the cursor can only
+                        ever be in the number; tapping anywhere in the bubble focuses it */}
+                    <Pressable
+                      onPress={() => pointsInputRef.current?.focus()}
+                      style={{ paddingVertical: 2, width: 100, borderRadius: 20, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}
+                    >
+                      <TextInput
+                        ref={pointsInputRef}
+                        style={[fontStyles.body, { textAlign: 'right', padding: 0 }]}
+                        keyboardType="number-pad"
+                        value={points > 0 ? rewardPoints : ''}
+                        placeholder='0'
+                        placeholderTextColor={COLORS.Placeholder}
+                        onChangeText={text => {
+                          setPointsOverridden(true);
+                          setRewardPoints(text.replace(/[^0-9]/g, ''));
+                        }}
+                        onFocus={scrollToFocusedInput}
+                      />
+                      <Text style={[fontStyles.body, points <= 0 && { color: COLORS.Placeholder }]}> pts</Text>
+                    </Pressable>
+                  </ShadowBox>
+
+                  <ShadowBox shadowColor={PAGE.rewards.primary[1]}>
+                    <Pressable
+                      onPress={() => {
+                        setPointsOverridden(true);
+                        setRewardPoints((prev) => {
+                          if (prev === '' || isNaN(Number(prev))) return '1';
+                          return (Number(prev) + 1).toString();
+                        });
+                      }}
+                      style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
+                    >
+                      <Text style={fontStyles.body}>+</Text>
+                    </Pressable>
+                  </ShadowBox>
+                </View>
+              </View>
+
+              {/* CARD COLOR */}
+              <View style={{ gap: 10 }}>
+                <Text style={fontStyles.label}>CARD COLOR</Text>
+                <ColorPicker
+                  selected={backgroundColor}
+                  onSelect={setBackgroundColor}
+                  backgroundColor={PAGE.rewards.background[1]}
+                />
+              </View>
+
+              {/* more options — tags, link, notes, recurring */}
+              <Pressable
+                onPress={() => setMoreOptions(!moreOptions)}
+                style={{
+                  margin: 15,
+                  alignSelf: 'center',
+                  opacity: 0.6,
+                }}>
+                <Text style={fontStyles.label}>{moreOptions ? 'Less options' : 'More options'}</Text>
+              </Pressable>
+
+              {moreOptions && (
+                <View style={{ gap: 20 }}>
+                  {/* tags */}
+                  <View style={{ gap: 10 }}>
+                    <Text style={fontStyles.label}>TAGS</Text>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                      {PRESET_TAGS.map(tag => {
+                        const isSelected = selectedTags.includes(tag);
+                        return (
+                          <Pressable key={tag} onPress={() => toggleTag(tag)}>
+                            <ShadowBox
+                              contentBackgroundColor={isSelected ? PAGE.rewards.primary[0] : '#fff'}
+                              contentBorderColor={isSelected ? '#000' : PAGE.rewards.primary[0]}
+                              shadowBorderColor={isSelected ? '#000' : PAGE.rewards.primary[0]}
+                              shadowColor={isSelected ? '#000' : PAGE.rewards.primary[0]}
+                            >
+                              <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
+                                <Text style={fontStyles.bodySmall}>{tag}</Text>
+                              </View>
+                            </ShadowBox>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  </View>
+
+                  {/* link */}
+                  <View style={{ gap: 10 }}>
+                    <Text style={fontStyles.label}>LINK (OPTIONAL)</Text>
+                    <TextInput
+                      style={[uiStyles.inputField, { borderColor: '#000' }]}
+                      placeholder="https://..."
+                      placeholderTextColor="rgba(0,0,0,0.4)"
+                      value={link}
+                      onChangeText={setLink}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      keyboardType="url"
+                      cursorColor={PAGE.rewards.primary[0]}
+                      selectionColor={PAGE.rewards.primary[0]}
+                      onFocus={scrollToFocusedInput}
+                    />
+                  </View>
+
+                  {/* notes */}
+                  <View style={{ gap: 10 }}>
+                    <Text style={fontStyles.label}>NOTES (OPTIONAL)</Text>
+                    <TextInput
+                      style={[uiStyles.inputField, {
+                        borderColor: '#000',
+                        height: 80,
+                        textAlignVertical: 'top',
+                      }]}
+                      placeholder="Any extra details..."
+                      placeholderTextColor="rgba(0,0,0,0.4)"
+                      multiline
+                      numberOfLines={3}
+                      value={notes}
+                      onChangeText={setNotes}
+                      cursorColor={PAGE.rewards.primary[0]}
+                      selectionColor={PAGE.rewards.primary[0]}
+                      onFocus={scrollToFocusedInput}
+                    />
+                  </View>
+
+                  {/* recurring toggle — same switch row style as the new habit page */}
+                  <ToggleRow
+                    label="Recurring?"
+                    value={recurring}
+                    onValueChange={setRecurring}
+                    color={PAGE.rewards.primary[0]}
+                    style={{ paddingVertical: 4, paddingHorizontal: 2 }}
+                  />
+                </View>
+              )}
+
+              {/* LIVE PREVIEW */}
+              <View style={{ gap: 10 }}>
+                <Text style={fontStyles.label}>PREVIEW</Text>
+                <View style={{ alignItems: 'center' }}>
+                  <ShadowBox
+                    contentBackgroundColor={backgroundColor}
+                    contentBorderColor={'#000'}
+                    shadowColor={PAGE.rewards.primary[0]}
+                    contentBorderRadius={15}
+                    shadowBorderRadius={15}
+                  >
+                    {/* same layout as the wishlist card: badge → image → name → tags */}
+                    <View style={{
+                      borderRadius: 15,
+                      padding: 12,
+                      width: REWARD_CARD_WIDTH,
+                      minHeight: 200,
+                      alignItems: 'center',
+                    }}>
+                      {/* pts badge */}
+                      <View style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 3,
+                        backgroundColor: 'rgba(255,243,220,0.8)',
+                        paddingHorizontal: 8,
+                        paddingVertical: 3,
+                        borderRadius: 8,
+                        borderWidth: 1,
+                        borderColor: 'rgba(255,213,137,0.8)',
+                        alignSelf: 'center',
+                        marginBottom: 10,
+                      }}>
+                        <Image source={SYSTEM_ICONS.reward} style={{ width: 11, height: 11, tintColor: REWARD_COLORS.Points }} />
+                        <Text style={[fontStyles.label, { fontSize: 9, opacity: 1 }]}>
+                          {finalPoints > 0 ? `${finalPoints} pts` : '0 pts'}
+                        </Text>
+                      </View>
+
+                      {/* image / placeholder */}
+                      <View style={{
+                        width: 100,
+                        height: 100,
+                        borderWidth: 1,
+                        borderColor: '#000',
+                        borderRadius: 4,
+                        marginBottom: 8,
+                        overflow: 'hidden',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        backgroundColor: lightenColor(backgroundColor, 0.15),
+                      }}>
+                        {photoUri ? (
+                          <Image source={{ uri: photoUri }} style={{ width: '100%', height: '100%' }} />
+                        ) : (
+                          <Image
+                            source={SYSTEM_ICONS.gift}
+                            style={{ width: 40, height: 40, tintColor: REWARD_COLORS.Points }}
+                          />
+                        )}
+                      </View>
+
+                      {/* name — same font as the real wishlist card */}
+                      <Text style={[fontStyles.bodySmall, { fontSize: 13, textAlign: 'center', marginBottom: 5 }]} numberOfLines={1}>
+                        {name || 'Reward Name'}
+                      </Text>
+
+                      {/* tags */}
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 3, justifyContent: 'center' }}>
+                        {selectedTags.slice(0, 2).map(tag => (
+                          <View key={tag} style={{
+                            backgroundColor: 'rgba(0,0,0,0.1)',
+                            paddingHorizontal: 5,
+                            paddingVertical: 2,
+                            borderRadius: 8,
+                          }}>
+                            <Text style={{ fontSize: 8, fontFamily: 'label' }}>{tag}</Text>
+                          </View>
+                        ))}
+                      </View>
+                    </View>
+                  </ShadowBox>
+                </View>
               </View>
             </View>
           </TouchableWithoutFeedback>
-        </KeyboardAwareScrollView>
+        </FormCard>
       </PageContainer>
     </AppLinearGradient>
   );

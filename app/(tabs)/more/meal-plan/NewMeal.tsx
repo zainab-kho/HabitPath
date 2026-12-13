@@ -1,9 +1,9 @@
 // @/app/(tabs)/more/meal-plan/NewMeal.tsx
 // the new meal page. it doubles as the edit page when a saved meal is passed in
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, Text, TextInput, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import type { TextInputInstance } from 'react-native';
 
 // hooks
 import { useAuth } from '@/contexts/AuthContext';
@@ -16,34 +16,17 @@ import { Meal, MEAL_TYPES, MealType } from '@/types/Meal';
 // ui
 import { fromLines, LineListInput, toLines } from '@/components/mealPlan/LineListInput';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
+import FormCard, { FormButton, FormCardHandle } from '@/ui/FormCard';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
 
 // constants + styles
 import { BUTTON_COLORS, PAGE } from '@/colors';
-import { formStyles, fontStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 
 
 const ACCENT = PAGE.mealPlan.primary[0];
-
-// one of the buttons in the bar at the bottom of the card
-function FooterButton({ label, color, onPress, disabled }: {
-    label: string;
-    color: string;
-    onPress: () => void;
-    disabled?: boolean;
-}) {
-    return (
-        <Pressable onPress={onPress} disabled={disabled} style={{ flex: 1 }}>
-            <ShadowBox contentBackgroundColor={color} shadowBorderRadius={15}>
-                <View style={{ paddingVertical: 6 }}>
-                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>{label}</Text>
-                </View>
-            </ShadowBox>
-        </Pressable>
-    );
-}
 
 export default function NewMeal() {
     const { user } = useAuth();
@@ -76,6 +59,17 @@ export default function NewMeal() {
     );
 
     const [name, setName] = useState(editMeal?.name ?? '');
+    const nameRef = useRef<TextInputInstance>(null);
+    // the card the form sits in. it handles the keyboard; this scrolls a tapped field into view
+    const formRef = useRef<FormCardHandle>(null);
+    const scrollToFocusedInput = () => formRef.current?.scrollToFocusedInput();
+
+    // a new meal starts with the keyboard up on its name
+    useEffect(() => {
+        if (isEditMode) return;
+        const timer = setTimeout(() => nameRef.current?.focus(), 100);
+        return () => clearTimeout(timer);
+    }, [isEditMode]);
     // a meal made from a day starts with that day's section already picked
     const [mealTypes, setMealTypes] = useState<MealType[]>(editMeal?.mealTypes ?? (planType ? [planType] : []));
     const [ingredients, setIngredients] = useState(() => toLines(editMeal?.ingredients ?? []));
@@ -161,109 +155,104 @@ export default function NewMeal() {
             <PageContainer>
                 <PageHeader title={isEditMode ? 'Edit Meal' : 'New Meal'} showBackButton />
 
-                {/* main card: the fields scroll, the button bar stays pinned at the bottom */}
-                <View style={formStyles.card}>
-                    <KeyboardAwareScrollView
-                        contentContainerStyle={{ padding: 30, gap: 20 }}
-                        showsVerticalScrollIndicator={false}
-                        keyboardShouldPersistTaps="handled"
-                        // keeps the line being typed on above the keyboard
-                        extraScrollHeight={80}
-                        enableOnAndroid
-                    >
-                        {/* name */}
-                        <View>
-                            <Text style={[fontStyles.label, { marginBottom: 0 }]}>MEAL NAME</Text>
-                            <TextInput
-                                style={[
-                                    fontStyles.body,
-                                    { borderBottomWidth: 1, borderBottomColor: ACCENT, paddingVertical: 10 },
-                                ]}
-                                placeholder="Enter meal name..."
-                                placeholderTextColor="rgba(0,0,0,0.4)"
-                                value={name}
-                                onChangeText={setName}
-                                cursorColor={PAGE.mealPlan.primary[1]}
-                                selectionColor={PAGE.mealPlan.primary[1]}
-                                returnKeyType="done"
+                {/* main card: the fields scroll inside, the buttons stay pinned above the keyboard */}
+                <FormCard
+                    ref={formRef}
+                    footer={
+                        <>
+                            <FormButton label="Cancel" color={BUTTON_COLORS.Cancel} onPress={() => router.back()} />
+                            {isEditMode && (
+                                <FormButton label="Delete" color={BUTTON_COLORS.Delete} onPress={handleDelete} />
+                            )}
+                            <FormButton
+                                label={isSaving ? 'Saving...' : 'Save'}
+                                color={canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
+                                onPress={handleSave}
+                                disabled={!canSave}
                             />
-                        </View>
-
-                        {/* meal type. more than one can be picked, but at least one is needed */}
-                        <View>
-                            <Text style={[fontStyles.label, { marginBottom: 10 }]}>MEAL TYPE</Text>
-                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-                                {typeOptions.map(type => {
-                                    const isSelected = mealTypes.includes(type);
-                                    return (
-                                        <Pressable key={type} onPress={() => toggleMealType(type)}>
-                                            <ShadowBox
-                                                contentBackgroundColor={isSelected ? ACCENT : '#fff'}
-                                                shadowBorderRadius={15}
-                                            >
-                                                <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                                    <Text style={fontStyles.bodySmall}>{type}</Text>
-                                                </View>
-                                            </ShadowBox>
-                                        </Pressable>
-                                    );
-                                })}
-                            </View>
-                        </View>
-
-                        {/* ingredients. these are what the grocery list is made from */}
-                        <View>
-                            <Text style={[fontStyles.label, { marginBottom: 10 }]}>INGREDIENTS (OPTIONAL)</Text>
-                            <LineListInput
-                                lines={ingredients}
-                                onChange={setIngredients}
-                                placeholder="Add an ingredient..."
-                            />
-                        </View>
-
-                        {/* recipe: a link and / or numbered steps */}
-                        <View style={{ gap: 10 }}>
-                            <Text style={fontStyles.label}>RECIPE (OPTIONAL)</Text>
-                            <TextInput
-                                style={[
-                                    fontStyles.body,
-                                    { borderBottomWidth: 1, borderBottomColor: ACCENT, paddingVertical: 10 },
-                                ]}
-                                placeholder="Paste a link to the recipe..."
-                                placeholderTextColor="rgba(0,0,0,0.4)"
-                                value={recipeLink}
-                                onChangeText={setRecipeLink}
-                                autoCapitalize="none"
-                                autoCorrect={false}
-                                keyboardType="url"
-                                cursorColor={PAGE.mealPlan.primary[1]}
-                                selectionColor={PAGE.mealPlan.primary[1]}
-                            />
-                            <LineListInput
-                                lines={recipeSteps}
-                                onChange={setRecipeSteps}
-                                placeholder="Add a step..."
-                                numbered
-                            />
-                        </View>
-                    </KeyboardAwareScrollView>
-
-                    {/* cancel / delete (edit only) / save */}
-                    <View style={{ flexDirection: 'row', borderTopWidth: 1, padding: 10, gap: 10, backgroundColor: '#fff' }}>
-                        <FooterButton label="Cancel" color={BUTTON_COLORS.Cancel} onPress={() => router.back()} />
-
-                        {isEditMode && (
-                            <FooterButton label="Delete" color={BUTTON_COLORS.Delete} onPress={handleDelete} />
-                        )}
-
-                        <FooterButton
-                            label={isSaving ? 'Saving...' : 'Save'}
-                            color={canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
-                            onPress={handleSave}
-                            disabled={!canSave}
+                        </>
+                    }
+                >
+                    {/* name */}
+                    <View>
+                        <Text style={[fontStyles.label, { marginBottom: 0 }]}>MEAL NAME</Text>
+                        <TextInput
+                            ref={nameRef}
+                            style={[
+                                fontStyles.body,
+                                { borderBottomWidth: 1, borderBottomColor: ACCENT, paddingVertical: 10 },
+                            ]}
+                            placeholder="Enter meal name..."
+                            placeholderTextColor="rgba(0,0,0,0.4)"
+                            value={name}
+                            onChangeText={setName}
+                            cursorColor={PAGE.mealPlan.primary[1]}
+                            selectionColor={PAGE.mealPlan.primary[1]}
+                            returnKeyType="done"
                         />
                     </View>
-                </View>
+
+                    {/* meal type. more than one can be picked, but at least one is needed */}
+                    <View>
+                        <Text style={[fontStyles.label, { marginBottom: 10 }]}>MEAL TYPE</Text>
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+                            {typeOptions.map(type => {
+                                const isSelected = mealTypes.includes(type);
+                                return (
+                                    <Pressable key={type} onPress={() => toggleMealType(type)}>
+                                        <ShadowBox
+                                            contentBackgroundColor={isSelected ? ACCENT : '#fff'}
+                                            shadowBorderRadius={15}
+                                        >
+                                            <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
+                                                <Text style={fontStyles.bodySmall}>{type}</Text>
+                                            </View>
+                                        </ShadowBox>
+                                    </Pressable>
+                                );
+                            })}
+                        </View>
+                    </View>
+
+                    {/* ingredients. these are what the grocery list is made from */}
+                    <View>
+                        <Text style={[fontStyles.label, { marginBottom: 10 }]}>INGREDIENTS (OPTIONAL)</Text>
+                        <LineListInput
+                            lines={ingredients}
+                            onChange={setIngredients}
+                            placeholder="Add an ingredient..."
+                            onFocus={scrollToFocusedInput}
+                        />
+                    </View>
+
+                    {/* recipe: a link and / or numbered steps */}
+                    <View style={{ gap: 10 }}>
+                        <Text style={fontStyles.label}>RECIPE (OPTIONAL)</Text>
+                        <TextInput
+                            style={[
+                                fontStyles.body,
+                                { borderBottomWidth: 1, borderBottomColor: ACCENT, paddingVertical: 10 },
+                            ]}
+                            placeholder="Paste a link to the recipe..."
+                            placeholderTextColor="rgba(0,0,0,0.4)"
+                            value={recipeLink}
+                            onChangeText={setRecipeLink}
+                            autoCapitalize="none"
+                            autoCorrect={false}
+                            keyboardType="url"
+                            onFocus={scrollToFocusedInput}
+                            cursorColor={PAGE.mealPlan.primary[1]}
+                            selectionColor={PAGE.mealPlan.primary[1]}
+                        />
+                        <LineListInput
+                            lines={recipeSteps}
+                            onChange={setRecipeSteps}
+                            placeholder="Add a step..."
+                            onFocus={scrollToFocusedInput}
+                            numbered
+                        />
+                    </View>
+                </FormCard>
             </PageContainer>
         </AppLinearGradient>
     );

@@ -30,11 +30,13 @@ interface LineListInputProps {
     placeholder: string;
     // shows 1, 2, 3... in a bubble before each line (used for recipe steps)
     numbered?: boolean;
+    // runs when any line is tapped into, like to scroll it into view
+    onFocus?: () => void;
 }
 
 // a quick list to type into: press enter and the next line appears, ready to type.
 // a line left empty removes itself when you tap away
-export function LineListInput({ lines, onChange, placeholder, numbered = false }: LineListInputProps) {
+export function LineListInput({ lines, onChange, placeholder, numbered = false, onFocus }: LineListInputProps) {
     const inputs = useRef<Record<string, TextInputInstance | null>>({});
     // the line to focus once it has been added to the screen
     const focusNext = useRef<string | null>(null);
@@ -83,6 +85,7 @@ export function LineListInput({ lines, onChange, placeholder, numbered = false }
                         value={line.text}
                         onChangeText={text => updateText(line.id, text)}
                         onSubmitEditing={() => handleSubmit(index)}
+                        onFocus={onFocus}
                         onBlur={() => handleBlur(line.id)}
                         // keeps the keyboard open when enter is pressed
                         submitBehavior="submit"

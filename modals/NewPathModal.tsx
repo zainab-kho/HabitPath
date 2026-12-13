@@ -76,6 +76,8 @@ export default function NewPathModal({ visible, onClose, onCreated }: NewPathMod
                             <Text style={[fontStyles.label, { marginBottom: 8 }]}>NAME</Text>
                             <View style={[uiStyles.inputField, { marginBottom: 24 }]}>
                                 <TextInput
+                                    // the keyboard comes up on the name as soon as the pop-up opens
+                                    autoFocus
                                     style={fontStyles.body}
                                     placeholder="e.g. Health & Fitness"
                                     placeholderTextColor="#aaa"

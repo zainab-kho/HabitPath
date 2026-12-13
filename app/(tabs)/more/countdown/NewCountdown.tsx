@@ -1,8 +1,9 @@
 // @/app/(tabs)/more/countdown/NewCountdown.tsx
 // the new countdown page. it doubles as the edit page when it's opened from a countdown card
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Pressable, Text, TextInput, View } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 
 // hooks
 import { useAuth } from '@/contexts/AuthContext';
@@ -18,13 +19,14 @@ import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
 import ColorPicker from '@/ui/ColorPicker';
+import FormCard, { FormButton } from '@/ui/FormCard';
 import ShadowBox from '@/ui/ShadowBox';
 import Calendar from '@/ui/Calendar';
 import TimePicker from '@/ui/TimePicker';
 
 // constants + styles
 import { BUTTON_COLORS, PAGE, PRESET_COLORS } from '@/colors';
-import { formStyles, fontStyles } from '@/styles';
+import { fontStyles } from '@/styles';
 import ToggleRow from '@/ui/ToggleRow';
 
 
@@ -52,26 +54,6 @@ function toHour24(hour: string, meridiem: string) {
     return (Number(hour) % 12) + (meridiem === 'PM' ? 12 : 0);
 }
 
-// ─── small pieces ────────────────────────────────────────────────────────────
-
-// one of the buttons in the bar at the bottom of the card
-function FooterButton({ label, color, onPress, disabled }: {
-    label: string;
-    color: string;
-    onPress: () => void;
-    disabled?: boolean;
-}) {
-    return (
-        <Pressable onPress={onPress} disabled={disabled} style={{ flex: 1 }}>
-            <ShadowBox contentBackgroundColor={color} shadowBorderRadius={15}>
-                <View style={{ paddingVertical: 6 }}>
-                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>{label}</Text>
-                </View>
-            </ShadowBox>
-        </Pressable>
-    );
-}
-
 // ─── page ────────────────────────────────────────────────────────────────────
 
 export default function NewCountdown() {
@@ -96,6 +78,14 @@ export default function NewCountdown() {
 
     // name + date
     const [title, setTitle] = useState(editCountdown?.title ?? '');
+    const nameRef = useRef<TextInputInstance>(null);
+
+    // a new countdown starts with the keyboard up on its name
+    useEffect(() => {
+        if (isEditMode) return;
+        const timer = setTimeout(() => nameRef.current?.focus(), 100);
+        return () => clearTimeout(timer);
+    }, [isEditMode]);
     const [date, setDate] = useState(() =>
         startOfDay(editCountdown ? new Date(editCountdown.targetAt) : new Date())
     );
@@ -220,125 +210,119 @@ export default function NewCountdown() {
             <PageContainer>
                 <PageHeader title={isEditMode ? 'Edit Countdown' : 'New Countdown'} showBackButton />
 
-                {/* main card: the fields scroll, the button bar stays pinned at the bottom */}
-                <View style={formStyles.card}>
-                    <ScrollView
-                        contentContainerStyle={{ padding: 30, gap: 20 }}
-                        showsVerticalScrollIndicator={false}
-                        keyboardShouldPersistTaps="handled"
-                    >
-                        {/* name */}
-                        <View>
-                            <Text style={[fontStyles.label, { marginBottom: 0 }]}>COUNTDOWN NAME</Text>
-                            <TextInput
-                                style={[
-                                    fontStyles.body,
-                                    { borderBottomWidth: 1, borderBottomColor: ACCENT, paddingVertical: 10 },
-                                ]}
-                                placeholder="e.g. Graduation"
-                                placeholderTextColor="rgba(0,0,0,0.4)"
-                                value={title}
-                                onChangeText={setTitle}
-                                cursorColor={PAGE.countdown.primary[1]}
-                                selectionColor={PAGE.countdown.primary[1]}
-                                returnKeyType="done"
+                {/* main card: the fields scroll inside, the buttons stay pinned above the keyboard */}
+                <FormCard
+                    footer={
+                        <>
+                            <FormButton label="Cancel" color={BUTTON_COLORS.Cancel} onPress={() => router.back()} />
+                            {isEditMode && (
+                                <FormButton label="Delete" color={BUTTON_COLORS.Delete} onPress={handleDelete} />
+                            )}
+                            <FormButton
+                                label={isSaving ? 'Saving...' : 'Save'}
+                                color={isSaving ? BUTTON_COLORS.Disabled : BUTTON_COLORS.Save}
+                                onPress={handleSave}
+                                disabled={isSaving}
                             />
+                        </>
+                    }
+                >
+                    {/* name */}
+                    <View>
+                        <Text style={[fontStyles.label, { marginBottom: 0 }]}>COUNTDOWN NAME</Text>
+                        <TextInput
+                            ref={nameRef}
+                            style={[
+                                fontStyles.body,
+                                { borderBottomWidth: 1, borderBottomColor: ACCENT, paddingVertical: 10 },
+                            ]}
+                            placeholder="e.g. Graduation"
+                            placeholderTextColor="rgba(0,0,0,0.4)"
+                            value={title}
+                            onChangeText={setTitle}
+                            cursorColor={PAGE.countdown.primary[1]}
+                            selectionColor={PAGE.countdown.primary[1]}
+                            returnKeyType="done"
+                        />
+                    </View>
+
+                    {/* date. past days can't be picked */}
+                    <View>
+                        <Text style={[fontStyles.label, { marginBottom: 10 }]}>DATE</Text>
+                        <View style={{ margin: 2 }}>
+                            <ShadowBox>
+                                <Calendar
+                                    selectedDate={date}
+                                    onSelectDate={(picked) => setDate(startOfDay(picked))}
+                                    selectedDateColor={ACCENT}
+                                    minDate={new Date()}
+                                />
+                            </ShadowBox>
                         </View>
+                    </View>
 
-                        {/* date. past days can't be picked */}
-                        <View>
-                            <Text style={[fontStyles.label, { marginBottom: 10 }]}>DATE</Text>
-                            <View style={{ margin: 2 }}>
-                                <ShadowBox>
-                                    <Calendar
-                                        selectedDate={date}
-                                        onSelectDate={(picked) => setDate(startOfDay(picked))}
-                                        selectedDateColor={ACCENT}
-                                        minDate={new Date()}
-                                    />
-                                </ShadowBox>
-                            </View>
-                        </View>
+                    {/* optional time. tap the time to open or close the wheels */}
+                    <View style={{ gap: 10 }}>
+                        <ToggleRow label="Add a time?" value={hasTime} onValueChange={setHasTime} color={ACCENT} />
 
-                        {/* optional time. tap the time to open or close the wheels */}
-                        <View style={{ gap: 10 }}>
-                            <ToggleRow label="Add a time?" value={hasTime} onValueChange={setHasTime} color={ACCENT} />
-
-                            {hasTime && (
-                                <ShadowBox
-                                    contentBackgroundColor={PAGE.countdown.background[0]}
-                                    style={{ width: 120, alignSelf: 'center' }}
+                        {hasTime && (
+                            <ShadowBox
+                                contentBackgroundColor={PAGE.countdown.background[0]}
+                                style={{ width: 120, alignSelf: 'center' }}
+                            >
+                                <Pressable
+                                    onPress={() => setShowTimePicker(prev => !prev)}
+                                    style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}
                                 >
-                                    <Pressable
-                                        onPress={() => setShowTimePicker(prev => !prev)}
-                                        style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}
-                                    >
-                                        <Text style={fontStyles.body}>{hour}:{minute} {meridiem}</Text>
-                                    </Pressable>
-                                </ShadowBox>
-                            )}
-
-                            {hasTime && showTimePicker && (
-                                <TimePicker hour={hour} minute={minute} meridiem={meridiem} minuteStep={5} onChange={(h, m, ap) => { setHour(h); setMinute(m); setMeridiem(ap); }} />
-                            )}
-                        </View>
-
-                        {/* daily reminder. works the same way as "remind me" on a habit */}
-                        <View style={{ gap: 5 }}>
-                            <ToggleRow
-                                label="Daily reminder"
-                                description="A notification each day with how many days are left"
-                                value={remindMe}
-                                onValueChange={handleReminderToggle}
-                                color={ACCENT}
-                            />
-
-                            {/* tap the time to change it */}
-                            {remindMe && (
-                                <Pressable onPress={() => setShowReminderModal(true)} style={{ alignSelf: 'flex-start' }}>
-                                    <Text style={[fontStyles.label, { opacity: 0.6 }]}>
-                                        AT {formatReminderTime(reminderTime)}
-                                    </Text>
+                                    <Text style={fontStyles.body}>{hour}:{minute} {meridiem}</Text>
                                 </Pressable>
-                            )}
-                        </View>
+                            </ShadowBox>
+                        )}
 
-                        {/* progress bar */}
+                        {hasTime && showTimePicker && (
+                            <TimePicker hour={hour} minute={minute} meridiem={meridiem} minuteStep={5} onChange={(h, m, ap) => { setHour(h); setMinute(m); setMeridiem(ap); }} />
+                        )}
+                    </View>
+
+                    {/* daily reminder. works the same way as "remind me" on a habit */}
+                    <View style={{ gap: 5 }}>
                         <ToggleRow
-                            label="Show progress bar"
-                            description={`Fills up from the day you ${isEditMode ? 'created' : 'create'} this countdown`}
-                            value={showProgress}
-                            onValueChange={setShowProgress}
+                            label="Daily reminder"
+                            description="A notification each day with how many days are left"
+                            value={remindMe}
+                            onValueChange={handleReminderToggle}
                             color={ACCENT}
                         />
 
-                        {/* card color. same picker as the new reward page */}
-                        <View style={{ gap: 10 }}>
-                            <Text style={fontStyles.label}>CARD COLOR</Text>
-                            <ColorPicker
-                                selected={color}
-                                onSelect={setColor}
-                                backgroundColor={PAGE.countdown.background[1]}
-                            />
-                        </View>
-                    </ScrollView>
-
-                    {/* cancel / delete (edit only) / save */}
-                    <View style={{ flexDirection: 'row', borderTopWidth: 1, padding: 10, gap: 10, backgroundColor: '#fff' }}>
-                        <FooterButton label="Cancel" color={BUTTON_COLORS.Cancel} onPress={() => router.back()} />
-
-                        {isEditMode && (
-                            <FooterButton label="Delete" color={BUTTON_COLORS.Delete} onPress={handleDelete} />
+                        {/* tap the time to change it */}
+                        {remindMe && (
+                            <Pressable onPress={() => setShowReminderModal(true)} style={{ alignSelf: 'flex-start' }}>
+                                <Text style={[fontStyles.label, { opacity: 0.6 }]}>
+                                    AT {formatReminderTime(reminderTime)}
+                                </Text>
+                            </Pressable>
                         )}
+                    </View>
 
-                        <FooterButton
-                            label={isSaving ? 'Saving...' : 'Save'}
-                            color={isSaving ? BUTTON_COLORS.Disabled : BUTTON_COLORS.Save}
-                            onPress={handleSave}
-                            disabled={isSaving}
+                    {/* progress bar */}
+                    <ToggleRow
+                        label="Show progress bar"
+                        description={`Fills up from the day you ${isEditMode ? 'created' : 'create'} this countdown`}
+                        value={showProgress}
+                        onValueChange={setShowProgress}
+                        color={ACCENT}
+                    />
+
+                    {/* card color. same picker as the new reward page */}
+                    <View style={{ gap: 10 }}>
+                        <Text style={fontStyles.label}>CARD COLOR</Text>
+                        <ColorPicker
+                            selected={color}
+                            onSelect={setColor}
+                            backgroundColor={PAGE.countdown.background[1]}
                         />
                     </View>
-                </View>
+                </FormCard>
             </PageContainer>
 
             <ReminderModal

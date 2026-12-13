@@ -4,18 +4,13 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
     Alert,
-    Animated,
-    Dimensions,
     Image,
-    Keyboard,
-    Platform,
     Pressable,
-    ScrollView,
     Text,
     TextInput,
     View
 } from 'react-native';
-import type { ScrollViewInstance, TextInputInstance, ViewInstance } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import uuid from 'react-native-uuid';
 
 
@@ -34,6 +29,7 @@ import { fontStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
 import PageHeader from '@/ui/PageHeader';
+import FormCard, { FormButton, FormCardHandle } from '@/ui/FormCard';
 import ShadowBox from '@/ui/ShadowBox';
 import Calendar from '@/ui/Calendar';
 import { useGradientForTime } from '@/utils/gradients';
@@ -42,10 +38,6 @@ import ToggleRow from '@/ui/ToggleRow';
 
 
 const ICON_SIZE = 30;
-// space under the card when the keyboard is hidden
-const CARD_MARGIN_BOTTOM = 40;
-// space between the card and the top of the keyboard when it's up
-const KEYBOARD_GAP = 8;
 
 export default function NewHabitPage() {
     const router = useRouter();
@@ -55,65 +47,9 @@ export default function NewHabitPage() {
         startDate?: string; editId?: string; editData?: string;
     }>();
     const inputRef = useRef<TextInputInstance>(null);
-    const scrollRef = useRef<ScrollViewInstance>(null);
-    const scrollY = useRef(0);
-    const scrollViewportHeight = useRef(0);
-    const cardRef = useRef<ViewInstance>(null);
-    // distance from the card's bottom edge to the bottom of the screen, excluding its margin
-    const cardOffsetFromBottom = useRef(0);
-    const [keyboardHeight, setKeyboardHeight] = useState(0);
-    // the Cancel/Save bar fades out while the card jumps above the keyboard, then fades back in
-    const footerOpacity = useRef(new Animated.Value(1)).current;
-
-    // lift the card (and its pinned Cancel/Save footer) so it sits right above the keyboard.
-    // the card jumps in one step. the footer fades out first and back in after, so the
-    // jump is never seen
-    useEffect(() => {
-        const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-        const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-        const moveCard = (height: number) => {
-            Animated.timing(footerOpacity, { toValue: 0, duration: 40, useNativeDriver: true }).start(() => {
-                setKeyboardHeight(height);
-                Animated.timing(footerOpacity, { toValue: 1, duration: 80, useNativeDriver: true }).start();
-            });
-        };
-        const showSub = Keyboard.addListener(showEvent, (e) => moveCard(e.endCoordinates.height));
-        const hideSub = Keyboard.addListener(hideEvent, () => moveCard(0));
-        return () => {
-            showSub.remove();
-            hideSub.remove();
-        };
-    }, []);
-
-    const cardMarginBottom = keyboardHeight > 0
-        ? Math.max(CARD_MARGIN_BOTTOM, keyboardHeight + KEYBOARD_GAP - cardOffsetFromBottom.current)
-        : CARD_MARGIN_BOTTOM;
-
-    const measureCardOffset = () => {
-        if (keyboardHeight > 0) return; // only measure the resting position
-        cardRef.current?.measureInWindow((_x, y, _w, h) => {
-            const bottomGap = Dimensions.get('window').height - (y + h);
-            cardOffsetFromBottom.current = Math.max(0, bottomGap - CARD_MARGIN_BOTTOM);
-        });
-    };
-
-    // scroll the focused input into the visible part of the card
-    const scrollToFocusedInput = () => {
-        const input = TextInput.State.currentlyFocusedInput();
-        // getInnerViewRef exists at runtime but is missing from the ScrollView types
-        const inner = (scrollRef.current as unknown as { getInnerViewRef?: () => ViewInstance | null })?.getInnerViewRef?.();
-        if (!input || !inner) return;
-        input.measureLayout(inner, (_x, y, _w, h) => {
-            const pad = 24;
-            const visibleTop = scrollY.current;
-            const visibleBottom = visibleTop + scrollViewportHeight.current;
-            if (y + h + pad > visibleBottom) {
-                scrollRef.current?.scrollTo({ y: y + h + pad - scrollViewportHeight.current, animated: true });
-            } else if (y - pad < visibleTop) {
-                scrollRef.current?.scrollTo({ y: Math.max(0, y - pad), animated: true });
-            }
-        }, () => { });
-    };
+    // the card the form sits in. it handles the keyboard; this is for scrolling a tapped field into view
+    const formRef = useRef<FormCardHandle>(null);
+    const scrollToFocusedInput = () => formRef.current?.scrollToFocusedInput();
     const hasNavigatedAway = useRef(false);
 
     const isEditMode = !!params.editId;
@@ -534,978 +470,932 @@ export default function NewHabitPage() {
             <PageContainer>
                 <PageHeader title={isEditMode ? "Edit Habit" : "New Habit"} showBackButton />
 
-                {/* main card — content scrolls inside, buttons stay pinned at the bottom */}
-                <View
-                    ref={cardRef}
-                    onLayout={measureCardOffset}
-                    style={{
-                    flex: 1,
-                    marginBottom: cardMarginBottom,
-                    backgroundColor: '#fff',
-                    borderWidth: 1,
-                    borderRadius: 20,
-                    overflow: 'hidden',
-                }}>
-                        <ScrollView
-                            ref={scrollRef}
-                            contentContainerStyle={{ padding: 30, gap: 20 }}
-                            showsVerticalScrollIndicator={false}
-                            keyboardShouldPersistTaps="handled"
-                            scrollEventThrottle={16}
-                            onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }}
-                            onLayout={(e) => {
-                                scrollViewportHeight.current = e.nativeEvent.layout.height;
-                                // the card just resized for the keyboard — keep the focused input visible
-                                scrollToFocusedInput();
+                {/* main card: the fields scroll inside, the buttons stay pinned above the keyboard */}
+                <FormCard
+                    ref={formRef}
+                    footer={
+                        <>
+                            <FormButton label="Cancel" color={BUTTON_COLORS.Cancel} onPress={() => router.back()} />
+                            <FormButton
+                                label={isSaving ? 'Saving...' : 'Save'}
+                                color={canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
+                                onPress={handleSave}
+                                disabled={!canSave}
+                            />
+                        </>
+                    }
+                >
+                    {/* icon + name */}
+                    <View style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 15,
+                    }}>
+                        <Pressable
+                            onPress={() => router.push('/(tabs)/habits/IconPickerPage' as any)}
+                            style={{
+                                width: 50,
+                                height: 50,
+                                borderRadius: 25,
+                                borderWidth: 1,
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                backgroundColor: withOpacity(COLORS.Accent, 0.4),
                             }}
                         >
-                            {/* icon + name */}
+                            <Image
+                                source={HABIT_ICONS[selectedIcon]}
+                                style={{
+                                    width: ICON_SIZE,
+                                    height: ICON_SIZE,
+                                }}
+                            />
+                        </Pressable>
+
+                        <TextInput
+                            ref={inputRef}
+                            style={[
+                                fontStyles.body,
+                                {
+                                    flex: 1,
+                                    borderBottomWidth: 1,
+                                    borderBottomColor: COLORS.Accent,
+                                    paddingVertical: 10,
+                                }
+                            ]}
+                            placeholder="Enter habit name..."
+                            placeholderTextColor="rgba(0,0,0,0.4)"
+                            value={habitName}
+                            onChangeText={setHabitName}
+                            autoFocus={false}
+                            cursorColor={COLORS.Primary}
+                            selectionColor={COLORS.Primary}
+                            onFocus={scrollToFocusedInput}
+
+                        />
+                    </View>
+
+                    <ToggleRow
+                        label="Goal for the week?"
+                        value={isWeeklyGoal}
+                        onValueChange={handleWeeklyGoalChange}
+                        color={COLORS.Primary}
+                    />
+
+                    {/* start date */}
+                    <View style={{ gap: 10 }}>
+                        <Text style={[fontStyles.label]}>START DATE</Text>
+
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                            {(['today', 'tomorrow', 'custom', 'none'] as const).map((option) => {
+                                const isSelected = startDateOption === option;
+                                const label = option === 'today' ? 'Today'
+                                    : option === 'tomorrow' ? 'Tomorrow'
+                                        : option === 'none' ? 'No date'
+                                            : startDateOption === 'custom' ? getCustomDateLabel(startDate)
+                                                : 'Custom';
+
+                                return (
+                                    <Pressable
+                                        key={option}
+                                        onPress={() => {
+                                            if (option === 'today') {
+                                                setNoStartDate(false);
+                                                setStartDate(parseLocalDate(habitToday));
+                                                setShowCalendar(false);
+                                                if (isWeeklyGoal) {
+                                                    setIsWeeklyGoal(false);
+                                                    setEndDate(null);
+                                                }
+                                            } else if (option === 'tomorrow') {
+                                                setNoStartDate(false);
+                                                setStartDate(parseLocalDate(habitTomorrowStr));
+                                                setShowCalendar(false);
+                                                if (isWeeklyGoal) {
+                                                    setIsWeeklyGoal(false);
+                                                    setEndDate(null);
+                                                }
+                                            } else if (option === 'none') {
+                                                // inbox habit — schedule it later
+                                                setNoStartDate(true);
+                                                setShowCalendar(false);
+                                                if (isWeeklyGoal) {
+                                                    setIsWeeklyGoal(false);
+                                                    setEndDate(null);
+                                                }
+                                            } else {
+                                                setNoStartDate(false);
+                                                setShowMonthlyCalendar(false);
+                                                setShowEndCalendar(false);
+                                                setShowCalendar(!showCalendar);
+                                            }
+                                        }}
+                                    >
+                                        <ShadowBox
+                                            contentBackgroundColor={isSelected ? COLORS.Primary : '#fff'}
+                                            contentBorderColor={isSelected ? '#000' : COLORS.Primary}
+                                            shadowBorderColor={isSelected ? '#000' : COLORS.Primary}
+                                            shadowColor={isSelected ? '#000' : COLORS.Primary}
+                                        >
+                                            <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
+                                                <Text style={fontStyles.bodySmall}>{label}</Text>
+                                            </View>
+                                        </ShadowBox>
+                                    </Pressable>
+                                );
+                            })}
+                        </View>
+
+                        {showCalendar && (
+                            <View style={{ marginVertical: 5, gap: 8 }}>
+                                <ShadowBox>
+                                    <Calendar
+                                        selectedDate={startDate}
+                                        onSelectDate={(date) => {
+                                            if (isWeeklyGoal) {
+                                                // picks the START week; the end (if any) is set below
+                                                setStartDate(date);
+                                            } else {
+                                                setStartDate(date);
+                                                setShowCalendar(false);
+                                            }
+                                        }}
+                                        selectedDateColor={COLORS.Accent}
+                                        weekSelectMode={isWeeklyGoal}
+                                    />
+                                </ShadowBox>
+                            </View>
+                        )}
+                    </View>
+
+                    {/* rewards */}
+                    <View style={{ gap: 10 }}>
+                        <Text style={[fontStyles.label]}>
+                            REWARD POINTS
+                        </Text>
+                        <Pressable onPress={() => setShowRewardsPicker(!showRewardsPicker)}>
+                            <ShadowBox
+                                contentBackgroundColor={
+                                    rewardPoints === 0 ?
+                                        '#fff' :
+                                        REWARD_COLORS.Accent}
+                                contentBorderRadius={10}
+                            >
+                                <View style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    gap: 10,
+                                    paddingVertical: 5,
+                                    paddingHorizontal: 15,
+                                }}>
+                                    <Image
+                                        source={SYSTEM_ICONS.reward}
+                                        style={{ width: 17, height: 17, tintColor: REWARD_COLORS.Points }}
+                                    />
+                                    <Text style={fontStyles.bodySmall}>
+                                        {rewardPoints} {rewardPoints === 1 ? 'point' : 'points'}
+                                    </Text>
+                                </View>
+                            </ShadowBox>
+                        </Pressable>
+
+                        {showRewardsPicker && (
                             <View style={{
                                 flexDirection: 'row',
-                                alignItems: 'center',
-                                gap: 15,
+                                flexWrap: 'wrap',
+                                gap: 8,
                             }}>
-                                <Pressable
-                                    onPress={() => router.push('/(tabs)/habits/IconPickerPage' as any)}
-                                    style={{
-                                        width: 50,
-                                        height: 50,
-                                        borderRadius: 25,
-                                        borderWidth: 1,
-                                        justifyContent: 'center',
-                                        alignItems: 'center',
-                                        backgroundColor: withOpacity(COLORS.Accent, 0.4),
-                                    }}
-                                >
-                                    <Image
-                                        source={HABIT_ICONS[selectedIcon]}
-                                        style={{
-                                            width: ICON_SIZE,
-                                            height: ICON_SIZE,
+                                {REWARD_OPTIONS.map((points) => (
+                                    <Pressable
+                                        key={points}
+                                        onPress={() => {
+                                            setRewardPoints(points);
+                                            setShowRewardsPicker(false);
                                         }}
-                                    />
-                                </Pressable>
-
-                                <TextInput
-                                    ref={inputRef}
-                                    style={[
-                                        fontStyles.body,
-                                        {
-                                            flex: 1,
-                                            borderBottomWidth: 1,
-                                            borderBottomColor: COLORS.Accent,
-                                            paddingVertical: 10,
-                                        }
-                                    ]}
-                                    placeholder="Enter habit name..."
-                                    placeholderTextColor="rgba(0,0,0,0.4)"
-                                    value={habitName}
-                                    onChangeText={setHabitName}
-                                    autoFocus={false}
-                                    cursorColor={COLORS.Primary}
-                                    selectionColor={COLORS.Primary}
-                                    onFocus={scrollToFocusedInput}
-
-                                />
+                                        style={{ width: '22%' }}
+                                    >
+                                        <ShadowBox
+                                            contentBackgroundColor={
+                                                rewardPoints === points
+                                                    ? REWARD_COLORS.Points
+                                                    : '#fff'
+                                            }
+                                            contentBorderColor={
+                                                rewardPoints === points
+                                                    ? '#000'
+                                                    : REWARD_COLORS.Points
+                                            }
+                                            shadowBorderColor={
+                                                rewardPoints === points
+                                                    ? '#000'
+                                                    : REWARD_COLORS.Points
+                                            }
+                                            shadowColor={
+                                                rewardPoints === points
+                                                    ? '#000'
+                                                    : REWARD_COLORS.Points
+                                            }
+                                        >
+                                            <View style={{
+                                                paddingVertical: 6,
+                                                alignItems: 'center',
+                                            }}>
+                                                <Text style={fontStyles.label} numberOfLines={1}>
+                                                    {points} pts
+                                                </Text>
+                                            </View>
+                                        </ShadowBox>
+                                    </Pressable>
+                                ))}
                             </View>
+                        )}
+                    </View>
 
-                            <ToggleRow
-                                label="Goal for the week?"
-                                value={isWeeklyGoal}
-                                onValueChange={handleWeeklyGoalChange}
-                                color={COLORS.Primary}
-                            />
+                    {/* scheduling */}
+                    <View style={{ gap: 10 }}>
+                        {/* frequency */}
+                        <Text style={[fontStyles.label]}>
+                            FREQUENCY
+                        </Text>
+                        <View style={{
+                            flexDirection: 'row',
+                            flexWrap: 'wrap',
+                            gap: 8,
+                        }}>
+                            {FREQUENCIES.filter(f => !isWeeklyGoal || f !== 'Daily').map((freq) => {
+                                const isWeekGoalSelection =
+                                    isWeeklyGoal && selectedFrequency === 'None' && freq === 'None';
+                                return (
+                                    <Pressable
+                                        key={freq}
+                                        disabled={isWeekGoalSelection}
+                                        onPress={() => handleFrequencyChange(freq)}
+                                    >
+                                        <ShadowBox
+                                            contentBackgroundColor={
+                                                selectedFrequency === freq
+                                                    ? HABIT_COLORS.Frequency
+                                                    : '#fff'
+                                            }
+                                            contentBorderColor={
+                                                selectedFrequency === freq
+                                                    ? '#000'
+                                                    : HABIT_COLORS.Frequency
+                                            }
+                                            shadowBorderColor={
+                                                selectedFrequency === freq
+                                                    ? '#000'
+                                                    : HABIT_COLORS.Frequency
+                                            }
+                                            shadowColor={
+                                                selectedFrequency === freq
+                                                    ? '#000'
+                                                    : HABIT_COLORS.Frequency
+                                            }
+                                        >
+                                            <View style={{
+                                                paddingVertical: 6,
+                                                paddingHorizontal: 12,
+                                            }}>
+                                                <Text style={[
+                                                    fontStyles.bodySmall
+                                                ]}>
+                                                    {isWeekGoalSelection ? 'Weekly Goal' : freq}
+                                                </Text>
+                                            </View>
+                                        </ShadowBox>
+                                    </Pressable>
+                                );
+                            })}
+                        </View>
 
-                            {/* start date */}
-                            <View style={{ gap: 10 }}>
-                                <Text style={[fontStyles.label]}>START DATE</Text>
+                        {selectedFrequency !== 'None' && (
+                        <View style={{
+                            gap: 15,
+                            padding: 15,
+                            backgroundColor: withOpacity(COLORS.Accent, 0.4),
+                            borderRadius: 15
 
-                                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                                    {(['today', 'tomorrow', 'custom', 'none'] as const).map((option) => {
-                                        const isSelected = startDateOption === option;
-                                        const label = option === 'today' ? 'Today'
-                                            : option === 'tomorrow' ? 'Tomorrow'
-                                                : option === 'none' ? 'No date'
-                                                    : startDateOption === 'custom' ? getCustomDateLabel(startDate)
-                                                        : 'Custom';
+                        }}>
 
-                                        return (
-                                            <Pressable
-                                                key={option}
-                                                onPress={() => {
-                                                    if (option === 'today') {
-                                                        setNoStartDate(false);
-                                                        setStartDate(parseLocalDate(habitToday));
-                                                        setShowCalendar(false);
-                                                        if (isWeeklyGoal) {
-                                                            setIsWeeklyGoal(false);
-                                                            setEndDate(null);
+                            {/* monthly repeat: pick one date — repeat on that exact day of the
+                                month, or on the weekday-of-month that date falls on (e.g. 3rd Tue) */}
+                            {selectedFrequency === 'Monthly' && (
+                                <>
+                                    <Text style={fontStyles.label}>REPEATS ON</Text>
+                                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                                        {([
+                                            { mode: 'dayOfMonth' as const, label: 'Specific date' },
+                                            { mode: 'nthWeekday' as const, label: 'Day of week' },
+                                        ]).map(({ mode, label }) => {
+                                            const isSelected = monthlyMode === mode;
+                                            return (
+                                                <Pressable
+                                                    key={mode}
+                                                    onPress={() => {
+                                                        setMonthlyMode(mode);
+                                                        if (mode === 'nthWeekday') {
+                                                            // derive the weekday-of-month from the picked date
+                                                            setMonthlyWeekday(WEEK_DAYS[monthlyPickDate.getDay()]);
+                                                            setMonthlyWeek(nthWeekOfDate(monthlyPickDate));
                                                         }
-                                                    } else if (option === 'tomorrow') {
-                                                        setNoStartDate(false);
-                                                        setStartDate(parseLocalDate(habitTomorrowStr));
                                                         setShowCalendar(false);
-                                                        if (isWeeklyGoal) {
-                                                            setIsWeeklyGoal(false);
-                                                            setEndDate(null);
-                                                        }
-                                                    } else if (option === 'none') {
-                                                        // inbox habit — schedule it later
-                                                        setNoStartDate(true);
-                                                        setShowCalendar(false);
-                                                        if (isWeeklyGoal) {
-                                                            setIsWeeklyGoal(false);
-                                                            setEndDate(null);
-                                                        }
-                                                    } else {
-                                                        setNoStartDate(false);
-                                                        setShowMonthlyCalendar(false);
                                                         setShowEndCalendar(false);
-                                                        setShowCalendar(!showCalendar);
-                                                    }
-                                                }}
-                                            >
-                                                <ShadowBox
-                                                    contentBackgroundColor={isSelected ? COLORS.Primary : '#fff'}
-                                                    contentBorderColor={isSelected ? '#000' : COLORS.Primary}
-                                                    shadowBorderColor={isSelected ? '#000' : COLORS.Primary}
-                                                    shadowColor={isSelected ? '#000' : COLORS.Primary}
+                                                        setShowMonthlyCalendar(true);
+                                                    }}
                                                 >
-                                                    <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                                        <Text style={fontStyles.bodySmall}>{label}</Text>
-                                                    </View>
-                                                </ShadowBox>
-                                            </Pressable>
-                                        );
-                                    })}
-                                </View>
+                                                    <ShadowBox
+                                                        contentBackgroundColor={isSelected ? HABIT_COLORS.Frequency : '#fff'}
+                                                        contentBorderColor={isSelected ? '#000' : HABIT_COLORS.Frequency}
+                                                        shadowBorderColor={isSelected ? '#000' : HABIT_COLORS.Frequency}
+                                                        shadowColor={isSelected ? '#000' : HABIT_COLORS.Frequency}
+                                                    >
+                                                        <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
+                                                            <Text style={fontStyles.bodySmall}>{label}</Text>
+                                                        </View>
+                                                    </ShadowBox>
+                                                </Pressable>
+                                            );
+                                        })}
+                                    </View>
 
-                                {showCalendar && (
-                                    <View style={{ marginVertical: 5, gap: 8 }}>
+                                    {/* current selection — tap to change */}
+                                    <Pressable onPress={() => { setShowCalendar(false); setShowEndCalendar(false); setShowMonthlyCalendar(true); }}>
+                                        <Text style={fontStyles.bodySmall}>
+                                            {monthlyMode === 'dayOfMonth'
+                                                ? `Every month on day ${monthlyDay}`
+                                                : `Every month on the ${nthWeekLabel(monthlyWeek)} ${monthlyWeekday}`}
+                                        </Text>
+                                    </Pressable>
+
+                                    {showMonthlyCalendar && (
                                         <ShadowBox>
                                             <Calendar
-                                                selectedDate={startDate}
+                                                selectedDate={monthlyPickDate}
                                                 onSelectDate={(date) => {
-                                                    if (isWeeklyGoal) {
-                                                        // picks the START week; the end (if any) is set below
-                                                        setStartDate(date);
+                                                    setMonthlyPickDate(date);
+                                                    if (monthlyMode === 'nthWeekday') {
+                                                        setMonthlyWeekday(WEEK_DAYS[date.getDay()]);
+                                                        setMonthlyWeek(nthWeekOfDate(date));
                                                     } else {
-                                                        setStartDate(date);
-                                                        setShowCalendar(false);
+                                                        setMonthlyDay(date.getDate());
                                                     }
+                                                    setShowMonthlyCalendar(false);
                                                 }}
                                                 selectedDateColor={COLORS.Accent}
-                                                weekSelectMode={isWeeklyGoal}
                                             />
                                         </ShadowBox>
+                                    )}
+                                </>
+                            )}
+
+                            {/* custom frequency sub-type */}
+                            {selectedFrequency === 'Custom' && (
+                                <>
+                                    <Text style={fontStyles.label}>REPEAT TYPE</Text>
+                                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                                        {CUSTOM_TYPES.filter(t => !isWeeklyGoal || t !== 'Daily').map((type) => {
+                                            const typeValue = type.toLowerCase() as 'daily' | 'weekly' | 'monthly';
+                                            const isSelected = customType === typeValue;
+                                            return (
+                                                <Pressable key={type} onPress={() => handleCustomTypeChange(typeValue)}>
+                                                    <ShadowBox
+                                                        contentBackgroundColor={isSelected ? HABIT_COLORS.Frequency : '#fff'}
+                                                        contentBorderColor={isSelected ? '#000' : HABIT_COLORS.Frequency}
+                                                        shadowBorderColor={isSelected ? '#000' : HABIT_COLORS.Frequency}
+                                                        shadowColor={isSelected ? '#000' : HABIT_COLORS.Frequency}
+                                                    >
+                                                        <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
+                                                            <Text style={fontStyles.bodySmall}>{type}</Text>
+                                                        </View>
+                                                    </ShadowBox>
+                                                </Pressable>
+                                            );
+                                        })}
                                     </View>
-                                )}
-                            </View>
 
-                            {/* rewards */}
-                            <View style={{ gap: 10 }}>
-                                <Text style={[fontStyles.label]}>
-                                    REWARD POINTS
-                                </Text>
-                                <Pressable onPress={() => setShowRewardsPicker(!showRewardsPicker)}>
-                                    <ShadowBox
-                                        contentBackgroundColor={
-                                            rewardPoints === 0 ?
-                                                '#fff' :
-                                                REWARD_COLORS.Accent}
-                                        contentBorderRadius={10}
-                                    >
-                                        <View style={{
-                                            flexDirection: 'row',
-                                            alignItems: 'center',
-                                            gap: 10,
-                                            paddingVertical: 5,
-                                            paddingHorizontal: 15,
-                                        }}>
-                                            <Image
-                                                source={SYSTEM_ICONS.reward}
-                                                style={{ width: 17, height: 17, tintColor: REWARD_COLORS.Points }}
-                                            />
-                                            <Text style={fontStyles.bodySmall}>
-                                                {rewardPoints} {rewardPoints === 1 ? 'point' : 'points'}
-                                            </Text>
-                                        </View>
-                                    </ShadowBox>
-                                </Pressable>
+                                    <Text style={fontStyles.label}>
+                                        EVERY {customInterval} {customType === 'daily' ? (customInterval === 1 ? 'DAY' : 'DAYS') : customType === 'weekly' ? (customInterval === 1 ? 'WEEK' : 'WEEKS') : (customInterval === 1 ? 'MONTH' : 'MONTHS')}
+                                    </Text>
+                                    <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10 }}>
+                                        <ShadowBox shadowColor={HABIT_COLORS.Frequency}>
+                                            <Pressable
+                                                onPress={() => setCustomInterval(prev => Math.max(1, prev - 1))}
+                                                style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
+                                            >
+                                                <Text style={fontStyles.body}>-</Text>
+                                            </Pressable>
+                                        </ShadowBox>
 
-                                {showRewardsPicker && (
+                                        <ShadowBox shadowColor={HABIT_COLORS.Frequency}>
+                                            <View style={{
+                                                paddingVertical: 2, width: 100, borderRadius: 20, justifyContent: 'center'
+                                            }}>
+                                                <TextInput
+                                                    style={[fontStyles.body, { textAlign: 'center' }]}
+                                                    keyboardType="numeric"
+                                                    value={customInterval.toString()}
+                                                    onChangeText={text => setCustomInterval(Math.max(1, Number(text) || 1))}
+                                                    onFocus={scrollToFocusedInput}
+                                                />
+                                            </View>
+                                        </ShadowBox>
+
+                                        <ShadowBox shadowColor={HABIT_COLORS.Frequency}>
+                                            <Pressable
+                                                onPress={() => setCustomInterval(prev => prev + 1)}
+                                                style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
+                                            >
+                                                <Text style={fontStyles.body}>+</Text>
+                                            </Pressable>
+                                        </ShadowBox>
+                                    </View>
+                                </>
+                            )}
+
+                            {/* weekly days selector — shared between Weekly and Custom Weekly */}
+                            {!isWeeklyGoal && (selectedFrequency === 'Weekly' || (selectedFrequency === 'Custom' && customType === 'weekly')) && (
+                                <>
+                                    <Text style={fontStyles.label}>
+                                        SELECT DAYS
+                                    </Text>
                                     <View style={{
                                         flexDirection: 'row',
                                         flexWrap: 'wrap',
                                         gap: 8,
                                     }}>
-                                        {REWARD_OPTIONS.map((points) => (
-                                            <Pressable
-                                                key={points}
-                                                onPress={() => {
-                                                    setRewardPoints(points);
-                                                    setShowRewardsPicker(false);
-                                                }}
-                                                style={{ width: '22%' }}
-                                            >
-                                                <ShadowBox
-                                                    contentBackgroundColor={
-                                                        rewardPoints === points
-                                                            ? REWARD_COLORS.Points
-                                                            : '#fff'
-                                                    }
-                                                    contentBorderColor={
-                                                        rewardPoints === points
-                                                            ? '#000'
-                                                            : REWARD_COLORS.Points
-                                                    }
-                                                    shadowBorderColor={
-                                                        rewardPoints === points
-                                                            ? '#000'
-                                                            : REWARD_COLORS.Points
-                                                    }
-                                                    shadowColor={
-                                                        rewardPoints === points
-                                                            ? '#000'
-                                                            : REWARD_COLORS.Points
-                                                    }
-                                                >
-                                                    <View style={{
-                                                        paddingVertical: 6,
-                                                        alignItems: 'center',
-                                                    }}>
-                                                        <Text style={fontStyles.label} numberOfLines={1}>
-                                                            {points} pts
-                                                        </Text>
-                                                    </View>
-                                                </ShadowBox>
-                                            </Pressable>
-                                        ))}
-                                    </View>
-                                )}
-                            </View>
+                                        {WEEK_DAYS.map((day) => {
+                                            const selected = selectedDays.includes(day);
+                                            const dayAbbrev = day.slice(0, 3);
 
-                            {/* scheduling */}
-                            <View style={{ gap: 10 }}>
-                                {/* frequency */}
-                                <Text style={[fontStyles.label]}>
-                                    FREQUENCY
-                                </Text>
-                                <View style={{
-                                    flexDirection: 'row',
-                                    flexWrap: 'wrap',
-                                    gap: 8,
-                                }}>
-                                    {FREQUENCIES.filter(f => !isWeeklyGoal || f !== 'Daily').map((freq) => {
-                                        const isWeekGoalSelection =
-                                            isWeeklyGoal && selectedFrequency === 'None' && freq === 'None';
-                                        return (
-                                            <Pressable
-                                                key={freq}
-                                                disabled={isWeekGoalSelection}
-                                                onPress={() => handleFrequencyChange(freq)}
-                                            >
-                                                <ShadowBox
-                                                    contentBackgroundColor={
-                                                        selectedFrequency === freq
-                                                            ? HABIT_COLORS.Frequency
-                                                            : '#fff'
-                                                    }
-                                                    contentBorderColor={
-                                                        selectedFrequency === freq
-                                                            ? '#000'
-                                                            : HABIT_COLORS.Frequency
-                                                    }
-                                                    shadowBorderColor={
-                                                        selectedFrequency === freq
-                                                            ? '#000'
-                                                            : HABIT_COLORS.Frequency
-                                                    }
-                                                    shadowColor={
-                                                        selectedFrequency === freq
-                                                            ? '#000'
-                                                            : HABIT_COLORS.Frequency
-                                                    }
-                                                >
-                                                    <View style={{
-                                                        paddingVertical: 6,
-                                                        paddingHorizontal: 12,
-                                                    }}>
-                                                        <Text style={[
-                                                            fontStyles.bodySmall
-                                                        ]}>
-                                                            {isWeekGoalSelection ? 'Weekly Goal' : freq}
-                                                        </Text>
-                                                    </View>
-                                                </ShadowBox>
-                                            </Pressable>
-                                        );
-                                    })}
-                                </View>
-
-                                {selectedFrequency !== 'None' && (
-                                <View style={{
-                                    gap: 15,
-                                    padding: 15,
-                                    backgroundColor: withOpacity(COLORS.Accent, 0.4),
-                                    borderRadius: 15
-
-                                }}>
-
-                                    {/* monthly repeat: pick one date — repeat on that exact day of the
-                                        month, or on the weekday-of-month that date falls on (e.g. 3rd Tue) */}
-                                    {selectedFrequency === 'Monthly' && (
-                                        <>
-                                            <Text style={fontStyles.label}>REPEATS ON</Text>
-                                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                                                {([
-                                                    { mode: 'dayOfMonth' as const, label: 'Specific date' },
-                                                    { mode: 'nthWeekday' as const, label: 'Day of week' },
-                                                ]).map(({ mode, label }) => {
-                                                    const isSelected = monthlyMode === mode;
-                                                    return (
-                                                        <Pressable
-                                                            key={mode}
-                                                            onPress={() => {
-                                                                setMonthlyMode(mode);
-                                                                if (mode === 'nthWeekday') {
-                                                                    // derive the weekday-of-month from the picked date
-                                                                    setMonthlyWeekday(WEEK_DAYS[monthlyPickDate.getDay()]);
-                                                                    setMonthlyWeek(nthWeekOfDate(monthlyPickDate));
-                                                                }
-                                                                setShowCalendar(false);
-                                                                setShowEndCalendar(false);
-                                                                setShowMonthlyCalendar(true);
-                                                            }}
-                                                        >
-                                                            <ShadowBox
-                                                                contentBackgroundColor={isSelected ? HABIT_COLORS.Frequency : '#fff'}
-                                                                contentBorderColor={isSelected ? '#000' : HABIT_COLORS.Frequency}
-                                                                shadowBorderColor={isSelected ? '#000' : HABIT_COLORS.Frequency}
-                                                                shadowColor={isSelected ? '#000' : HABIT_COLORS.Frequency}
-                                                            >
-                                                                <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                                                    <Text style={fontStyles.bodySmall}>{label}</Text>
-                                                                </View>
-                                                            </ShadowBox>
-                                                        </Pressable>
-                                                    );
-                                                })}
-                                            </View>
-
-                                            {/* current selection — tap to change */}
-                                            <Pressable onPress={() => { setShowCalendar(false); setShowEndCalendar(false); setShowMonthlyCalendar(true); }}>
-                                                <Text style={fontStyles.bodySmall}>
-                                                    {monthlyMode === 'dayOfMonth'
-                                                        ? `Every month on day ${monthlyDay}`
-                                                        : `Every month on the ${nthWeekLabel(monthlyWeek)} ${monthlyWeekday}`}
-                                                </Text>
-                                            </Pressable>
-
-                                            {showMonthlyCalendar && (
-                                                <ShadowBox>
-                                                    <Calendar
-                                                        selectedDate={monthlyPickDate}
-                                                        onSelectDate={(date) => {
-                                                            setMonthlyPickDate(date);
-                                                            if (monthlyMode === 'nthWeekday') {
-                                                                setMonthlyWeekday(WEEK_DAYS[date.getDay()]);
-                                                                setMonthlyWeek(nthWeekOfDate(date));
-                                                            } else {
-                                                                setMonthlyDay(date.getDate());
-                                                            }
-                                                            setShowMonthlyCalendar(false);
-                                                        }}
-                                                        selectedDateColor={COLORS.Accent}
-                                                    />
-                                                </ShadowBox>
-                                            )}
-                                        </>
-                                    )}
-
-                                    {/* custom frequency sub-type */}
-                                    {selectedFrequency === 'Custom' && (
-                                        <>
-                                            <Text style={fontStyles.label}>REPEAT TYPE</Text>
-                                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                                                {CUSTOM_TYPES.filter(t => !isWeeklyGoal || t !== 'Daily').map((type) => {
-                                                    const typeValue = type.toLowerCase() as 'daily' | 'weekly' | 'monthly';
-                                                    const isSelected = customType === typeValue;
-                                                    return (
-                                                        <Pressable key={type} onPress={() => handleCustomTypeChange(typeValue)}>
-                                                            <ShadowBox
-                                                                contentBackgroundColor={isSelected ? HABIT_COLORS.Frequency : '#fff'}
-                                                                contentBorderColor={isSelected ? '#000' : HABIT_COLORS.Frequency}
-                                                                shadowBorderColor={isSelected ? '#000' : HABIT_COLORS.Frequency}
-                                                                shadowColor={isSelected ? '#000' : HABIT_COLORS.Frequency}
-                                                            >
-                                                                <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                                                    <Text style={fontStyles.bodySmall}>{type}</Text>
-                                                                </View>
-                                                            </ShadowBox>
-                                                        </Pressable>
-                                                    );
-                                                })}
-                                            </View>
-
-                                            <Text style={fontStyles.label}>
-                                                EVERY {customInterval} {customType === 'daily' ? (customInterval === 1 ? 'DAY' : 'DAYS') : customType === 'weekly' ? (customInterval === 1 ? 'WEEK' : 'WEEKS') : (customInterval === 1 ? 'MONTH' : 'MONTHS')}
-                                            </Text>
-                                            <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10 }}>
-                                                <ShadowBox shadowColor={HABIT_COLORS.Frequency}>
-                                                    <Pressable
-                                                        onPress={() => setCustomInterval(prev => Math.max(1, prev - 1))}
-                                                        style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
-                                                    >
-                                                        <Text style={fontStyles.body}>-</Text>
-                                                    </Pressable>
-                                                </ShadowBox>
-
-                                                <ShadowBox shadowColor={HABIT_COLORS.Frequency}>
-                                                    <View style={{
-                                                        paddingVertical: 2, width: 100, borderRadius: 20, justifyContent: 'center'
-                                                    }}>
-                                                        <TextInput
-                                                            style={[fontStyles.body, { textAlign: 'center' }]}
-                                                            keyboardType="numeric"
-                                                            value={customInterval.toString()}
-                                                            onChangeText={text => setCustomInterval(Math.max(1, Number(text) || 1))}
-                                                            onFocus={scrollToFocusedInput}
-                                                        />
-                                                    </View>
-                                                </ShadowBox>
-
-                                                <ShadowBox shadowColor={HABIT_COLORS.Frequency}>
-                                                    <Pressable
-                                                        onPress={() => setCustomInterval(prev => prev + 1)}
-                                                        style={{ paddingVertical: 3, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
-                                                    >
-                                                        <Text style={fontStyles.body}>+</Text>
-                                                    </Pressable>
-                                                </ShadowBox>
-                                            </View>
-                                        </>
-                                    )}
-
-                                    {/* weekly days selector — shared between Weekly and Custom Weekly */}
-                                    {!isWeeklyGoal && (selectedFrequency === 'Weekly' || (selectedFrequency === 'Custom' && customType === 'weekly')) && (
-                                        <>
-                                            <Text style={fontStyles.label}>
-                                                SELECT DAYS
-                                            </Text>
-                                            <View style={{
-                                                flexDirection: 'row',
-                                                flexWrap: 'wrap',
-                                                gap: 8,
-                                            }}>
-                                                {WEEK_DAYS.map((day) => {
-                                                    const selected = selectedDays.includes(day);
-                                                    const dayAbbrev = day.slice(0, 3);
-
-                                                    return (
-                                                        <Pressable
-                                                            key={day}
-                                                            onPress={() => toggleDay(day)}
-                                                            style={{ width: 42 }}
-                                                        >
-                                                            <ShadowBox
-                                                                contentBackgroundColor={
-                                                                    selected ? HABIT_COLORS.Frequency : '#fff'
-                                                                }
-                                                                contentBorderColor={
-                                                                    selected ? '#000' : HABIT_COLORS.Frequency
-                                                                }
-                                                                shadowBorderColor={
-                                                                    selected ? '#000' : HABIT_COLORS.Frequency
-                                                                }
-                                                                shadowColor={
-                                                                    selected ? '#000' : HABIT_COLORS.Frequency
-                                                                }
-                                                            >
-                                                                <View style={{
-                                                                    paddingVertical: 5,
-                                                                    alignItems: 'center',
-                                                                }}>
-                                                                    <Text style={[
-                                                                        fontStyles.bodySmall,
-                                                                        { fontSize: 13 },
-                                                                    ]}>
-                                                                        {dayAbbrev}
-                                                                    </Text>
-                                                                </View>
-                                                            </ShadowBox>
-                                                        </Pressable>
-                                                    );
-                                                })}
-                                            </View>
-                                        </>
-                                    )}
-
-                                            <ToggleRow
-                                                label="Add end date?"
-                                                value={addEndDate}
-                                                onValueChange={(val) => {
-                                                    setAddEndDate(val);
-                                                    if (val) {
-                                                        // seed a sensible default when first enabled
-                                                        if (!endDate) setEndDate(isWeeklyGoal ? getSundayOfWeek(startDate) : startDate);
-                                                        // opening the end-date calendar closes the others
-                                                        setShowCalendar(false);
-                                                        setShowMonthlyCalendar(false);
-                                                        setShowEndCalendar(true);
-                                                    } else {
-                                                        setShowEndCalendar(false);
-                                                    }
-                                                }}
-                                                color={HABIT_COLORS.Frequency}
-                                                style={{ paddingVertical: 4, paddingHorizontal: 2 }}
-                                            />
-
-                                            {addEndDate && !showEndCalendar && (
-                                                <Pressable onPress={() => {
-                                                    setShowCalendar(false);
-                                                    setShowMonthlyCalendar(false);
-                                                    setShowEndCalendar(true);
-                                                }}>
-                                                    <Text style={fontStyles.bodySmall}>
-                                                        Ends {getCustomDateLabel(endDate ?? startDate)}
-                                                    </Text>
-                                                </Pressable>
-                                            )}
-
-                                            {addEndDate && showEndCalendar && (
-                                                <ShadowBox>
-                                                    <Calendar
-                                                        selectedDate={endDate ?? startDate}
-                                                        onSelectDate={(date) => {
-                                                            setEndDate(isWeeklyGoal ? getSundayOfWeek(date) : date);
-                                                            setShowEndCalendar(false);
-                                                        }}
-                                                        selectedDateColor={COLORS.Accent}
-                                                        weekSelectMode={isWeeklyGoal}
-                                                    />
-                                                </ShadowBox>
-                                            )}
-                                </View>
-                                )}
-                            </View>
-
-                            {!isWeeklyGoal && <View style={{ gap: 10 }}>
-                                {/* time of day */}
-                                <Text style={[fontStyles.label]}>
-                                    TIME OF DAY
-                                </Text>
-                                <View style={{
-                                    flexDirection: 'row',
-                                    flexWrap: 'wrap',
-                                    gap: 8,
-                                }}>
-                                    {TIME_OPTIONS.map((time) => (
-                                        <Pressable
-                                            key={time}
-                                            onPress={() => setSelectedTimeOfDay(time)}
-                                        >
-                                            <ShadowBox
-                                                contentBackgroundColor={
-                                                    selectedTimeOfDay === time
-                                                        ? HABIT_COLORS.TimeOfDay
-                                                        : '#fff'
-                                                }
-                                                contentBorderColor={
-                                                    selectedTimeOfDay === time
-                                                        ? '#000'
-                                                        : HABIT_COLORS.TimeOfDay
-                                                }
-                                                shadowBorderColor={
-                                                    selectedTimeOfDay === time
-                                                        ? '#000'
-                                                        : HABIT_COLORS.TimeOfDay
-                                                }
-                                                shadowColor={
-                                                    selectedTimeOfDay === time
-                                                        ? '#000'
-                                                        : HABIT_COLORS.TimeOfDay
-                                                }
-                                            >
-                                                <View style={{
-                                                    paddingVertical: 5,
-                                                    paddingHorizontal: 12,
-                                                }}>
-                                                    <Text style={[
-                                                        fontStyles.bodySmall
-                                                    ]}>
-                                                        {time}
-                                                    </Text>
-                                                </View>
-                                            </ShadowBox>
-                                        </Pressable>
-                                    ))}
-                                </View>
-                            </View>}
-
-                            <View style={{ gap: 10 }}>
-
-                                {/* paths */}
-                                <Text style={[fontStyles.label]}>
-                                    PATHS
-                                </Text>
-                                <View style={{
-                                    flexDirection: 'row',
-                                    flexWrap: 'wrap',
-                                    gap: 8,
-                                }}>
-                                    {paths.length === 0 ? (
-                                        <Text style={[fontStyles.label, { opacity: 0.4 }]}>No paths yet</Text>
-                                    ) : (
-                                        paths.map((path) => {
-                                            const selected = selectedPathId === path.id;
-                                            const colorHex = path.color || '#999';
                                             return (
-                                                <Pressable key={path.id} onPress={() => togglePath(path.id)}>
+                                                <Pressable
+                                                    key={day}
+                                                    onPress={() => toggleDay(day)}
+                                                    style={{ width: 42 }}
+                                                >
                                                     <ShadowBox
-                                                        contentBackgroundColor={selected ? colorHex : '#fff'}
-                                                        contentBorderColor={selected ? '#000' : colorHex}
-                                                        shadowBorderColor={selected ? '#000' : colorHex}
-                                                        shadowColor={selected ? '#000' : colorHex}
+                                                        contentBackgroundColor={
+                                                            selected ? HABIT_COLORS.Frequency : '#fff'
+                                                        }
+                                                        contentBorderColor={
+                                                            selected ? '#000' : HABIT_COLORS.Frequency
+                                                        }
+                                                        shadowBorderColor={
+                                                            selected ? '#000' : HABIT_COLORS.Frequency
+                                                        }
+                                                        shadowColor={
+                                                            selected ? '#000' : HABIT_COLORS.Frequency
+                                                        }
                                                     >
-                                                        <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                                            <Text style={fontStyles.bodySmall}>{path.name}</Text>
+                                                        <View style={{
+                                                            paddingVertical: 5,
+                                                            alignItems: 'center',
+                                                        }}>
+                                                            <Text style={[
+                                                                fontStyles.bodySmall,
+                                                                { fontSize: 13 },
+                                                            ]}>
+                                                                {dayAbbrev}
+                                                            </Text>
                                                         </View>
                                                     </ShadowBox>
                                                 </Pressable>
                                             );
-                                        })
+                                        })}
+                                    </View>
+                                </>
+                            )}
+
+                                    <ToggleRow
+                                        label="Add end date?"
+                                        value={addEndDate}
+                                        onValueChange={(val) => {
+                                            setAddEndDate(val);
+                                            if (val) {
+                                                // seed a sensible default when first enabled
+                                                if (!endDate) setEndDate(isWeeklyGoal ? getSundayOfWeek(startDate) : startDate);
+                                                // opening the end-date calendar closes the others
+                                                setShowCalendar(false);
+                                                setShowMonthlyCalendar(false);
+                                                setShowEndCalendar(true);
+                                            } else {
+                                                setShowEndCalendar(false);
+                                            }
+                                        }}
+                                        color={HABIT_COLORS.Frequency}
+                                        style={{ paddingVertical: 4, paddingHorizontal: 2 }}
+                                    />
+
+                                    {addEndDate && !showEndCalendar && (
+                                        <Pressable onPress={() => {
+                                            setShowCalendar(false);
+                                            setShowMonthlyCalendar(false);
+                                            setShowEndCalendar(true);
+                                        }}>
+                                            <Text style={fontStyles.bodySmall}>
+                                                Ends {getCustomDateLabel(endDate ?? startDate)}
+                                            </Text>
+                                        </Pressable>
                                     )}
 
-                                </View>
+                                    {addEndDate && showEndCalendar && (
+                                        <ShadowBox>
+                                            <Calendar
+                                                selectedDate={endDate ?? startDate}
+                                                onSelectDate={(date) => {
+                                                    setEndDate(isWeeklyGoal ? getSundayOfWeek(date) : date);
+                                                    setShowEndCalendar(false);
+                                                }}
+                                                selectedDateColor={COLORS.Accent}
+                                                weekSelectMode={isWeeklyGoal}
+                                            />
+                                        </ShadowBox>
+                                    )}
+                        </View>
+                        )}
+                    </View>
 
-                                {/* **TODO: create More options logic */}
+                    {!isWeeklyGoal && <View style={{ gap: 10 }}>
+                        {/* time of day */}
+                        <Text style={[fontStyles.label]}>
+                            TIME OF DAY
+                        </Text>
+                        <View style={{
+                            flexDirection: 'row',
+                            flexWrap: 'wrap',
+                            gap: 8,
+                        }}>
+                            {TIME_OPTIONS.map((time) => (
                                 <Pressable
-                                    onPress={() => setMoreOptions(!moreOptions)}
-                                    style={{
-                                        marginTop: 10,
-                                        alignSelf: 'center',
-                                        opacity: 0.6,
-                                    }}>
-                                    <Text style={fontStyles.label}>{moreOptions ? 'Less options' : 'More options'}</Text>
+                                    key={time}
+                                    onPress={() => setSelectedTimeOfDay(time)}
+                                >
+                                    <ShadowBox
+                                        contentBackgroundColor={
+                                            selectedTimeOfDay === time
+                                                ? HABIT_COLORS.TimeOfDay
+                                                : '#fff'
+                                        }
+                                        contentBorderColor={
+                                            selectedTimeOfDay === time
+                                                ? '#000'
+                                                : HABIT_COLORS.TimeOfDay
+                                        }
+                                        shadowBorderColor={
+                                            selectedTimeOfDay === time
+                                                ? '#000'
+                                                : HABIT_COLORS.TimeOfDay
+                                        }
+                                        shadowColor={
+                                            selectedTimeOfDay === time
+                                                ? '#000'
+                                                : HABIT_COLORS.TimeOfDay
+                                        }
+                                    >
+                                        <View style={{
+                                            paddingVertical: 5,
+                                            paddingHorizontal: 12,
+                                        }}>
+                                            <Text style={[
+                                                fontStyles.bodySmall
+                                            ]}>
+                                                {time}
+                                            </Text>
+                                        </View>
+                                    </ShadowBox>
                                 </Pressable>
+                            ))}
+                        </View>
+                    </View>}
 
-                                {moreOptions && (
-                                    <>
-                                        <View style={{ gap: 10 }}> 
-                                           {/* remind me */}
-                                            <View style={{ marginBottom: 10, gap: 5 }}>
-                                                <ToggleRow
-                                                    label="Remind me"
-                                                    value={remindMe}
-                                                    onValueChange={(val) => {
-                                                        if (val) {
-                                                            // pick the time first — the switch turns on when it's saved
-                                                            setShowReminderModal(true);
-                                                        } else {
-                                                            setRemindMe(false);
-                                                        }
-                                                    }}
-                                                    color={COLORS.Accent}
-                                                />
+                    <View style={{ gap: 10 }}>
 
-                                                {/* tap the time to change it */}
-                                                {remindMe && (
-                                                    <Pressable onPress={() => setShowReminderModal(true)} style={{ alignSelf: 'flex-start' }}>
-                                                        <Text style={[fontStyles.label, { opacity: 0.6 }]}>
-                                                            AT {formatReminderTime(reminderTime)}
-                                                        </Text>
-                                                    </Pressable>
-                                                )}
+                        {/* paths */}
+                        <Text style={[fontStyles.label]}>
+                            PATHS
+                        </Text>
+                        <View style={{
+                            flexDirection: 'row',
+                            flexWrap: 'wrap',
+                            gap: 8,
+                        }}>
+                            {paths.length === 0 ? (
+                                <Text style={[fontStyles.label, { opacity: 0.4 }]}>No paths yet</Text>
+                            ) : (
+                                paths.map((path) => {
+                                    const selected = selectedPathId === path.id;
+                                    const colorHex = path.color || '#999';
+                                    return (
+                                        <Pressable key={path.id} onPress={() => togglePath(path.id)}>
+                                            <ShadowBox
+                                                contentBackgroundColor={selected ? colorHex : '#fff'}
+                                                contentBorderColor={selected ? '#000' : colorHex}
+                                                shadowBorderColor={selected ? '#000' : colorHex}
+                                                shadowColor={selected ? '#000' : colorHex}
+                                            >
+                                                <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
+                                                    <Text style={fontStyles.bodySmall}>{path.name}</Text>
+                                                </View>
+                                            </ShadowBox>
+                                        </Pressable>
+                                    );
+                                })
+                            )}
+
+                        </View>
+
+                        {/* **TODO: create More options logic */}
+                        <Pressable
+                            onPress={() => setMoreOptions(!moreOptions)}
+                            style={{
+                                marginTop: 10,
+                                alignSelf: 'center',
+                                opacity: 0.6,
+                            }}>
+                            <Text style={fontStyles.label}>{moreOptions ? 'Less options' : 'More options'}</Text>
+                        </Pressable>
+
+                        {moreOptions && (
+                            <>
+                                <View style={{ gap: 10 }}> 
+                                   {/* remind me */}
+                                    <View style={{ marginBottom: 10, gap: 5 }}>
+                                        <ToggleRow
+                                            label="Remind me"
+                                            value={remindMe}
+                                            onValueChange={(val) => {
+                                                if (val) {
+                                                    // pick the time first — the switch turns on when it's saved
+                                                    setShowReminderModal(true);
+                                                } else {
+                                                    setRemindMe(false);
+                                                }
+                                            }}
+                                            color={COLORS.Accent}
+                                        />
+
+                                        {/* tap the time to change it */}
+                                        {remindMe && (
+                                            <Pressable onPress={() => setShowReminderModal(true)} style={{ alignSelf: 'flex-start' }}>
+                                                <Text style={[fontStyles.label, { opacity: 0.6 }]}>
+                                                    AT {formatReminderTime(reminderTime)}
+                                                </Text>
+                                            </Pressable>
+                                        )}
+                                    </View>
+
+                                    {/* keep until until */}
+                                    <ToggleRow
+                                        label="Keep until finished?"
+                                        value={keepUntil}
+                                        onValueChange={setKeepUntil}
+                                        color={COLORS.Accent}
+                                        style={{ marginBottom: 10 }}
+                                    />
+
+                                    {/* increment tracking toggle */}
+                                    <ToggleRow
+                                        label="Track in increments?"
+                                        value={increment}
+                                        onValueChange={setIncrement}
+                                        color={COLORS.Accent}
+                                        style={{ marginBottom: 10 }}
+                                    />
+
+                                    {/* increment type & amount (only if increment enabled) */}
+                                    {increment && (
+                                        <View style={{ gap: 30 }}>
+                                            <View style={{ gap: 10 }}>
+
+                                                <Text style={fontStyles.label}>INCREMENT TYPE</Text>
+                                                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                                                    {['None', 'Time', 'Minutes', 'Miles', 'Sips'].map((type) => (
+                                                        <Pressable key={type} onPress={() => setIncrementType(type as Habit['incrementType'])}>
+                                                            <ShadowBox
+                                                                contentBackgroundColor={incrementType === type ? COLORS.Accent : '#fff'}
+                                                                contentBorderColor={incrementType === type ? '#000' : COLORS.Accent}
+                                                                shadowBorderColor={incrementType === type ? '#000' : COLORS.Accent}
+                                                                shadowColor={incrementType === type ? '#000' : COLORS.Accent}
+                                                            >
+                                                                <View style={{ paddingVertical: 6, paddingHorizontal: 10 }}>
+                                                                    <Text style={fontStyles.bodySmall}>{type}</Text>
+                                                                </View>
+                                                            </ShadowBox>
+                                                        </Pressable>
+                                                    ))}
+                                                </View>
                                             </View>
 
-                                            {/* keep until until */}
-                                            <ToggleRow
-                                                label="Keep until finished?"
-                                                value={keepUntil}
-                                                onValueChange={setKeepUntil}
-                                                color={COLORS.Accent}
-                                                style={{ marginBottom: 10 }}
-                                            />
+                                            {/* Weekly time goal (only for Time type) */}
+                                            {incrementType === 'Time' && (
+                                                <View style={{ gap: 10 }}>
+                                                    <Text style={fontStyles.label}>WEEKLY TIME GOAL</Text>
+                                                    <Text style={[fontStyles.label, { opacity: 0.5, fontSize: 11 }]}>
+                                                        Set the total hours and minutes you want to log each week.
+                                                    </Text>
 
-                                            {/* increment tracking toggle */}
-                                            <ToggleRow
-                                                label="Track in increments?"
-                                                value={increment}
-                                                onValueChange={setIncrement}
-                                                color={COLORS.Accent}
-                                                style={{ marginBottom: 10 }}
-                                            />
-
-                                            {/* increment type & amount (only if increment enabled) */}
-                                            {increment && (
-                                                <View style={{ gap: 30 }}>
-                                                    <View style={{ gap: 10 }}>
-
-                                                        <Text style={fontStyles.label}>INCREMENT TYPE</Text>
-                                                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                                                            {['None', 'Time', 'Minutes', 'Miles', 'Sips'].map((type) => (
-                                                                <Pressable key={type} onPress={() => setIncrementType(type as Habit['incrementType'])}>
-                                                                    <ShadowBox
-                                                                        contentBackgroundColor={incrementType === type ? COLORS.Accent : '#fff'}
-                                                                        contentBorderColor={incrementType === type ? '#000' : COLORS.Accent}
-                                                                        shadowBorderColor={incrementType === type ? '#000' : COLORS.Accent}
-                                                                        shadowColor={incrementType === type ? '#000' : COLORS.Accent}
+                                                    <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 5 }}>
+                                                        {/* hours */}
+                                                        <View style={{ alignItems: 'center', gap: 6 }}>
+                                                            <Text style={[fontStyles.label, { fontSize: 10 }]}>HOURS</Text>
+                                                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                                                                <ShadowBox shadowColor={COLORS.Accent}>
+                                                                    <Pressable
+                                                                        onPress={() => setTimeGoalHours(prev => Math.max(0, prev - 1))}
+                                                                        style={{ paddingVertical: 4, paddingHorizontal: 10 }}
                                                                     >
-                                                                        <View style={{ paddingVertical: 6, paddingHorizontal: 10 }}>
-                                                                            <Text style={fontStyles.bodySmall}>{type}</Text>
-                                                                        </View>
-                                                                    </ShadowBox>
+                                                                        <Text style={fontStyles.body}>-</Text>
+                                                                    </Pressable>
+                                                                </ShadowBox>
+
+                                                                <ShadowBox shadowColor={COLORS.Accent}>
+                                                                    <View style={{
+                                                                        borderWidth: 2,
+                                                                        borderColor: COLORS.Primary,
+                                                                        width: 60,
+                                                                        borderRadius: 20,
+                                                                        justifyContent: 'center',
+                                                                    }}>
+                                                                        <TextInput
+                                                                            style={[fontStyles.body, { textAlign: 'center' }]}
+                                                                            keyboardType="numeric"
+                                                                            value={timeGoalHours.toString()}
+                                                                            onChangeText={text => setTimeGoalHours(Number(text) || 0)}
+                                                                            onFocus={scrollToFocusedInput}
+                                                                        />
+                                                                    </View>
+                                                                </ShadowBox>
+
+                                                                <ShadowBox shadowColor={COLORS.Accent}>
+                                                                    <Pressable
+                                                                        onPress={() => setTimeGoalHours(prev => prev + 1)}
+                                                                        style={{ paddingVertical: 4, paddingHorizontal: 10 }}
+                                                                    >
+                                                                        <Text style={fontStyles.body}>+</Text>
+                                                                    </Pressable>
+                                                                </ShadowBox>
+                                                            </View>
+                                                        </View>
+
+                                                        <Text style={[fontStyles.h2, { marginTop: 16 }]}>:</Text>
+
+                                                        {/* minutes */}
+                                                        <View style={{ alignItems: 'center', gap: 6 }}>
+                                                            <Text style={[fontStyles.label, { fontSize: 10 }]}>MINUTES</Text>
+                                                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                                                                <ShadowBox shadowColor={COLORS.Accent}>
+                                                                    <Pressable
+                                                                        onPress={() => setTimeGoalMinutes(prev => {
+                                                                            const val = prev - 15;
+                                                                            return val < 0 ? 0 : val;
+                                                                        })}
+                                                                        style={{ paddingVertical: 4, paddingHorizontal: 10 }}
+                                                                    >
+                                                                        <Text style={fontStyles.body}>-</Text>
+                                                                    </Pressable>
+                                                                </ShadowBox>
+
+                                                                <ShadowBox shadowColor={COLORS.Accent}>
+                                                                    <View style={{
+                                                                        borderWidth: 2,
+                                                                        borderColor: COLORS.Primary,
+                                                                        width: 60,
+                                                                        borderRadius: 20,
+                                                                        justifyContent: 'center',
+                                                                    }}>
+                                                                        <TextInput
+                                                                            style={[fontStyles.body, { textAlign: 'center' }]}
+                                                                            keyboardType="numeric"
+                                                                            value={timeGoalMinutes.toString()}
+                                                                            onChangeText={text => setTimeGoalMinutes(Number(text) || 0)}
+                                                                            onFocus={scrollToFocusedInput}
+                                                                        />
+                                                                    </View>
+                                                                </ShadowBox>
+
+                                                                <ShadowBox shadowColor={COLORS.Accent}>
+                                                                    <Pressable
+                                                                        onPress={() => setTimeGoalMinutes(prev => prev + 15)}
+                                                                        style={{ paddingVertical: 4, paddingHorizontal: 10 }}
+                                                                    >
+                                                                        <Text style={fontStyles.body}>+</Text>
+                                                                    </Pressable>
+                                                                </ShadowBox>
+                                                            </View>
+                                                        </View>
+                                                    </View>
+                                                </View>
+                                            )}
+
+                                            {incrementType !== 'Time' && (
+                                                <View style={{ gap: 30 }}>
+                                                    <View style={{ gap: 30 }}>
+                                                        <Text style={fontStyles.label}>INCREMENT AMOUNT</Text>
+
+                                                        <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10 }}>
+                                                            <ShadowBox shadowColor={COLORS.Accent}>
+                                                                <Pressable
+                                                                    onPress={() => setincrementStep(prev => Math.max(0, prev - 1))}
+                                                                    style={{
+                                                                        paddingVertical: 3,
+                                                                        paddingHorizontal: 8,
+                                                                        alignItems: 'center',
+                                                                        justifyContent: 'center'
+                                                                    }}>
+                                                                    <Text style={fontStyles.body}>-</Text>
                                                                 </Pressable>
-                                                            ))}
+                                                            </ShadowBox>
+
+                                                            <ShadowBox shadowColor={COLORS.Accent}>
+                                                                <View style={{
+                                                                    paddingVertical: 2,
+                                                                    width: 100,
+                                                                    borderRadius: 20,
+                                                                    justifyContent: 'center'
+                                                                }}>
+                                                                    <TextInput
+                                                                        style={[fontStyles.body, { textAlign: 'center' }]}
+                                                                        keyboardType="numeric"
+                                                                        value={incrementStep.toString()}
+                                                                        onChangeText={text => setincrementStep(Number(text))}
+                                                                        onFocus={scrollToFocusedInput}
+                                                                    />
+                                                                </View>
+                                                            </ShadowBox>
+
+                                                            <ShadowBox shadowColor={COLORS.Accent}>
+                                                                <Pressable
+                                                                    onPress={() => setincrementStep(prev => prev + 1)}
+                                                                    style={{
+                                                                        paddingVertical: 3,
+                                                                        paddingHorizontal: 8,
+                                                                        alignItems: 'center',
+                                                                        justifyContent: 'center'
+                                                                    }}>
+                                                                    <Text style={fontStyles.body}>+</Text>
+                                                                </Pressable>
+                                                            </ShadowBox>
                                                         </View>
                                                     </View>
 
-                                                    {/* Weekly time goal (only for Time type) */}
-                                                    {incrementType === 'Time' && (
-                                                        <View style={{ gap: 10 }}>
-                                                            <Text style={fontStyles.label}>WEEKLY TIME GOAL</Text>
-                                                            <Text style={[fontStyles.label, { opacity: 0.5, fontSize: 11 }]}>
-                                                                Set the total hours and minutes you want to log each week.
-                                                            </Text>
+                                                    <View style={{ gap: 30 }}>
+                                                        <Text style={fontStyles.label}>INCREMENT GOAL (OPTIONAL)</Text>
 
-                                                            <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 5 }}>
-                                                                {/* hours */}
-                                                                <View style={{ alignItems: 'center', gap: 6 }}>
-                                                                    <Text style={[fontStyles.label, { fontSize: 10 }]}>HOURS</Text>
-                                                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                                                        <ShadowBox shadowColor={COLORS.Accent}>
-                                                                            <Pressable
-                                                                                onPress={() => setTimeGoalHours(prev => Math.max(0, prev - 1))}
-                                                                                style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                                                                            >
-                                                                                <Text style={fontStyles.body}>-</Text>
-                                                                            </Pressable>
-                                                                        </ShadowBox>
+                                                        <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10 }}>
+                                                            <ShadowBox shadowColor={COLORS.Primary}>
+                                                                <Pressable
+                                                                    onPress={() => setIncrementGoal(prev => Math.max(0, prev - 1))}
+                                                                    style={{
+                                                                        paddingVertical: 3,
+                                                                        paddingHorizontal: 8,
+                                                                        alignItems: 'center',
+                                                                        justifyContent: 'center'
+                                                                    }}>
+                                                                    <Text style={fontStyles.body}>-</Text>
+                                                                </Pressable>
+                                                            </ShadowBox>
 
-                                                                        <ShadowBox shadowColor={COLORS.Accent}>
-                                                                            <View style={{
-                                                                                borderWidth: 2,
-                                                                                borderColor: COLORS.Primary,
-                                                                                width: 60,
-                                                                                borderRadius: 20,
-                                                                                justifyContent: 'center',
-                                                                            }}>
-                                                                                <TextInput
-                                                                                    style={[fontStyles.body, { textAlign: 'center' }]}
-                                                                                    keyboardType="numeric"
-                                                                                    value={timeGoalHours.toString()}
-                                                                                    onChangeText={text => setTimeGoalHours(Number(text) || 0)}
-                                                                                    onFocus={scrollToFocusedInput}
-                                                                                />
-                                                                            </View>
-                                                                        </ShadowBox>
-
-                                                                        <ShadowBox shadowColor={COLORS.Accent}>
-                                                                            <Pressable
-                                                                                onPress={() => setTimeGoalHours(prev => prev + 1)}
-                                                                                style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                                                                            >
-                                                                                <Text style={fontStyles.body}>+</Text>
-                                                                            </Pressable>
-                                                                        </ShadowBox>
-                                                                    </View>
+                                                            <ShadowBox shadowColor={COLORS.Primary}>
+                                                                <View style={{
+                                                                    paddingVertical: 2,
+                                                                    width: 100,
+                                                                    borderRadius: 20,
+                                                                    justifyContent: 'center'
+                                                                }}>
+                                                                    <TextInput
+                                                                        style={[fontStyles.body, { textAlign: 'center' }]}
+                                                                        keyboardType="numeric"
+                                                                        value={incrementGoal.toString()}
+                                                                        onChangeText={text => setIncrementGoal(Number(text))}
+                                                                        onFocus={scrollToFocusedInput}
+                                                                    />
                                                                 </View>
+                                                            </ShadowBox>
 
-                                                                <Text style={[fontStyles.h2, { marginTop: 16 }]}>:</Text>
-
-                                                                {/* minutes */}
-                                                                <View style={{ alignItems: 'center', gap: 6 }}>
-                                                                    <Text style={[fontStyles.label, { fontSize: 10 }]}>MINUTES</Text>
-                                                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                                                        <ShadowBox shadowColor={COLORS.Accent}>
-                                                                            <Pressable
-                                                                                onPress={() => setTimeGoalMinutes(prev => {
-                                                                                    const val = prev - 15;
-                                                                                    return val < 0 ? 0 : val;
-                                                                                })}
-                                                                                style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                                                                            >
-                                                                                <Text style={fontStyles.body}>-</Text>
-                                                                            </Pressable>
-                                                                        </ShadowBox>
-
-                                                                        <ShadowBox shadowColor={COLORS.Accent}>
-                                                                            <View style={{
-                                                                                borderWidth: 2,
-                                                                                borderColor: COLORS.Primary,
-                                                                                width: 60,
-                                                                                borderRadius: 20,
-                                                                                justifyContent: 'center',
-                                                                            }}>
-                                                                                <TextInput
-                                                                                    style={[fontStyles.body, { textAlign: 'center' }]}
-                                                                                    keyboardType="numeric"
-                                                                                    value={timeGoalMinutes.toString()}
-                                                                                    onChangeText={text => setTimeGoalMinutes(Number(text) || 0)}
-                                                                                    onFocus={scrollToFocusedInput}
-                                                                                />
-                                                                            </View>
-                                                                        </ShadowBox>
-
-                                                                        <ShadowBox shadowColor={COLORS.Accent}>
-                                                                            <Pressable
-                                                                                onPress={() => setTimeGoalMinutes(prev => prev + 15)}
-                                                                                style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                                                                            >
-                                                                                <Text style={fontStyles.body}>+</Text>
-                                                                            </Pressable>
-                                                                        </ShadowBox>
-                                                                    </View>
-                                                                </View>
-                                                            </View>
+                                                            <ShadowBox shadowColor={COLORS.Primary}>
+                                                                <Pressable
+                                                                    onPress={() => setIncrementGoal(prev => prev + 1)}
+                                                                    style={{
+                                                                        paddingVertical: 3,
+                                                                        paddingHorizontal: 8,
+                                                                        alignItems: 'center',
+                                                                        justifyContent: 'center'
+                                                                    }}>
+                                                                    <Text style={fontStyles.body}>+</Text>
+                                                                </Pressable>
+                                                            </ShadowBox>
                                                         </View>
-                                                    )}
-
-                                                    {incrementType !== 'Time' && (
-                                                        <View style={{ gap: 30 }}>
-                                                            <View style={{ gap: 30 }}>
-                                                                <Text style={fontStyles.label}>INCREMENT AMOUNT</Text>
-
-                                                                <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10 }}>
-                                                                    <ShadowBox shadowColor={COLORS.Accent}>
-                                                                        <Pressable
-                                                                            onPress={() => setincrementStep(prev => Math.max(0, prev - 1))}
-                                                                            style={{
-                                                                                paddingVertical: 3,
-                                                                                paddingHorizontal: 8,
-                                                                                alignItems: 'center',
-                                                                                justifyContent: 'center'
-                                                                            }}>
-                                                                            <Text style={fontStyles.body}>-</Text>
-                                                                        </Pressable>
-                                                                    </ShadowBox>
-
-                                                                    <ShadowBox shadowColor={COLORS.Accent}>
-                                                                        <View style={{
-                                                                            paddingVertical: 2,
-                                                                            width: 100,
-                                                                            borderRadius: 20,
-                                                                            justifyContent: 'center'
-                                                                        }}>
-                                                                            <TextInput
-                                                                                style={[fontStyles.body, { textAlign: 'center' }]}
-                                                                                keyboardType="numeric"
-                                                                                value={incrementStep.toString()}
-                                                                                onChangeText={text => setincrementStep(Number(text))}
-                                                                                onFocus={scrollToFocusedInput}
-                                                                            />
-                                                                        </View>
-                                                                    </ShadowBox>
-
-                                                                    <ShadowBox shadowColor={COLORS.Accent}>
-                                                                        <Pressable
-                                                                            onPress={() => setincrementStep(prev => prev + 1)}
-                                                                            style={{
-                                                                                paddingVertical: 3,
-                                                                                paddingHorizontal: 8,
-                                                                                alignItems: 'center',
-                                                                                justifyContent: 'center'
-                                                                            }}>
-                                                                            <Text style={fontStyles.body}>+</Text>
-                                                                        </Pressable>
-                                                                    </ShadowBox>
-                                                                </View>
-                                                            </View>
-
-                                                            <View style={{ gap: 30 }}>
-                                                                <Text style={fontStyles.label}>INCREMENT GOAL (OPTIONAL)</Text>
-
-                                                                <View style={{ flexDirection: 'row', alignSelf: 'center', gap: 10 }}>
-                                                                    <ShadowBox shadowColor={COLORS.Primary}>
-                                                                        <Pressable
-                                                                            onPress={() => setIncrementGoal(prev => Math.max(0, prev - 1))}
-                                                                            style={{
-                                                                                paddingVertical: 3,
-                                                                                paddingHorizontal: 8,
-                                                                                alignItems: 'center',
-                                                                                justifyContent: 'center'
-                                                                            }}>
-                                                                            <Text style={fontStyles.body}>-</Text>
-                                                                        </Pressable>
-                                                                    </ShadowBox>
-
-                                                                    <ShadowBox shadowColor={COLORS.Primary}>
-                                                                        <View style={{
-                                                                            paddingVertical: 2,
-                                                                            width: 100,
-                                                                            borderRadius: 20,
-                                                                            justifyContent: 'center'
-                                                                        }}>
-                                                                            <TextInput
-                                                                                style={[fontStyles.body, { textAlign: 'center' }]}
-                                                                                keyboardType="numeric"
-                                                                                value={incrementGoal.toString()}
-                                                                                onChangeText={text => setIncrementGoal(Number(text))}
-                                                                                onFocus={scrollToFocusedInput}
-                                                                            />
-                                                                        </View>
-                                                                    </ShadowBox>
-
-                                                                    <ShadowBox shadowColor={COLORS.Primary}>
-                                                                        <Pressable
-                                                                            onPress={() => setIncrementGoal(prev => prev + 1)}
-                                                                            style={{
-                                                                                paddingVertical: 3,
-                                                                                paddingHorizontal: 8,
-                                                                                alignItems: 'center',
-                                                                                justifyContent: 'center'
-                                                                            }}>
-                                                                            <Text style={fontStyles.body}>+</Text>
-                                                                        </Pressable>
-                                                                    </ShadowBox>
-                                                                </View>
-                                                            </View>
-                                                        </View>
-                                                    )}
+                                                    </View>
                                                 </View>
                                             )}
                                         </View>
-                                    </>
-                                )}
-                            </View>
-                        </ScrollView>
-
-                    {/* action buttons — pinned footer, matches AddAssignmentToDaySheet */}
-                    <Animated.View style={{ flexDirection: 'row', borderTopWidth: 1, padding: 10, gap: 10, backgroundColor: '#fff', opacity: footerOpacity }}>
-                        <Pressable onPress={() => router.back()} style={{ flex: 1 }}>
-                            <ShadowBox
-                                contentBackgroundColor={BUTTON_COLORS.Cancel}
-                                shadowBorderRadius={15}
-                            >
-                                <View style={{ paddingVertical: 6 }}>
-                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>
-                                        Cancel
-                                    </Text>
+                                    )}
                                 </View>
-                            </ShadowBox>
-                        </Pressable>
-
-                        <Pressable
-                            onPress={handleSave}
-                            style={{ flex: 1 }}
-                            disabled={!canSave}
-                        >
-                            <ShadowBox
-                                contentBackgroundColor={
-                                    canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled
-                                }
-                                shadowBorderRadius={15}
-                            >
-                                <View style={{ paddingVertical: 6 }}>
-                                    <Text style={[fontStyles.body, { textAlign: 'center' }]}>
-                                        {isSaving ? 'Saving...' : 'Save'}
-                                    </Text>
-                                </View>
-                            </ShadowBox>
-                        </Pressable>
-                    </Animated.View>
-                </View>
+                            </>
+                        )}
+                    </View>
+                </FormCard>
             </PageContainer>
 
             <ReminderModal

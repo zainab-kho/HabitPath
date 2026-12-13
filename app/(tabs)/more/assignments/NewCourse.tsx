@@ -1,17 +1,19 @@
 import { useAuth } from '@/contexts/AuthContext';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { BUTTON_COLORS, PAGE, PRESET_COLORS } from '@/colors';
 import { supabase } from '@/lib/supabase';
 import { fontStyles, uiStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
+import FormCard, { FormButton } from '@/ui/FormCard';
 import PageHeader from '@/ui/PageHeader';
 import ColorPicker from '@/ui/ColorPicker';
 import ShadowBox from '@/ui/ShadowBox';
 import TimePicker from '@/ui/TimePicker';
 import { useRouter } from 'expo-router';
-import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, Text, TextInput, View } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import ToggleRow from '@/ui/ToggleRow';
 
 export default function NewCourse() {
@@ -19,6 +21,14 @@ export default function NewCourse() {
     const router = useRouter();
 
     const [courseName, setCourseName] = useState('');
+    const nameRef = useRef<TextInputInstance>(null);
+
+    // a new course starts with the keyboard up on its name. it waits a moment so the
+    // card is ready to move above the keyboard when it opens
+    useEffect(() => {
+        const timer = setTimeout(() => nameRef.current?.focus(), 100);
+        return () => clearTimeout(timer);
+    }, []);
     const [courseNumber, setCourseNumber] = useState('');
     const [instructor, setInstructor] = useState('');
     const [hasSchedule, setHasSchedule] = useState(false);
@@ -104,196 +114,173 @@ export default function NewCourse() {
             <PageContainer>
                 <PageHeader title="New Course" showBackButton />
 
-                <ScrollView
-                    showsVerticalScrollIndicator={false}
-                    contentContainerStyle={{ flexGrow: 1, paddingBottom: 50 }}
-                >
-                    {/* main card — same outline as the new habit page */}
-                    <View style={{
-                        backgroundColor: '#fff',
-                        borderWidth: 1,
-                        borderRadius: 20,
-                        padding: 30,
-                    }}>
-                        <Text style={[fontStyles.label, {
-                            marginBottom: 10,
-                        }]}>COURSE NAME</Text>
-
-                        <TextInput
-                            style={[uiStyles.inputField, {
-                                borderColor: PAGE.assignments.primary[0],
-                                marginBottom: 15,
-                            }]}
-                            placeholder='Software Engineering'
-                            returnKeyType="next"
-                            value={courseName}
-                            onChangeText={setCourseName}
-                            cursorColor={PAGE.assignments.primary[1]}
-                            selectionColor={PAGE.assignments.primary[1]}
-                        />
-
-                        <Text style={[fontStyles.label, {
-                            marginBottom: 10,
-                        }]}>COURSE NUMBER</Text>
-
-                        <TextInput
-                            style={[uiStyles.inputField, {
-                                borderColor: PAGE.assignments.primary[0],
-                                marginBottom: 15,
-                            }]}
-                            placeholder='CSCI4000'
-                            returnKeyType="next"
-                            value={courseNumber}
-                            onChangeText={setCourseNumber}
-                            cursorColor={PAGE.assignments.primary[1]}
-                            selectionColor={PAGE.assignments.primary[1]}
-                        />
-
-                        <Text style={[fontStyles.label, {
-                            marginBottom: 10,
-                        }]}>INSTRUCTOR</Text>
-
-                        <TextInput
-                            style={[uiStyles.inputField, {
-                                borderColor: PAGE.assignments.primary[0],
-                                marginBottom: 15,
-                            }]}
-                            placeholder='Dr. Reynolds'
-                            returnKeyType="next"
-                            value={instructor}
-                            onChangeText={setInstructor}
-                            cursorColor={PAGE.assignments.primary[1]}
-                            selectionColor={PAGE.assignments.primary[1]}
-                        />
-
-                        <Text style={[fontStyles.label, {
-                            marginBottom: 10,
-                            marginTop: 10,
-                        }]}>COLOR</Text>
-
-                        <View style={{ marginBottom: 15 }}>
-                            <ColorPicker
-                                selected={selectedColor}
-                                onSelect={setSelectedColor}
-                                backgroundColor={PAGE.assignments.background[0]}
-                            />
-                        </View>
-
-                        <Text style={[fontStyles.label, {
-                            marginBottom: 10,
-                        }]}>SCHEDULE</Text>
-
-                        <ToggleRow
-                            label="Do you have a set schedule?"
-                            value={hasSchedule}
-                            onValueChange={setHasSchedule}
-                            color={PAGE.assignments.primary[0]}
-                            style={{ marginBottom: 10 }}
-                        />
-
-                        {hasSchedule && (
-                            <View style={{ marginTop: 10 }}>
-                                <Text style={[fontStyles.label, { marginBottom: 8 }]}>
-                                    SELECT DAYS
-                                </Text>
-
-                                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                                    {DAYS.map(day => {
-                                        const selected = selectedDays.includes(day);
-
-                                        return (
-                                            <Pressable
-                                                key={day}
-                                                onPress={() => {
-                                                    setSelectedDays(prev =>
-                                                        selected
-                                                            ? prev.filter(d => d !== day)
-                                                            : [...prev, day]
-                                                    );
-                                                }}
-                                            >
-                                                <ShadowBox
-                                                    contentBackgroundColor={selected ? PAGE.assignments.primary[0] : '#fff'}
-                                                    contentBorderColor={selected ? '#000' : PAGE.assignments.primary[0]}
-                                                    shadowBorderColor={selected ? '#000' : PAGE.assignments.primary[0]}
-                                                    shadowColor={selected ? '#000' : PAGE.assignments.primary[0]}
-                                                >
-                                                    <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                                        <Text style={fontStyles.bodySmall}>{day}</Text>
-                                                    </View>
-                                                </ShadowBox>
-                                            </Pressable>
-                                        );
-                                    })}
-                                </View>
-
-                                <Text style={[fontStyles.label, { marginTop: 15 }]}>
-                                    START TIME
-                                </Text>
-
-                                <ShadowBox
-                                    contentBackgroundColor={PAGE.assignments.primary[1]}
-                                    style={{ width: 120, marginVertical: 10, alignSelf: 'center' }}>
-                                    <Pressable
-                                        onPress={() => setShowStartPicker(prev => !prev)}
-                                        style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}>
-                                        <Text style={fontStyles.body}>{startHour}:{startMinute} {startMeridem}</Text>
-                                    </Pressable>
-                                </ShadowBox>
-
-                                {showStartPicker && (
-                                    <TimePicker hour={startHour} minute={startMinute} meridiem={startMeridem} onChange={(h, m, ap) => { setStartHour(h); setStartMinute(m); setStartMeridem(ap); }} />
-                                )}
-
-
-                                <Text style={[fontStyles.label, { marginTop: 15 }]}>
-                                    END TIME
-                                </Text>
-
-                                <ShadowBox
-                                    contentBackgroundColor={PAGE.assignments.primary[1]}
-                                    style={{ width: 120, marginVertical: 10, alignSelf: 'center' }}>
-                                    <Pressable
-                                        onPress={() => setShowEndPicker(prev => !prev)}
-                                        style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}>
-                                        <Text style={fontStyles.body}>{endHour}:{endMinute} {endMeridem}</Text>
-                                    </Pressable>
-                                </ShadowBox>
-
-                                {showEndPicker && (
-                                    <TimePicker hour={endHour} minute={endMinute} meridiem={endMeridem} onChange={(h, m, ap) => { setEndHour(h); setEndMinute(m); setEndMeridem(ap); }} />
-                                )}
-                            </View>
-                        )}
-                        {/* cancel / save — standard page button dimensions */}
-                        <View style={{ flexDirection: 'row', gap: 10, marginTop: 30, marginBottom: 20, justifyContent: 'center' }}>
-                            <Pressable onPress={() => router.back()} style={{ flex: 1, maxWidth: 100 }}>
-                                <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={20}>
-                                    <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                        <Text style={fontStyles.body}>Cancel</Text>
-                                    </View>
-                                </ShadowBox>
-                            </Pressable>
-
-                            <Pressable
+                {/* main card: the fields scroll inside, the buttons stay pinned above the keyboard */}
+                <FormCard
+                    contentStyle={{ padding: 30 }}
+                    footer={
+                        <>
+                            <FormButton label="Cancel" color={BUTTON_COLORS.Cancel} onPress={() => router.back()} />
+                            <FormButton
+                                label={isSaving ? 'Saving...' : 'Save'}
+                                color={canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
                                 onPress={handleSave}
                                 disabled={!canSave}
-                                style={{ flex: 1, maxWidth: 100 }}
-                            >
-                                <ShadowBox
-                                    contentBackgroundColor={canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
-                                    shadowBorderRadius={20}
-                                >
-                                    <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                        <Text style={fontStyles.body}>
-                                            {isSaving ? 'Saving...' : 'Save'}
-                                        </Text>
-                                    </View>
-                                </ShadowBox>
-                            </Pressable>
-                        </View>
+                            />
+                        </>
+                    }
+                >
+                    <Text style={[fontStyles.label, {
+                        marginBottom: 10,
+                    }]}>COURSE NAME</Text>
+
+                    <TextInput
+                        ref={nameRef}
+                        style={[uiStyles.inputField, {
+                            borderColor: PAGE.assignments.primary[0],
+                            marginBottom: 15,
+                        }]}
+                        placeholder='Software Engineering'
+                        returnKeyType="next"
+                        value={courseName}
+                        onChangeText={setCourseName}
+                        cursorColor={PAGE.assignments.primary[1]}
+                        selectionColor={PAGE.assignments.primary[1]}
+                    />
+
+                    <Text style={[fontStyles.label, {
+                        marginBottom: 10,
+                    }]}>COURSE NUMBER</Text>
+
+                    <TextInput
+                        style={[uiStyles.inputField, {
+                            borderColor: PAGE.assignments.primary[0],
+                            marginBottom: 15,
+                        }]}
+                        placeholder='CSCI4000'
+                        returnKeyType="next"
+                        value={courseNumber}
+                        onChangeText={setCourseNumber}
+                        cursorColor={PAGE.assignments.primary[1]}
+                        selectionColor={PAGE.assignments.primary[1]}
+                    />
+
+                    <Text style={[fontStyles.label, {
+                        marginBottom: 10,
+                    }]}>INSTRUCTOR</Text>
+
+                    <TextInput
+                        style={[uiStyles.inputField, {
+                            borderColor: PAGE.assignments.primary[0],
+                            marginBottom: 15,
+                        }]}
+                        placeholder='Dr. Reynolds'
+                        returnKeyType="next"
+                        value={instructor}
+                        onChangeText={setInstructor}
+                        cursorColor={PAGE.assignments.primary[1]}
+                        selectionColor={PAGE.assignments.primary[1]}
+                    />
+
+                    <Text style={[fontStyles.label, {
+                        marginBottom: 10,
+                        marginTop: 10,
+                    }]}>COLOR</Text>
+
+                    <View style={{ marginBottom: 15 }}>
+                        <ColorPicker
+                            selected={selectedColor}
+                            onSelect={setSelectedColor}
+                            backgroundColor={PAGE.assignments.background[0]}
+                        />
                     </View>
-                </ScrollView>
+
+                    <Text style={[fontStyles.label, {
+                        marginBottom: 10,
+                    }]}>SCHEDULE</Text>
+
+                    <ToggleRow
+                        label="Do you have a set schedule?"
+                        value={hasSchedule}
+                        onValueChange={setHasSchedule}
+                        color={PAGE.assignments.primary[0]}
+                        style={{ marginBottom: 10 }}
+                    />
+
+                    {hasSchedule && (
+                        <View style={{ marginTop: 10 }}>
+                            <Text style={[fontStyles.label, { marginBottom: 8 }]}>
+                                SELECT DAYS
+                            </Text>
+
+                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                                {DAYS.map(day => {
+                                    const selected = selectedDays.includes(day);
+
+                                    return (
+                                        <Pressable
+                                            key={day}
+                                            onPress={() => {
+                                                setSelectedDays(prev =>
+                                                    selected
+                                                        ? prev.filter(d => d !== day)
+                                                        : [...prev, day]
+                                                );
+                                            }}
+                                        >
+                                            <ShadowBox
+                                                contentBackgroundColor={selected ? PAGE.assignments.primary[0] : '#fff'}
+                                                contentBorderColor={selected ? '#000' : PAGE.assignments.primary[0]}
+                                                shadowBorderColor={selected ? '#000' : PAGE.assignments.primary[0]}
+                                                shadowColor={selected ? '#000' : PAGE.assignments.primary[0]}
+                                            >
+                                                <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
+                                                    <Text style={fontStyles.bodySmall}>{day}</Text>
+                                                </View>
+                                            </ShadowBox>
+                                        </Pressable>
+                                    );
+                                })}
+                            </View>
+
+                            <Text style={[fontStyles.label, { marginTop: 15 }]}>
+                                START TIME
+                            </Text>
+
+                            <ShadowBox
+                                contentBackgroundColor={PAGE.assignments.primary[1]}
+                                style={{ width: 120, marginVertical: 10, alignSelf: 'center' }}>
+                                <Pressable
+                                    onPress={() => setShowStartPicker(prev => !prev)}
+                                    style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}>
+                                    <Text style={fontStyles.body}>{startHour}:{startMinute} {startMeridem}</Text>
+                                </Pressable>
+                            </ShadowBox>
+
+                            {showStartPicker && (
+                                <TimePicker hour={startHour} minute={startMinute} meridiem={startMeridem} onChange={(h, m, ap) => { setStartHour(h); setStartMinute(m); setStartMeridem(ap); }} />
+                            )}
+
+
+                            <Text style={[fontStyles.label, { marginTop: 15 }]}>
+                                END TIME
+                            </Text>
+
+                            <ShadowBox
+                                contentBackgroundColor={PAGE.assignments.primary[1]}
+                                style={{ width: 120, marginVertical: 10, alignSelf: 'center' }}>
+                                <Pressable
+                                    onPress={() => setShowEndPicker(prev => !prev)}
+                                    style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}>
+                                    <Text style={fontStyles.body}>{endHour}:{endMinute} {endMeridem}</Text>
+                                </Pressable>
+                            </ShadowBox>
+
+                            {showEndPicker && (
+                                <TimePicker hour={endHour} minute={endMinute} meridiem={endMeridem} onChange={(h, m, ap) => { setEndHour(h); setEndMinute(m); setEndMeridem(ap); }} />
+                            )}
+                        </View>
+                    )}
+                </FormCard>
             </PageContainer>
         </AppLinearGradient>
     );

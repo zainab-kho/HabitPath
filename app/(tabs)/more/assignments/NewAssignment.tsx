@@ -1,7 +1,8 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useCallback, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 // gesture-handler scroll + root view so scrolling works inside the course modal
 import { GestureHandlerRootView, ScrollView as GHScrollView } from 'react-native-gesture-handler';
 
@@ -12,6 +13,7 @@ import { fontStyles, uiStyles } from '@/styles';
 import { Course } from '@/types/Course';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
+import FormCard, { FormButton } from '@/ui/FormCard';
 import PageHeader from '@/ui/PageHeader';
 import ShadowBox from '@/ui/ShadowBox';
 import Calendar from '@/ui/Calendar';
@@ -37,6 +39,15 @@ export default function NewAssignment() {
     const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
 
     const [name, setName] = useState(editAssignment?.name ?? '');
+    const nameRef = useRef<TextInputInstance>(null);
+
+    // a new assignment starts with the keyboard up on its name. it waits a moment so the
+    // card is ready to move above the keyboard when it opens
+    useEffect(() => {
+        if (isEditMode) return;
+        const timer = setTimeout(() => nameRef.current?.focus(), 100);
+        return () => clearTimeout(timer);
+    }, [isEditMode]);
     const [type, setType] = useState(editAssignment?.type ?? 'Assignment');
     const [subject, setSubject] = useState(editAssignment?.subject ?? '');
     const [progress, setProgress] = useState(editAssignment?.progress ?? 'Not started');
@@ -195,243 +206,212 @@ export default function NewAssignment() {
             <PageContainer>
                 <PageHeader title={isEditMode ? 'Edit Assignment' : 'New Assignment'} showBackButton />
 
-                <ScrollView
-                    showsVerticalScrollIndicator={false}
-                    contentContainerStyle={{ flexGrow: 1, paddingBottom: 50 }}
-                >
-                    {/* main card */}
-                    <View style={{
-                        backgroundColor: '#fff',
-                        borderWidth: 1,
-                        borderRadius: 20,
-                        padding: 30,
-                    }}>
-                        <Text style={[fontStyles.label, { marginBottom: 10 }]}>
-                            ASSIGNMENT NAME
-                        </Text>
-
-                        <TextInput
-                            style={[uiStyles.inputField, {
-                                borderColor: PAGE.assignments.primary[1],
-                                marginBottom: 15,
-                            }]}
-                            placeholder='Chapter 5 Homework'
-                            returnKeyType="next"
-                            value={name}
-                            onChangeText={setName}
-                            cursorColor={PAGE.assignments.primary[1]}
-                            selectionColor={PAGE.assignments.primary[1]}
-                            autoFocus
-                        />
-
-                        {/* COURSE DROPDOWN */}
-                        {/* <Text style={[fontStyles.label, { marginBottom: 10 }]}>
-                            COURSE
-                        </Text> */}
-
-
-                        <ShadowBox
-                            contentBackgroundColor={selectedCourse ? PAGE.assignments.primary[1] : '#fff'}
-                            style={{ marginBottom: 20 }}
-                        >
-                            <Pressable
-                                onPress={() => showCourseDropdown(true)}
-                                style={{ paddingVertical: 6, paddingHorizontal: 12, alignItems: 'center' }}
-                            >
-                                <Text
-                                    numberOfLines={1}
-                                    ellipsizeMode="tail"
-                                    style={fontStyles.body}
-                                >
-                                    {selectedCourse
-                                        ? `${selectedCourse.course_number}`
-                                        : 'Select course'}
-                                </Text>
-                            </Pressable>
-                        </ShadowBox>
-
-                        {/* TYPE DROPDOWN */}
-                        <Text style={[fontStyles.label, { marginBottom: 10 }]}>
-                            TYPE
-                        </Text>
-
-                        <View style={{ marginBottom: 20, gap: 8, flexDirection: 'row', flexWrap: 'wrap' }}>
-                            {ASSIGNMENT_TYPES.map((assignmentType) => (
-                                <Pressable
-                                    key={assignmentType}
-                                    onPress={() => {
-                                        setType(assignmentType);
-                                    }}
-                                >
-                                    <ShadowBox
-                                        contentBackgroundColor={
-                                            type === assignmentType
-                                                ? ASSIGNMENT_TYPE_COLORS[assignmentType]
-                                                : '#fff'
-                                        }
-                                        contentBorderColor={
-                                            type === assignmentType
-                                                ? '#000'
-                                                : ASSIGNMENT_TYPE_COLORS[assignmentType]
-                                        }
-                                        shadowColor={
-                                            type === assignmentType
-                                                ? '#000'
-                                                : ASSIGNMENT_TYPE_COLORS[assignmentType]
-                                        }
-                                        shadowBorderColor={
-                                            type === assignmentType
-                                                ? '#000'
-                                                : ASSIGNMENT_TYPE_COLORS[assignmentType]
-                                        }
-                                    >
-                                        <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                            <Text style={fontStyles.bodySmall}>{assignmentType}</Text>
-                                        </View>
-                                    </ShadowBox>
-                                </Pressable>
-                            ))}
-                        </View>
-
-
-                        {/* PROGRESS DROPDOWN */}
-                        <Text style={[fontStyles.label, { marginBottom: 10 }]}>
-                            PROGRESS
-                        </Text>
-
-                        <View style={{ marginBottom: 20, gap: 8, flexDirection: 'row', flexWrap: 'wrap' }}>
-                            {ASSIGNMENT_PROGRESS.map((progressOption) => (
-                                <Pressable
-                                    key={progressOption}
-                                    onPress={() => {
-                                        setProgress(progressOption);
-                                    }}
-                                >
-                                    <ShadowBox
-                                        contentBackgroundColor={
-                                            progress === progressOption
-                                                ? PROGRESS_PICKER_COLORS[progressOption]
-                                                : '#fff'
-                                        }
-                                        contentBorderColor={
-                                            progress === progressOption
-                                                ? '#000'
-                                                : PROGRESS_PICKER_COLORS[progressOption]
-                                        }
-                                        shadowColor={
-                                            progress === progressOption
-                                                ? '#000'
-                                                : PROGRESS_PICKER_COLORS[progressOption]
-                                        }
-                                        shadowBorderColor={
-                                            progress === progressOption
-                                                ? '#000'
-                                                : PROGRESS_PICKER_COLORS[progressOption]
-                                        }
-                                    >
-                                        <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
-                                            <Text style={fontStyles.bodySmall}>{progressOption}</Text>
-                                        </View>
-                                    </ShadowBox>
-                                </Pressable>
-                            ))}
-                        </View>
-
-
-                        {/* DUE DATE */}
-                        <Text style={[fontStyles.label, { marginBottom: 10 }]}>
-                            DUE DATE
-                        </Text>
-
-                        <View style={{}}>
-
-                            {/* Simple Calendar Dropdown */}
-                            <View style={{
-                                margin: 2, marginBottom: 15
-                            }}>
-                                <ShadowBox>
-                                    <Calendar
-                                        selectedDate={dueDate ? parseLocalDate(dueDate) : new Date()}
-                                        onSelectDate={(date) => {
-                                            const dateString = formatLocalDate(date);
-                                            setDueDate(dateString);
-                                            setShowCalendar(false);
-                                        }}
-                                        selectedDateColor={PAGE.assignments.primary[0]}
-                                    />
-                                </ShadowBox>
-                            </View>
-
-                        </View>
-
-                        {/* DUE TIME TOGGLE */}
-                        <ToggleRow
-                            label="Add due time?"
-                            value={hasDueTime}
-                            onValueChange={setHasDueTime}
-                            color={PAGE.assignments.primary[1]}
-                            style={{ marginBottom: 10 }}
-                        />
-
-                        {/* TIME PICKER */}
-                        {hasDueTime && (
-                            <View style={{ marginBottom: 15 }}>
-                                <ShadowBox
-                                    contentBackgroundColor={PAGE.assignments.primary[1]}
-                                    style={{ width: 120, alignSelf: 'center', marginBottom: 10 }}>
-                                    <Pressable
-                                        onPress={() => setShowTimePicker(prev => !prev)}
-                                        style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}>
-                                        <Text style={fontStyles.body}>
-                                            {hour}:{minute} {meridiem}
-                                        </Text>
-                                    </Pressable>
-                                </ShadowBox>
-
-                                {showTimePicker && (
-                                    <TimePicker hour={hour} minute={minute} meridiem={meridiem} minuteStep={15} onChange={(h, m, ap) => { setHour(h); setMinute(m); setMeridiem(ap); }} />
-                                )}
-                            </View>
-                        )}
-                        {/* cancel / (delete) / save — standard page button dimensions */}
-                        <View style={{ flexDirection: 'row', gap: 10, marginTop: 30, marginBottom: 20, justifyContent: 'center' }}>
-                            <Pressable onPress={() => router.back()} style={{ flex: 1, maxWidth: 100 }}>
-                                <ShadowBox contentBackgroundColor={BUTTON_COLORS.Cancel} shadowBorderRadius={20}>
-                                    <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                        <Text style={fontStyles.body}>Cancel</Text>
-                                    </View>
-                                </ShadowBox>
-                            </Pressable>
-
+                {/* main card: the fields scroll inside, the buttons stay pinned above the keyboard */}
+                <FormCard
+                    contentStyle={{ padding: 30 }}
+                    footer={
+                        <>
+                            <FormButton label="Cancel" color={BUTTON_COLORS.Cancel} onPress={() => router.back()} />
                             {isEditMode && (
-                                <Pressable onPress={handleDelete} style={{ flex: 1, maxWidth: 100 }}>
-                                    <ShadowBox contentBackgroundColor={BUTTON_COLORS.Delete} shadowBorderRadius={20}>
-                                        <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                            <Text style={fontStyles.body}>Delete</Text>
-                                        </View>
-                                    </ShadowBox>
-                                </Pressable>
+                                <FormButton label="Delete" color={BUTTON_COLORS.Delete} onPress={handleDelete} />
                             )}
-
-                            <Pressable
+                            <FormButton
+                                label={isSaving ? 'Saving...' : 'Save'}
+                                color={canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
                                 onPress={handleSave}
                                 disabled={!canSave}
-                                style={{ flex: 1, maxWidth: 100 }}
+                            />
+                        </>
+                    }
+                >
+                    <Text style={[fontStyles.label, { marginBottom: 10 }]}>
+                        ASSIGNMENT NAME
+                    </Text>
+
+                    <TextInput
+                        style={[uiStyles.inputField, {
+                            borderColor: PAGE.assignments.primary[1],
+                            marginBottom: 15,
+                        }]}
+                        placeholder='Chapter 5 Homework'
+                        returnKeyType="next"
+                        value={name}
+                        onChangeText={setName}
+                        cursorColor={PAGE.assignments.primary[1]}
+                        selectionColor={PAGE.assignments.primary[1]}
+                        ref={nameRef}
+                    />
+
+                    {/* COURSE DROPDOWN */}
+                    {/* <Text style={[fontStyles.label, { marginBottom: 10 }]}>
+                        COURSE
+                    </Text> */}
+
+
+                    <ShadowBox
+                        contentBackgroundColor={selectedCourse ? PAGE.assignments.primary[1] : '#fff'}
+                        style={{ marginBottom: 20 }}
+                    >
+                        <Pressable
+                            onPress={() => showCourseDropdown(true)}
+                            style={{ paddingVertical: 6, paddingHorizontal: 12, alignItems: 'center' }}
+                        >
+                            <Text
+                                numberOfLines={1}
+                                ellipsizeMode="tail"
+                                style={fontStyles.body}
+                            >
+                                {selectedCourse
+                                    ? `${selectedCourse.course_number}`
+                                    : 'Select course'}
+                            </Text>
+                        </Pressable>
+                    </ShadowBox>
+
+                    {/* TYPE DROPDOWN */}
+                    <Text style={[fontStyles.label, { marginBottom: 10 }]}>
+                        TYPE
+                    </Text>
+
+                    <View style={{ marginBottom: 20, gap: 8, flexDirection: 'row', flexWrap: 'wrap' }}>
+                        {ASSIGNMENT_TYPES.map((assignmentType) => (
+                            <Pressable
+                                key={assignmentType}
+                                onPress={() => {
+                                    setType(assignmentType);
+                                }}
                             >
                                 <ShadowBox
-                                    contentBackgroundColor={canSave ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
-                                    shadowBorderRadius={20}
+                                    contentBackgroundColor={
+                                        type === assignmentType
+                                            ? ASSIGNMENT_TYPE_COLORS[assignmentType]
+                                            : '#fff'
+                                    }
+                                    contentBorderColor={
+                                        type === assignmentType
+                                            ? '#000'
+                                            : ASSIGNMENT_TYPE_COLORS[assignmentType]
+                                    }
+                                    shadowColor={
+                                        type === assignmentType
+                                            ? '#000'
+                                            : ASSIGNMENT_TYPE_COLORS[assignmentType]
+                                    }
+                                    shadowBorderColor={
+                                        type === assignmentType
+                                            ? '#000'
+                                            : ASSIGNMENT_TYPE_COLORS[assignmentType]
+                                    }
                                 >
-                                    <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                        <Text style={fontStyles.body}>
-                                            {isSaving ? 'Saving...' : 'Save'}
-                                        </Text>
+                                    <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
+                                        <Text style={fontStyles.bodySmall}>{assignmentType}</Text>
                                     </View>
                                 </ShadowBox>
                             </Pressable>
-                        </View>
+                        ))}
                     </View>
-                </ScrollView>
+
+
+                    {/* PROGRESS DROPDOWN */}
+                    <Text style={[fontStyles.label, { marginBottom: 10 }]}>
+                        PROGRESS
+                    </Text>
+
+                    <View style={{ marginBottom: 20, gap: 8, flexDirection: 'row', flexWrap: 'wrap' }}>
+                        {ASSIGNMENT_PROGRESS.map((progressOption) => (
+                            <Pressable
+                                key={progressOption}
+                                onPress={() => {
+                                    setProgress(progressOption);
+                                }}
+                            >
+                                <ShadowBox
+                                    contentBackgroundColor={
+                                        progress === progressOption
+                                            ? PROGRESS_PICKER_COLORS[progressOption]
+                                            : '#fff'
+                                    }
+                                    contentBorderColor={
+                                        progress === progressOption
+                                            ? '#000'
+                                            : PROGRESS_PICKER_COLORS[progressOption]
+                                    }
+                                    shadowColor={
+                                        progress === progressOption
+                                            ? '#000'
+                                            : PROGRESS_PICKER_COLORS[progressOption]
+                                    }
+                                    shadowBorderColor={
+                                        progress === progressOption
+                                            ? '#000'
+                                            : PROGRESS_PICKER_COLORS[progressOption]
+                                    }
+                                >
+                                    <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
+                                        <Text style={fontStyles.bodySmall}>{progressOption}</Text>
+                                    </View>
+                                </ShadowBox>
+                            </Pressable>
+                        ))}
+                    </View>
+
+
+                    {/* DUE DATE */}
+                    <Text style={[fontStyles.label, { marginBottom: 10 }]}>
+                        DUE DATE
+                    </Text>
+
+                    <View style={{}}>
+
+                        {/* Simple Calendar Dropdown */}
+                        <View style={{
+                            margin: 2, marginBottom: 15
+                        }}>
+                            <ShadowBox>
+                                <Calendar
+                                    selectedDate={dueDate ? parseLocalDate(dueDate) : new Date()}
+                                    onSelectDate={(date) => {
+                                        const dateString = formatLocalDate(date);
+                                        setDueDate(dateString);
+                                        setShowCalendar(false);
+                                    }}
+                                    selectedDateColor={PAGE.assignments.primary[0]}
+                                />
+                            </ShadowBox>
+                        </View>
+
+                    </View>
+
+                    {/* DUE TIME TOGGLE */}
+                    <ToggleRow
+                        label="Add due time?"
+                        value={hasDueTime}
+                        onValueChange={setHasDueTime}
+                        color={PAGE.assignments.primary[1]}
+                        style={{ marginBottom: 10 }}
+                    />
+
+                    {/* TIME PICKER */}
+                    {hasDueTime && (
+                        <View style={{ marginBottom: 15 }}>
+                            <ShadowBox
+                                contentBackgroundColor={PAGE.assignments.primary[1]}
+                                style={{ width: 120, alignSelf: 'center', marginBottom: 10 }}>
+                                <Pressable
+                                    onPress={() => setShowTimePicker(prev => !prev)}
+                                    style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}>
+                                    <Text style={fontStyles.body}>
+                                        {hour}:{minute} {meridiem}
+                                    </Text>
+                                </Pressable>
+                            </ShadowBox>
+
+                            {showTimePicker && (
+                                <TimePicker hour={hour} minute={minute} meridiem={meridiem} minuteStep={15} onChange={(h, m, ap) => { setHour(h); setMinute(m); setMeridiem(ap); }} />
+                            )}
+                        </View>
+                    )}
+                </FormCard>
 
                 {/* course picker modal — tap a course to select, tap outside to dismiss */}
                 <Modal

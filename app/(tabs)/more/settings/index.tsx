@@ -382,6 +382,20 @@ export default function SettingsPage() {
                         </Pressable>
                     </ShadowBox>
 
+                    {/* the first-time tutorial, again */}
+                    <ShadowBox
+                        contentBorderRadius={20}
+                        shadowBorderRadius={20}
+                        contentBackgroundColor={BUTTON_COLORS.Quiet}
+                    >
+                        <Pressable
+                            onPress={() => router.push({ pathname: '/onboarding', params: { replay: '1' } })}
+                            style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center' }}
+                        >
+                            <Text style={fontStyles.bodySmall}>Replay Tutorial</Text>
+                        </Pressable>
+                    </ShadowBox>
+
                     <Text style={[fontStyles.h3, { textAlign: 'center', marginTop: 10 }]}>
                         Data
                     </Text>

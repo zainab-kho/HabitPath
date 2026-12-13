@@ -37,7 +37,8 @@ function RootLayoutNav() {
     if (!user && !inAuthGroup && !inRecoveryRoute) {
       router.replace('/auth/LoginScreen');
     } else if (user && inAuthGroup) {
-      router.replace('/(tabs)/habits');
+      // a brand new account sees the tutorial first
+      router.replace(user.user_metadata?.onboarding_complete ? '/(tabs)/habits' : '/onboarding');
     }
   }, [user, loading, segments, isPasswordRecovery]);
 
@@ -63,6 +64,7 @@ function RootLayoutNav() {
             <Stack.Screen name="auth/ForgotPassword" />
             <Stack.Screen name="auth/ResetPassword" />
             <Stack.Screen name="reset-password" />
+            <Stack.Screen name="onboarding" />
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           </Stack>
 

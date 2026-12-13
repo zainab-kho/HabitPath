@@ -16,6 +16,11 @@ export default function Index() {
     return <Redirect href="/auth/LoginScreen" />;
   }
 
+  // logged in and hasn't seen the tutorial yet
+  if (!user.user_metadata?.onboarding_complete) {
+    return <Redirect href="/onboarding" />;
+  }
+
   // logged in, send to main habits page
   return <Redirect href="/(tabs)/habits" />;
 }

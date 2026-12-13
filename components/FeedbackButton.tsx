@@ -1,7 +1,7 @@
 // @/components/FeedbackButton.tsx
 // Small floating tab pinned to the left edge of every page (mounted globally in
 // app/_layout.tsx). Opens the feedback modal with the current page autofilled so
-// reports say where the user was. Hidden while signed out.
+// reports say where the user was. Hidden while signed out and during the tutorial.
 import { SYSTEM_ICONS } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import FeedbackModal from '@/modals/FeedbackModal';
@@ -14,7 +14,7 @@ export default function FeedbackButton() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  if (!user) return null;
+  if (!user || pathname === '/onboarding') return null;
 
   return (
     <>

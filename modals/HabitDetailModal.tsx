@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Alert,
     Image,
@@ -15,7 +15,7 @@ import { SYSTEM_ICONS } from '@/constants';
 import ShadowBox from '@/ui/ShadowBox';
 import { fontStyles } from '@/styles';
 import { HabitWithStatus } from '@/hooks/useHabits';
-import { saveHabitStartDate, saveTempSelectedDays } from '@/hooks/useDailyHabitOverrides';
+import { clearHabitSnooze, saveHabitStartDate, saveTempSelectedDays } from '@/hooks/useDailyHabitOverrides';
 import { getWeekDatesForDate, getHabitDate, parseLocalDate, formatLocalDate, daysBetween } from '@/utils/dateUtils';
 import { matchesNthWeekday } from '@/utils/habitUtils';
 
@@ -24,6 +24,9 @@ interface HabitDetailModalProps {
     habit: HabitWithStatus | null;
     resetHour: number;
     resetMin: number;
+    // the day the habit list is showing (YYYY-MM-DD). the move pickers use its week,
+    // and for weekly habits it's the day being moved. defaults to today
+    viewingDateStr?: string;
     onClose: () => void;
     onUpdate: () => void;
     onUndoIncrement?: (habitId: string) => void;
@@ -144,7 +147,6 @@ function getNextAssignedDate(habit: HabitWithStatus, resetHour: number, resetMin
     return 'N/A';
 }
 
-const ALL_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const DAY_ABBREV: Record<string, string> = {
     Monday: 'M', Tuesday: 'T', Wednesday: 'W', Thursday: 'Th', Friday: 'F', Saturday: 'Sa', Sunday: 'Su',
 };
@@ -152,13 +154,198 @@ const JS_DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'F
 // weekday name (e.g. "Wednesday") for a YYYY-MM-DD string, noon-anchored to avoid TZ drift
 const weekdayOf = (dateStr: string) => JS_DAY_NAMES[new Date(dateStr + 'T12:00:00').getDay()];
 
-export default function HabitDetailModal({ visible, habit, resetHour, resetMin, onClose, onUpdate, onUndoIncrement, onDelete, onArchive }: HabitDetailModalProps) {
+/* ============================================================
+   MOVE TO A DIFFERENT DAY
+============================================================ */
+
+type PickerDay = {
+    date: string;       // YYYY-MM-DD
+    scheduled: boolean; // already planned for this day, so there's nothing to move to
+    past: boolean;      // already gone, can't move there
+};
+
+// small outlined button under the picker
+function PickerButton({ label, onPress }: { label: string; onPress: () => void }) {
+    return (
+        <Pressable onPress={onPress}>
+            <ShadowBox
+                contentBackgroundColor={'#fff'}
+                contentBorderColor={COLORS.Accent}
+                shadowBorderColor={COLORS.Accent}
+                shadowColor={COLORS.Accent}
+            >
+                <View style={{ paddingVertical: 5, paddingHorizontal: 16, alignItems: 'center' }}>
+                    <Text style={[fontStyles.body, { fontSize: 13 }]}>{label}</Text>
+                </View>
+            </ShadowBox>
+        </Pressable>
+    );
+}
+
+// one row of days for the week. scheduled days are filled in, past days are faded,
+// and neither can be tapped
+function MoveDayPicker({ title, days, onPick, onCancel, onReset }: {
+    title: string;
+    days: PickerDay[];
+    onPick: (date: string) => void;
+    onCancel: () => void;
+    onReset?: () => void;
+}) {
+    return (
+        <View style={{ gap: 20, marginTop: 10 }}>
+            <Text style={[fontStyles.label, { fontSize: 10, opacity: 0.5, textAlign: 'center', textTransform: 'uppercase' }]}>
+                {title}
+            </Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 8 }}>
+                {days.map(({ date, scheduled, past }) => (
+                    <Pressable
+                        key={date}
+                        disabled={scheduled || past}
+                        onPress={() => onPick(date)}
+                        style={{ width: 36, opacity: scheduled ? 0.5 : past ? 0.25 : 1 }}
+                    >
+                        <ShadowBox
+                            contentBackgroundColor={scheduled ? COLORS.Accent : '#fff'}
+                            contentBorderColor={scheduled ? '#000' : COLORS.Accent}
+                            shadowBorderColor={scheduled ? '#000' : COLORS.Accent}
+                            shadowColor={scheduled ? '#000' : COLORS.Accent}
+                        >
+                            <View style={{ paddingVertical: 5, alignItems: 'center' }}>
+                                <Text style={[fontStyles.bodySmall, { fontSize: 13 }]}>
+                                    {DAY_ABBREV[weekdayOf(date)]}
+                                </Text>
+                            </View>
+                        </ShadowBox>
+                    </Pressable>
+                ))}
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10 }}>
+                {onReset && <PickerButton label="Back to original days" onPress={onReset} />}
+                <PickerButton label="Cancel" onPress={onCancel} />
+            </View>
+        </View>
+    );
+}
+
+export default function HabitDetailModal({ visible, habit, resetHour, resetMin, viewingDateStr, onClose, onUpdate, onUndoIncrement, onDelete, onArchive }: HabitDetailModalProps) {
     const { user } = useAuth();
     const router = useRouter();
     const [showMore, setShowMore] = useState(false);
     const [movingDay, setMovingDay] = useState(false);
 
+    // the picker always starts closed, even if the modal was closed with it open
+    useEffect(() => {
+        setMovingDay(false);
+    }, [visible, habit?.id]);
+
     if (!habit) return null;
+
+    /* ---------- move to a different day ---------- */
+
+    const todayStr = getHabitDate(new Date(), resetHour, resetMin);
+    // the week being looked at, or this week if that one is already over
+    const pickerWeek = getWeekDatesForDate(viewingDateStr && viewingDateStr > todayStr ? viewingDateStr : todayStr);
+    const weekStart = pickerWeek[0];
+    const isThisWeek = weekStart === getWeekDatesForDate(todayStr)[0];
+    const weekName = isThisWeek ? 'this week' : 'that week';
+
+    const moveKind =
+        habit.frequency === 'Weekly' ? 'weekly'
+            : (!habit.frequency || habit.frequency === 'None') && !habit.keepUntil && habit.startDate ? 'once'
+                : habit.frequency === 'Custom' && habit.customType === 'daily' && habit.startDate ? 'interval'
+                    : null;
+
+    // weekly: the days planned for the picker's week, with any move for that week applied
+    const hasWeekMove = !!habit.tempSelectedDays?.length && habit.tempSelectedDaysWeek === weekStart;
+    const weekPlan = hasWeekMove ? habit.tempSelectedDays! : (habit.selectedDays ?? []);
+    const plannedDates = pickerWeek.filter(d => weekPlan.includes(weekdayOf(d)));
+    // the day being moved: the one being looked at if it's planned, otherwise the
+    // next planned day still to come, otherwise the last one
+    const sourceDate =
+        viewingDateStr && plannedDates.includes(viewingDateStr) ? viewingDateStr
+            : plannedDates.find(d => d >= todayStr) ?? plannedDates.at(-1);
+
+    // every N days: is this date on the repeat grid
+    const interval = habit.customInterval && habit.customInterval > 0 ? habit.customInterval : 1;
+    const isOnGrid = (dateStr: string) => {
+        const diff = daysBetween(parseLocalDate(habit.startDate), parseLocalDate(dateStr));
+        return diff >= 0 && diff % interval === 0;
+    };
+
+    const pickerDays: PickerDay[] = pickerWeek.map(date => ({
+        date,
+        past: date < todayStr,
+        scheduled: moveKind === 'weekly' ? plannedDates.includes(date)
+            : moveKind === 'once' ? date === habit.startDate
+                : isOnGrid(date),
+    }));
+
+    const moveLabel =
+        moveKind === 'weekly' && hasWeekMove ? `Moved to ${formatSelectedDays(plannedDates.map(weekdayOf))} ${weekName}. Change?`
+            : moveKind === 'weekly' ? `Move to a different day ${weekName}`
+                : 'Move to a different day';
+
+    const pickerTitle =
+        moveKind === 'weekly' ? `Do it ${weekName} on:`
+            : moveKind === 'once' ? 'Do it on:'
+                : `Repeat every ${interval} days from:`;
+
+    // after any move: a snooze covering the new day would hide it, so it goes.
+    // then refresh the list and close
+    const finishMove = async (target?: string) => {
+        if (!user) return;
+        const until = habit.snoozedUntil?.slice(0, 10);
+        const from = habit.snoozedFrom?.slice(0, 10);
+        if (target && until && target < until && (!from || target >= from)) {
+            await clearHabitSnooze(habit.id, user.id);
+        }
+        await AsyncStorage.setItem('@habits_dirty', '1');
+        setMovingDay(false);
+        onUpdate();
+        onClose();
+    };
+
+    const handlePickDay = async (target: string) => {
+        if (!user || !moveKind) return;
+        try {
+            if (moveKind === 'weekly') {
+                // swap only the day being moved, the rest of the week stays
+                const sourceDay = sourceDate ? weekdayOf(sourceDate) : undefined;
+                const nextDays = pickerWeek
+                    .map(weekdayOf)
+                    .filter(day => day === weekdayOf(target) || (weekPlan.includes(day) && day !== sourceDay));
+                // landing back on the usual days just clears the move
+                const original = habit.selectedDays ?? [];
+                const isOriginal = nextDays.length === original.length && nextDays.every(d => original.includes(d));
+                await saveTempSelectedDays(habit.id, user.id, isOriginal ? [] : nextDays, isOriginal ? '' : weekStart);
+            } else if (moveKind === 'once') {
+                await saveHabitStartDate(habit.id, user.id, target);
+            } else {
+                // drop completions that no longer fit the new grid, but keep
+                // genuine older history (dates before the new start)
+                const anchor = parseLocalDate(target);
+                const cleanedHistory = (habit.completionHistory ?? []).filter(d => {
+                    if (d < target) return true;
+                    const diff = daysBetween(anchor, parseLocalDate(d));
+                    return diff >= 0 && diff % interval === 0;
+                });
+                await saveHabitStartDate(habit.id, user.id, target, cleanedHistory);
+            }
+            await finishMove(target);
+        } catch {
+            Alert.alert('Error', "Couldn't move this habit. Please try again.");
+        }
+    };
+
+    const handleResetWeek = async () => {
+        if (!user) return;
+        try {
+            await saveTempSelectedDays(habit.id, user.id, [], '');
+            await finishMove();
+        } catch {
+            Alert.alert('Error', "Couldn't move this habit. Please try again.");
+        }
+    };
 
     const handleEdit = () => {
         onClose();
@@ -417,239 +604,29 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                         </View>
                     )}
 
-                    {/* move to a different day this week (weekly habits only) */}
-                    {showMore && habit.frequency === 'Weekly' && (
-                        <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 4 }}>
-                            {!movingDay ? (
-                                <Pressable onPress={() => setMovingDay(true)}>
-                                    <ShadowBox
-                                        contentBackgroundColor={BUTTON_COLORS.Quiet}
-                                    >
-                                        <View style={{ paddingVertical: 5, paddingHorizontal: 10, alignItems: 'center' }}>
-                                            <Text style={[fontStyles.body, { fontSize: 14 }]}>
-                                                {habit.tempSelectedDays && habit.tempSelectedDaysWeek
-                                                    ? `Moved to ${formatSelectedDays(habit.tempSelectedDays)} this week. Change date?`
-                                                    : 'Move to a different day this week'}
-                                            </Text>
-                                        </View>
-                                    </ShadowBox>
-                                </Pressable>
-                            ) : (
-                                <View style={{ gap: 20, marginTop: 10 }}>
-                                    <Text style={[fontStyles.label, { fontSize: 10, opacity: 0.5, textAlign: 'center', textTransform: 'uppercase' }]}>
-                                        Do it this week on:
-                                    </Text>
-                                    <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 8 }}>
-                                        {ALL_DAYS.map(day => {
-                                            const isOriginal = habit.selectedDays?.includes(day);
-                                            const todayStr = getHabitDate(new Date(), resetHour, resetMin);
-                                            const currentMonday = getWeekDatesForDate(todayStr)[0];
-                                            const isOverride = habit.tempSelectedDays?.includes(day) && habit.tempSelectedDaysWeek === currentMonday;
-                                            const selected = isOverride || false;
-                                            return (
-                                                <Pressable
-                                                    key={day}
-                                                    onPress={async () => {
-                                                        if (!user) return;
-                                                        if (isOriginal) {
-                                                            await saveTempSelectedDays(habit.id, user.id, [], '');
-                                                        } else {
-                                                            await saveTempSelectedDays(habit.id, user.id, [day], currentMonday);
-                                                        }
-                                                        await AsyncStorage.setItem('@habits_dirty', '1');
-                                                        setMovingDay(false);
-                                                        onUpdate();
-                                                        onClose();
-                                                    }}
-                                                    style={{ width: 36, opacity: isOriginal ? 0.5 : 1 }}
-                                                >
-                                                    <ShadowBox
-                                                        contentBackgroundColor={isOriginal || selected ? COLORS.Accent : '#fff'}
-                                                        contentBorderColor={isOriginal || selected ? '#000' : COLORS.Accent}
-                                                        shadowBorderColor={isOriginal || selected ? '#000' : COLORS.Accent}
-                                                        shadowColor={isOriginal ? '#000' : COLORS.Accent}
-                                                    >
-                                                        <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                                            <Text style={[fontStyles.bodySmall, { fontSize: 13 }]}>
-                                                                {DAY_ABBREV[day]}
-                                                            </Text>
-                                                        </View>
-                                                    </ShadowBox>
-                                                </Pressable>
-                                            );
-                                        })}
-                                    </View>
-                                    <Pressable onPress={() => setMovingDay(false)} style={{ alignSelf: 'center' }}>
-                                        <ShadowBox
-                                            contentBackgroundColor={'#fff'}
-                                                        contentBorderColor={COLORS.Accent}
-                                                        shadowBorderColor={COLORS.Accent}
-                                                        shadowColor={COLORS.Accent}
-                                        >
-                                            <View style={{ paddingVertical: 5, paddingHorizontal: 16, alignItems: 'center' }}>
-                                                <Text style={[fontStyles.body, { fontSize: 13 }]}>Cancel</Text>
-                                            </View>
-                                        </ShadowBox>
-                                    </Pressable>
-                                </View>
-                            )}
-                        </View>
-                    )}
-
-                    {/* move to a different day (one-time habits): reschedules the start date
-                        within the habit's own week */}
-                    {showMore && (!habit.frequency || habit.frequency === 'None') && !habit.keepUntil && habit.startDate && (
+                    {/* move to a different day. weekly habits move one day for just that week,
+                        one-time habits get a new date, and "every N days" habits restart
+                        their count from the new day (permanent) */}
+                    {showMore && moveKind && (
                         <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 4 }}>
                             {!movingDay ? (
                                 <Pressable onPress={() => setMovingDay(true)}>
                                     <ShadowBox contentBackgroundColor={BUTTON_COLORS.Quiet}>
                                         <View style={{ paddingVertical: 5, paddingHorizontal: 10, alignItems: 'center' }}>
                                             <Text style={[fontStyles.body, { fontSize: 14 }]}>
-                                                Move to a different day
+                                                {moveLabel}
                                             </Text>
                                         </View>
                                     </ShadowBox>
                                 </Pressable>
                             ) : (
-                                <View style={{ gap: 20, marginTop: 10 }}>
-                                    <Text style={[fontStyles.label, { fontSize: 10, opacity: 0.5, textAlign: 'center', textTransform: 'uppercase' }]}>
-                                        Do it on:
-                                    </Text>
-                                    <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 8 }}>
-                                        {(() => {
-                                            // the 7 dates of the habit's current week, keyed by weekday name
-                                            const weekDates = getWeekDatesForDate(habit.startDate);
-                                            const currentDay = weekdayOf(habit.startDate);
-                                            return ALL_DAYS.map(day => {
-                                                const target = weekDates.find(d => weekdayOf(d) === day);
-                                                const isCurrent = day === currentDay;
-                                                return (
-                                                    <Pressable
-                                                        key={day}
-                                                        onPress={async () => {
-                                                            if (!user || !target || isCurrent) return;
-                                                            await saveHabitStartDate(habit.id, user.id, target);
-                                                            await AsyncStorage.setItem('@habits_dirty', '1');
-                                                            setMovingDay(false);
-                                                            onUpdate();
-                                                            onClose();
-                                                        }}
-                                                        style={{ width: 36, opacity: isCurrent ? 0.5 : 1 }}
-                                                    >
-                                                        <ShadowBox
-                                                            contentBackgroundColor={isCurrent ? COLORS.Accent : '#fff'}
-                                                            contentBorderColor={isCurrent ? '#000' : COLORS.Accent}
-                                                            shadowBorderColor={isCurrent ? '#000' : COLORS.Accent}
-                                                            shadowColor={isCurrent ? '#000' : COLORS.Accent}
-                                                        >
-                                                            <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                                                <Text style={[fontStyles.bodySmall, { fontSize: 13 }]}>
-                                                                    {DAY_ABBREV[day]}
-                                                                </Text>
-                                                            </View>
-                                                        </ShadowBox>
-                                                    </Pressable>
-                                                );
-                                            });
-                                        })()}
-                                    </View>
-                                    <Pressable onPress={() => setMovingDay(false)} style={{ alignSelf: 'center' }}>
-                                        <ShadowBox
-                                            contentBackgroundColor={'#fff'}
-                                            contentBorderColor={COLORS.Accent}
-                                            shadowBorderColor={COLORS.Accent}
-                                            shadowColor={COLORS.Accent}
-                                        >
-                                            <View style={{ paddingVertical: 5, paddingHorizontal: 16, alignItems: 'center' }}>
-                                                <Text style={[fontStyles.body, { fontSize: 13 }]}>Cancel</Text>
-                                            </View>
-                                        </ShadowBox>
-                                    </Pressable>
-                                </View>
-                            )}
-                        </View>
-                    )}
-
-                    {/* move an "every N days" habit: re-anchors the interval grid to the
-                        chosen day this week (permanent — future repeats count from there) */}
-                    {showMore && habit.frequency === 'Custom' && habit.customType === 'daily' && habit.startDate && (
-                        <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 4 }}>
-                            {!movingDay ? (
-                                <Pressable onPress={() => setMovingDay(true)}>
-                                    <ShadowBox contentBackgroundColor={BUTTON_COLORS.Quiet}>
-                                        <View style={{ paddingVertical: 5, paddingHorizontal: 10, alignItems: 'center' }}>
-                                            <Text style={[fontStyles.body, { fontSize: 14 }]}>
-                                                Move to a different day
-                                            </Text>
-                                        </View>
-                                    </ShadowBox>
-                                </Pressable>
-                            ) : (
-                                <View style={{ gap: 20, marginTop: 10 }}>
-                                    <Text style={[fontStyles.label, { fontSize: 10, opacity: 0.5, textAlign: 'center', textTransform: 'uppercase' }]}>
-                                        Repeat every {habit.customInterval ?? 1} days from:
-                                    </Text>
-                                    <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 8 }}>
-                                        {(() => {
-                                            // re-anchor to a day in the CURRENT week
-                                            const todayStr = getHabitDate(new Date(), resetHour, resetMin);
-                                            const weekDates = getWeekDatesForDate(todayStr);
-                                            const currentAnchorDay = weekdayOf(habit.startDate);
-                                            return ALL_DAYS.map(day => {
-                                                const target = weekDates.find(d => weekdayOf(d) === day);
-                                                const isCurrent = day === currentAnchorDay;
-                                                return (
-                                                    <Pressable
-                                                        key={day}
-                                                        onPress={async () => {
-                                                            if (!user || !target || isCurrent) return;
-                                                            // drop completions that no longer fit the new grid, but keep
-                                                            // genuine older history (dates before the new anchor)
-                                                            const interval = habit.customInterval && habit.customInterval > 0 ? habit.customInterval : 1;
-                                                            const anchor = parseLocalDate(target);
-                                                            const cleanedHistory = (habit.completionHistory ?? []).filter(d => {
-                                                                if (d < target) return true;
-                                                                const diff = daysBetween(anchor, parseLocalDate(d));
-                                                                return diff >= 0 && diff % interval === 0;
-                                                            });
-                                                            await saveHabitStartDate(habit.id, user.id, target, cleanedHistory);
-                                                            await AsyncStorage.setItem('@habits_dirty', '1');
-                                                            setMovingDay(false);
-                                                            onUpdate();
-                                                            onClose();
-                                                        }}
-                                                        style={{ width: 36, opacity: isCurrent ? 0.5 : 1 }}
-                                                    >
-                                                        <ShadowBox
-                                                            contentBackgroundColor={isCurrent ? COLORS.Accent : '#fff'}
-                                                            contentBorderColor={isCurrent ? '#000' : COLORS.Accent}
-                                                            shadowBorderColor={isCurrent ? '#000' : COLORS.Accent}
-                                                            shadowColor={isCurrent ? '#000' : COLORS.Accent}
-                                                        >
-                                                            <View style={{ paddingVertical: 5, alignItems: 'center' }}>
-                                                                <Text style={[fontStyles.bodySmall, { fontSize: 13 }]}>
-                                                                    {DAY_ABBREV[day]}
-                                                                </Text>
-                                                            </View>
-                                                        </ShadowBox>
-                                                    </Pressable>
-                                                );
-                                            });
-                                        })()}
-                                    </View>
-                                    <Pressable onPress={() => setMovingDay(false)} style={{ alignSelf: 'center' }}>
-                                        <ShadowBox
-                                            contentBackgroundColor={'#fff'}
-                                            contentBorderColor={COLORS.Accent}
-                                            shadowBorderColor={COLORS.Accent}
-                                            shadowColor={COLORS.Accent}
-                                        >
-                                            <View style={{ paddingVertical: 5, paddingHorizontal: 16, alignItems: 'center' }}>
-                                                <Text style={[fontStyles.body, { fontSize: 13 }]}>Cancel</Text>
-                                            </View>
-                                        </ShadowBox>
-                                    </Pressable>
-                                </View>
+                                <MoveDayPicker
+                                    title={pickerTitle}
+                                    days={pickerDays}
+                                    onPick={handlePickDay}
+                                    onCancel={() => setMovingDay(false)}
+                                    onReset={moveKind === 'weekly' && hasWeekMove ? handleResetWeek : undefined}
+                                />
                             )}
                         </View>
                     )}

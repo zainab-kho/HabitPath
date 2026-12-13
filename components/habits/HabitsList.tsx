@@ -580,6 +580,7 @@ export default function HabitsList({
         habit={selectedHabit}
         resetHour={resetTime.hour}
         resetMin={resetTime.minute}
+        viewingDateStr={dateStr}
         onClose={() => setModalVisible(false)}
         onUpdate={handleModalUpdate}
         onUndoIncrement={handleUndoIncrement}

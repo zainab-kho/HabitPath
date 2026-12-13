@@ -208,3 +208,18 @@ export async function saveHabitStartDate(
     throw error;
   }
 }
+
+// clears a snooze. used when a habit is moved onto a day the snooze would have
+// hidden it, since the move is the newer plan
+export async function clearHabitSnooze(habitId: string, userId: string): Promise<void> {
+  const { error } = await supabase
+    .from('habits')
+    .update({ snoozed_until: null, snoozed_from: null })
+    .eq('id', habitId)
+    .eq('user_id', userId);
+
+  if (error) {
+    console.error('[useDailyHabitOverrides] clearHabitSnooze error:', error);
+    throw error;
+  }
+}

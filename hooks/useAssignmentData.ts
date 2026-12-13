@@ -1,5 +1,6 @@
 // @/hooks/useAssignmentData.ts
 import { PRESET_COLORS } from '@/colors';
+import { syncAssignmentReminders } from '@/lib/notifications';
 import { supabase } from '@/lib/supabase';
 import { Assignment } from '@/types/Assignment';
 import { Course } from '@/types/Course';
@@ -78,6 +79,10 @@ export function useAssignmentData(userId?: string) {
                         course: coursesWithColors.find(c => c.id === assignment.course_id)
                     }));
                     setAssignments(assignmentsWithCourses);
+
+                    // keep the due-date reminders in step with the list
+                    syncAssignmentReminders(assignmentsRes.data || [], userId)
+                        .catch(err => console.error('Error syncing assignment reminders:', err));
                 }
             }
 

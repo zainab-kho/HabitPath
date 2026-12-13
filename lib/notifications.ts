@@ -12,15 +12,17 @@ import { Platform } from 'react-native';
 import { getDaysLeft } from '@/lib/countdown/countdownMath';
 import { getResetTime } from '@/lib/supabase/queries';
 import { STORAGE_KEYS } from '@/storage/keys';
+import { Assignment } from '@/types/Assignment';
 import { Countdown } from '@/types/Countdown';
 import { loadHabitsFromSupabase } from '@/lib/supabase/queries/habit';
 import { Habit } from '@/types/Habit';
-import { getHabitDate, getWeekDatesForDate } from '@/utils/dateUtils';
+import { getHabitDate, getWeekDatesForDate, parseLocalDate } from '@/utils/dateUtils';
 import { isHabitActiveToday } from '@/utils/habitUtils';
 
 const ID_PREFIX = 'habit-reminder:';
 const NUDGE_PREFIX = 'daily-nudge:';
 const COUNTDOWN_PREFIX = 'countdown-reminder:';
+const ASSIGNMENT_PREFIX = 'assignment-reminder:';
 const ANDROID_CHANNEL_ID = 'habit-reminders';
 // how far ahead to schedule; the app re-syncs on every habit load
 const DAYS_AHEAD = 7;
@@ -279,6 +281,92 @@ function buildCountdownReminders(countdowns: CachedCountdown[]): PendingNotifica
     return reminders;
 }
 
+// ─── assignments ─────────────────────────────────────────────────────────────
+// two reminders per assignment until it's marked done: one about 2 days out and one
+// on the day. with a due time they go off 2 days + 1 hour and 4 hours before it.
+// without one the due day counts from midnight, so 11pm three nights before and noon on the day
+
+const ASSIGNMENT_REMINDERS_KEY = '@assignment_reminders';
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// on unless it's been turned off in settings
+export async function getAssignmentRemindersEnabled(): Promise<boolean> {
+    try {
+        return (await AsyncStorage.getItem(ASSIGNMENT_REMINDERS_KEY)) !== 'off';
+    } catch {
+        return true;
+    }
+}
+
+export async function saveAssignmentRemindersEnabled(enabled: boolean): Promise<void> {
+    await AsyncStorage.setItem(ASSIGNMENT_REMINDERS_KEY, enabled ? 'on' : 'off');
+}
+
+// just the parts of an assignment the scheduler needs, saved on the device
+type CachedAssignment = Pick<Assignment, 'id' | 'name' | 'progress' | 'due_date' | 'due_time'>;
+
+async function getCachedAssignments(): Promise<CachedAssignment[]> {
+    try {
+        const stored = await AsyncStorage.getItem(STORAGE_KEYS.ASSIGNMENTS_CACHE);
+        return stored ? JSON.parse(stored) : [];
+    } catch {
+        return [];
+    }
+}
+
+// "8:00 PM" -> { hour: 20, minute: 0 }, or null when there's no time
+function parseDueTime(time?: string | null): { hour: number; minute: number } | null {
+    const match = time?.match(/^(\d+):(\d+)\s*(AM|PM)$/i);
+    if (!match) return null;
+    const hour = (Number(match[1]) % 12) + (match[3].toUpperCase() === 'PM' ? 12 : 0);
+    return { hour, minute: Number(match[2]) };
+}
+
+function buildAssignmentReminders(assignments: CachedAssignment[]): PendingNotification[] {
+    const now = new Date();
+    const reminders: PendingNotification[] = [];
+
+    for (const assignment of assignments) {
+        if (!assignment.id || !assignment.due_date || assignment.progress === 'Done') continue;
+
+        const due = parseLocalDate(assignment.due_date);
+        const [year, month, day] = [due.getFullYear(), due.getMonth(), due.getDate()];
+        const time = parseDueTime(assignment.due_time);
+        const at = time ? ` at ${assignment.due_time}` : '';
+
+        // built from the calendar parts (not by subtracting milliseconds) so a
+        // daylight saving switch in between doesn't move them by an hour
+        const early = time
+            ? new Date(year, month, day - 2, time.hour - 1, time.minute)
+            : new Date(year, month, day - 2, -1);
+        const dayOf = time
+            ? new Date(year, month, day, time.hour - 4, time.minute)
+            : new Date(year, month, day, 12);
+
+        // something due at 2am gets its "day of" reminder the night before
+        const dayOfLabel = dayOf.getDate() === day ? 'today' : 'tomorrow';
+
+        const pending = [
+            { key: 'early', fireDate: early, body: `Due ${WEEKDAYS[due.getDay()]}${at}` },
+            { key: 'day', fireDate: dayOf, body: `Due ${dayOfLabel}${at}` },
+        ];
+
+        for (const { key, fireDate, body } of pending) {
+            if (fireDate <= now) continue;
+            reminders.push({
+                id: `${ASSIGNMENT_PREFIX}${assignment.id}:${key}`,
+                fireDate,
+                title: assignment.name,
+                body,
+                data: { assignmentId: assignment.id },
+            });
+        }
+    }
+
+    return reminders;
+}
+
 async function doSync(habits: Habit[], resetHour: number, resetMinute: number) {
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();
     await Promise.all(
@@ -286,15 +374,21 @@ async function doSync(habits: Habit[], resetHour: number, resetMinute: number) {
             .filter(n =>
                 n.identifier.startsWith(ID_PREFIX) ||
                 n.identifier.startsWith(NUDGE_PREFIX) ||
-                n.identifier.startsWith(COUNTDOWN_PREFIX)
+                n.identifier.startsWith(COUNTDOWN_PREFIX) ||
+                n.identifier.startsWith(ASSIGNMENT_PREFIX)
             )
             .map(n => Notifications.cancelScheduledNotificationAsync(n.identifier))
     );
+
+    const assignmentReminders = (await getAssignmentRemindersEnabled())
+        ? buildAssignmentReminders(await getCachedAssignments())
+        : [];
 
     const pending = [
         ...buildReminders(habits, resetHour, resetMinute),
         ...buildDailyNudges(habits, resetHour, resetMinute, await getNudgePrefs()),
         ...buildCountdownReminders(await getCachedCountdowns()),
+        ...assignmentReminders,
     ]
         .sort((a, b) => a.fireDate.getTime() - b.fireDate.getTime())
         .slice(0, MAX_SCHEDULED);
@@ -353,7 +447,25 @@ export async function syncCountdownReminders(countdowns: Countdown[], userId: st
     );
     await AsyncStorage.setItem(STORAGE_KEYS.COUNTDOWNS_CACHE, JSON.stringify(cached));
     if (!isSupported) return;
+    await resyncWithLastHabits(userId);
+}
 
+// called whenever the assignment list loads. skips the reschedule when nothing the
+// reminders use has changed, since the list reloads every time the page is opened
+export async function syncAssignmentReminders(assignments: Assignment[], userId: string): Promise<void> {
+    const cached: CachedAssignment[] = assignments.map(({ id, name, progress, due_date, due_time }) =>
+        ({ id, name, progress, due_date, due_time })
+    );
+    const next = JSON.stringify(cached);
+    if (next === await AsyncStorage.getItem(STORAGE_KEYS.ASSIGNMENTS_CACHE)) return;
+
+    await AsyncStorage.setItem(STORAGE_KEYS.ASSIGNMENTS_CACHE, next);
+    if (!isSupported) return;
+    await resyncWithLastHabits(userId);
+}
+
+// reschedules everything with the habit list we last synced, or fetches it if there isn't one yet
+export async function resyncWithLastHabits(userId: string): Promise<void> {
     if (lastHabitSync) {
         await syncHabitReminders(lastHabitSync.habits, lastHabitSync.resetHour, lastHabitSync.resetMinute);
     } else {
@@ -361,13 +473,14 @@ export async function syncCountdownReminders(countdowns: Countdown[], userId: st
     }
 }
 
-// on sign out: cancels every reminder this app scheduled and forgets the habits and
-// countdowns they were built from, so the next person to sign in doesn't get them.
+// on sign out: cancels every reminder this app scheduled and forgets the habits,
+// countdowns and assignments they were built from, so the next person to sign in doesn't get them.
 // waits for any sync already running, so it can't reschedule them right after
 export async function clearAllReminders(): Promise<void> {
     lastHabitSync = null;
     await syncQueue;
     await AsyncStorage.removeItem(STORAGE_KEYS.COUNTDOWNS_CACHE);
+    await AsyncStorage.removeItem(STORAGE_KEYS.ASSIGNMENTS_CACHE);
     if (!isSupported) return;
     await Notifications.cancelAllScheduledNotificationsAsync();
 }

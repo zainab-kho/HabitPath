@@ -2,6 +2,7 @@
 // The daily nudges: a morning start, a midday progress check and an evening
 // tick-off. Each can be turned off or moved to a different time. These are
 // device-local (AsyncStorage), separate from the per-habit reminders set on a habit.
+// Below them, one switch for the assignment due-date reminders.
 import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -11,11 +12,13 @@ import {
     DEFAULT_NUDGE_PREFS,
     ensureNotificationPermission,
     formatReminderTime,
+    getAssignmentRemindersEnabled,
     getNudgePrefs,
     NUDGE_SLOTS,
     NudgePrefs,
     NudgeSlot,
     resyncRemindersForUser,
+    saveAssignmentRemindersEnabled,
     saveNudgePrefs,
 } from '@/lib/notifications';
 import { fontStyles, uiStyles } from '@/styles';
@@ -51,9 +54,11 @@ export default function NotificationSettings() {
     const [prefs, setPrefs] = useState<NudgePrefs>(DEFAULT_NUDGE_PREFS);
     // which row has its time wheel open — one at a time
     const [openSlot, setOpenSlot] = useState<NudgeSlot | null>(null);
+    const [assignmentsOn, setAssignmentsOn] = useState(true);
 
     useEffect(() => {
         getNudgePrefs().then(setPrefs);
+        getAssignmentRemindersEnabled().then(setAssignmentsOn);
     }, []);
 
     const persist = async (next: NudgePrefs) => {
@@ -77,6 +82,20 @@ export default function NotificationSettings() {
 
         if (!enabled && openSlot === slot) setOpenSlot(null);
         await persist({ ...prefs, [slot]: { ...prefs[slot], enabled } });
+    };
+
+    const toggleAssignments = async (enabled: boolean) => {
+        if (enabled && !(await ensureNotificationPermission())) {
+            Alert.alert(
+                'Notifications are off',
+                'Turn on notifications for HabitPath in your device settings to get these.'
+            );
+            return;
+        }
+
+        setAssignmentsOn(enabled);
+        await saveAssignmentRemindersEnabled(enabled);
+        if (user) await resyncRemindersForUser(user.id);
     };
 
     const setTime = (slot: NudgeSlot, time: string) => {
@@ -124,6 +143,14 @@ export default function NotificationSettings() {
                             </View>
                         );
                     })}
+
+                    <ToggleRow
+                        label="Assignment reminders"
+                        description="2 days before and on the day something is due"
+                        value={assignmentsOn}
+                        onValueChange={toggleAssignments}
+                        color={REWARD_COLORS.Accent}
+                    />
                 </ScrollView>
             </PageContainer>
         </AppLinearGradient>

@@ -8,6 +8,7 @@ import { GestureHandlerRootView, ScrollView as GHScrollView } from 'react-native
 
 import { ASSIGNMENT_TYPE_COLORS, BUTTON_COLORS, COLORS, PAGE, PROGRESS_PICKER_COLORS } from '@/colors';
 import { ASSIGNMENT_PROGRESS, ASSIGNMENT_TYPES } from '@/constants';
+import { ensureNotificationPermission, getAssignmentRemindersEnabled } from '@/lib/notifications';
 import { supabase } from '@/lib/supabase';
 import { fontStyles, uiStyles } from '@/styles';
 import { Course } from '@/types/Course';
@@ -190,6 +191,9 @@ export default function NewAssignment() {
                 Alert.alert('Error', 'Failed to save assignment. Please try again.');
             } else {
                 console.log('Assignment saved successfully:', data);
+                // the first assignment with a due date is when we ask to send reminders.
+                // only shows the prompt once; after that it returns right away
+                if (dueDate && await getAssignmentRemindersEnabled()) await ensureNotificationPermission();
                 router.back();
             }
 

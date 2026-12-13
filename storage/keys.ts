@@ -25,6 +25,9 @@ export const STORAGE_KEYS = {
   // countdowns with reminders — read by the notification scheduler on every habit sync
   COUNTDOWNS_CACHE: '@countdowns_cache',
 
+  // assignments with due dates — read by the notification scheduler the same way
+  ASSIGNMENTS_CACHE: '@assignments_cache',
+
   // which meal sections (breakfast, lunch...) show on the meal plan
   MEAL_PLAN_SECTIONS: '@meal_plan_sections',
 

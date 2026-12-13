@@ -74,7 +74,8 @@ export default function AssignmentTabs({
                 ))}
             </View>
 
-            {/* horizontal scrollview */}
+            {/* the tabs side by side, swiped sideways. no flex on purpose: the box stays as
+                tall as its cards, so opening a week plan can't squash it */}
             <ScrollView
                 ref={(ref) => {
                     localScrollRef.current = ref;
@@ -94,7 +95,6 @@ export default function AssignmentTabs({
                         onTabChange(newTab);
                     }
                 }}
-                style={styles.horizontalScroll}
             >
                 {tabs.map((tab, index) => (
                     <View key={index} style={{ width: TAB_WIDTH }}>
@@ -154,7 +154,4 @@ const styles = StyleSheet.create({
         textAlign: 'center',
     },
 
-    horizontalScroll: {
-        flex: 1,
-    },
 });

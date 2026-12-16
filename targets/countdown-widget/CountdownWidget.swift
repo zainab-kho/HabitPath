@@ -170,7 +170,10 @@ private struct ProgressBarView: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(.white)
-                Capsule()
+                // a plain rectangle so the filled part ends flat on the right, like the
+                // habits bar. the capsule clip below still rounds the left end (and the
+                // right end once it's full)
+                Rectangle()
                     .fill(isDone ? WidgetColors.progressDone : WidgetColors.progress)
                     .frame(width: geo.size.width * value)
                 Text("\(isDone ? 100 : Int(value * 100))%")

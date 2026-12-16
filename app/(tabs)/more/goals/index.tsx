@@ -7,16 +7,17 @@
 // Dragging here is PERMANENT (habits.display_order) — it sets the order every
 // day starts from, unlike dragging on the habits page, which only affects that day.
 import * as Haptics from 'expo-haptics';
-import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Image, LayoutAnimation, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Image, LayoutAnimation, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 // gesture-handler scroll + root view so scrolling works inside the filter modal
+import type { ViewInstance } from 'react-native';
 import { GestureHandlerRootView, ScrollView as GHScrollView } from 'react-native-gesture-handler';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import Sortable from 'react-native-sortables';
 
 import GoalRow from '@/components/habits/GoalRow';
 import HabitSectionHeader from '@/components/habits/HabitSectionHeader';
-import { COLORS, HABIT_COLORS, PAGE } from '@/colors';
+import { COLORS, HABIT_COLORS, OPACITY, PAGE } from '@/colors';
 import { emptyTimeBuckets, SYSTEM_ICONS, TIME_OPTIONS, TimeOfDay } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { savePermanentOrder, savePermanentTimeOfDay } from '@/hooks/useDailyHabitOverrides';
@@ -130,6 +131,22 @@ export default function AllGoalsPage() {
 
     const [filterOpen, setFilterOpen] = useState(false);
     const [sortOpen, setSortOpen] = useState(false);
+    // the sort menu drops down from the sort button, like the "more" menu on the
+    // assignments page. measured when it opens so it sits right under the button
+    const sortButtonRef = useRef<ViewInstance>(null);
+    const [sortAnchor, setSortAnchor] = useState<{ top: number; left?: number; right?: number } | null>(null);
+    const { width: screenWidth } = useWindowDimensions();
+
+    const openSort = () => {
+        sortButtonRef.current?.measureInWindow((x: number, y: number, width: number, height: number) => {
+            const top = y + height + 8;
+            // line it up with whichever edge of the button keeps it on screen
+            setSortAnchor(x + width / 2 < screenWidth / 2
+                ? { top, left: x }
+                : { top, right: screenWidth - (x + width) });
+            setSortOpen(true);
+        });
+    };
     // inline search — expands from the search button, same as the journal
     const [searchOpen, setSearchOpen] = useState(false);
     const [search, setSearch] = useState('');
@@ -403,7 +420,7 @@ export default function AllGoalsPage() {
                     ) : (
                         <>
                             {/* sort */}
-                            <Pressable onPress={() => setSortOpen(true)}>
+                            <Pressable ref={sortButtonRef} onPress={openSort}>
                                 <ShadowBox
                                     contentBorderRadius={20}
                                     shadowBorderRadius={20}
@@ -556,50 +573,38 @@ export default function AllGoalsPage() {
                     </>
                 )}
 
-                {/* sort sheet */}
+                {/* sort menu: drops down under the sort button. the current sort is black, the rest are faded */}
                 <Modal
                     visible={sortOpen}
                     transparent
                     animationType="none"
                     onRequestClose={() => setSortOpen(false)}
                 >
-                    <View style={styles.filterOverlay}>
-                        <Pressable style={StyleSheet.absoluteFill} onPress={() => setSortOpen(false)} />
-                        <View style={styles.filterCard}>
-                            <View style={{ marginTop: 20 }}>
-                                <Text style={[fontStyles.h2, { textAlign: 'center', marginBottom: 16 }]}>
-                                    Sort Goals
-                                </Text>
-                            </View>
-
-                            <View style={{ paddingHorizontal: 20, paddingBottom: 20, gap: 8 }}>
-                                {SORTS.map(option => {
-                                    const selected = sort === option;
-                                    return (
-                                        <Pressable
-                                            key={option}
-                                            onPress={() => {
-                                                setSort(option);
-                                                setSortOpen(false);
-                                            }}
-                                        >
-                                            <ShadowBox
-                                                contentBackgroundColor={selected ? COLORS.Accent : '#fff'}
-                                                contentBorderColor={selected ? '#000' : COLORS.Accent}
-                                                shadowBorderColor={selected ? '#000' : COLORS.Accent}
-                                                shadowColor={selected ? '#000' : COLORS.Accent}
-                                                shadowBorderRadius={12}
-                                            >
-                                                <View style={{ paddingVertical: 9, paddingHorizontal: 12 }}>
-                                                    <Text style={[fontStyles.bodySmall, { textAlign: 'center' }]}>{option}</Text>
-                                                </View>
-                                            </ShadowBox>
-                                        </Pressable>
-                                    );
-                                })}
-                            </View>
-                        </View>
-                    </View>
+                    {/* tap anywhere outside the menu to close */}
+                    <Pressable style={StyleSheet.absoluteFill} onPress={() => setSortOpen(false)}>
+                        <Pressable
+                            style={[styles.sortMenu, sortAnchor ?? undefined]}
+                            onPress={event => event.stopPropagation()}
+                        >
+                            {SORTS.map((option, i) => {
+                                const selected = sort === option;
+                                const isLast = i === SORTS.length - 1;
+                                return (
+                                    <Pressable
+                                        key={option}
+                                        onPress={() => {
+                                            setSort(option);
+                                            setSortOpen(false);
+                                        }}
+                                    >
+                                        <View style={[styles.sortItem, !isLast && styles.sortItemDivider]}>
+                                            <Text style={[fontStyles.body, !selected && { opacity: OPACITY.Faded }]}>{option}</Text>
+                                        </View>
+                                    </Pressable>
+                                );
+                            })}
+                        </Pressable>
+                    </Pressable>
                 </Modal>
 
                 {/* filter sheet — same shape as the journal's */}
@@ -778,6 +783,28 @@ const styles = StyleSheet.create({
         flex: 1,
         color: '#333',
         padding: 0,
+    },
+    // same menu as the "more" button on the assignments page (FloatingActions)
+    sortMenu: {
+        position: 'absolute',
+        minWidth: 180,
+        gap: 12,
+        padding: 15,
+        backgroundColor: '#fff',
+        borderWidth: 1,
+        borderRadius: 20,
+        borderColor: '#000',
+        shadowColor: '#000',
+        shadowOffset: { width: 1, height: 1 },
+        shadowOpacity: 1,
+        shadowRadius: 0,
+    },
+    // same padding and font as the assignments menu items
+    sortItem: {
+        padding: 5,
+    },
+    sortItemDivider: {
+        borderBottomWidth: 1,
     },
     filterOverlay: {
         flex: 1,

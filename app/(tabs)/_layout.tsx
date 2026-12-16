@@ -3,15 +3,8 @@ import 'react-native-gesture-handler';
 import { useGradientForTime } from '@/utils/gradients';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Stack } from 'expo-router';
-import * as Updates from 'expo-updates';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-
-console.log('updates enabled?', Updates.isEnabled);
-console.log('updateId', Updates.updateId);
-console.log('runtimeVersion', Updates.runtimeVersion);
-console.log('channel', Updates.channel);
-console.log('createdAt', Updates.createdAt);
 
 export default function TabsLayout() {
   const gradient = useGradientForTime();

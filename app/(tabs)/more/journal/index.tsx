@@ -240,9 +240,7 @@ export default function JournalPage() {
 
       // background: encrypt any entries still stored as plaintext (idempotent —
       // skips already-encrypted ones). Doesn't block or change what's on screen.
-      migrateJournalEntries(user.id)
-        .then(n => { if (n > 0) console.log(`[journal] encrypted ${n} existing entr${n === 1 ? 'y' : 'ies'}`); })
-        .catch(() => {});
+      migrateJournalEntries(user.id).catch(() => {});
     } catch (err) {
       console.error('loadEntries failed:', err);
     } finally {

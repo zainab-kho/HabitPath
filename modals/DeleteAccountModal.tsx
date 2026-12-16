@@ -69,7 +69,6 @@ export default function DeleteAccountModal({ visible, onClose }: Props) {
 
     const { error: signInError } = await supabase.auth.signInWithPassword({ email: user.email, password });
     if (signInError) {
-      console.log('[delete account] password check failed:', signInError.status, signInError.code, signInError.message);
       setError(errorMessageFor(signInError));
       setDeleting(false);
       return;

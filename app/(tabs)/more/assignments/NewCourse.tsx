@@ -75,7 +75,7 @@ export default function NewCourse() {
                 ? `${endHour}:${endMinute} ${endMeridem}`
                 : null;
 
-            const { data, error } = await supabase
+            const { error } = await supabase
                 .from('courses')
                 .insert([
                     {
@@ -97,7 +97,6 @@ export default function NewCourse() {
                 console.error('Supabase error:', error);
                 Alert.alert('Error', 'Failed to save course. Please try again.');
             } else {
-                console.log('Course saved successfully:', data);
                 router.back();
             }
 

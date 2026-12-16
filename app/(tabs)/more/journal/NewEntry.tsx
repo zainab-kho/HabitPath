@@ -133,7 +133,6 @@ export default function JournalPage() {
 
     const handleSave = async () => {
         if (!selectedMood && !location && !entry && !song && !book && !show) {
-            console.log('Nothing to save!');
             return;
         }
 
@@ -176,8 +175,6 @@ export default function JournalPage() {
             allEntries.push(cacheEntry);
             await setCache(user.id, allEntries);
 
-            console.log('**LOG: Entry saved to AsyncStorage (cache)');
-
             // encrypt the sensitive fields before they leave the device (no-op if
             // the user hasn't turned on encryption — then they save as plaintext)
             const key = await getJournalKey(user.id);
@@ -212,7 +209,6 @@ export default function JournalPage() {
             } else {
                 // reached the cloud — clear the pending flag so it isn't re-synced
                 await markJournalEntrySynced(id, user.id);
-                console.log('**LOG: Saved to Supabase (cloud)');
             }
 
             router.back();

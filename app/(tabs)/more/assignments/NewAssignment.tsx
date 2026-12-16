@@ -172,7 +172,7 @@ export default function NewAssignment() {
                 due_time: dueTimeString,
             };
 
-            const { data, error } = isEditMode
+            const { error } = isEditMode
                 ? await supabase
                     .from('assignments')
                     .update({ ...row, updated_at: new Date().toISOString() })
@@ -190,7 +190,6 @@ export default function NewAssignment() {
                 console.error('Supabase error:', error);
                 Alert.alert('Error', 'Failed to save assignment. Please try again.');
             } else {
-                console.log('Assignment saved successfully:', data);
                 // the first assignment with a due date is when we ask to send reminders.
                 // only shows the prompt once; after that it returns right away
                 if (dueDate && await getAssignmentRemindersEnabled()) await ensureNotificationPermission();

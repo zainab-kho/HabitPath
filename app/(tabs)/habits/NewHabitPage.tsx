@@ -447,7 +447,6 @@ export default function NewHabitPage() {
                 console.error('❌ Error saving habit:', error);
                 Alert.alert('Error', 'Failed to save habit. Please try again.');
             } else {
-                console.log('✅ Habit saved successfully!');
                 router.back();
             }
 

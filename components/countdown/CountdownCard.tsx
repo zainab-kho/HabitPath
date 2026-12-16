@@ -127,7 +127,7 @@ function CountdownCardBase({ countdown, now, onPress, onArchive, onRestore }: Co
 
           {parts.isDone ? (
             !countdown.archivedAt && onArchive && (
-              <View style={styles.section}>
+              <View style={[styles.section, styles.buttonSection]}>
                 <CardButton label="Archive" onPress={onArchive} />
               </View>
             )
@@ -143,7 +143,7 @@ function CountdownCardBase({ countdown, now, onPress, onArchive, onRestore }: Co
 
           {/* a past countdown can always go back to the main list, even if its date was moved */}
           {!!countdown.archivedAt && onRestore && (
-            <View style={styles.section}>
+            <View style={[styles.section, styles.buttonSection]}>
               <CardButton label="Restore" onPress={onRestore} />
             </View>
           )}
@@ -182,6 +182,10 @@ const styles = StyleSheet.create({
   section: {
     alignItems: 'flex-start',
     marginTop: 14,
+  },
+  // the archive / restore button sits in the middle of the card
+  buttonSection: {
+    alignItems: 'center',
   },
   bigRow: {
     flexDirection: 'row',

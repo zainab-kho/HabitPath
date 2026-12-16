@@ -205,8 +205,8 @@ export default function HabitItem({
         <ShadowBox
           style={styles.container}
           contentBackgroundColor="#bdbbbb"
-          contentBorderColor="#000"
-          contentBorderWidth={1}
+          // no outline, so a skipped habit reads as set aside rather than a card to act on
+          contentBorderWidth={0}
           shadowBorderRadius={15}
           shadowOffset={{ x: 0, y: 0 }}
           shadowBorderWidth={0}

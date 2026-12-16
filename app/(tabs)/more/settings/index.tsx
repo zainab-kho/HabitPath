@@ -48,6 +48,22 @@ export default function SettingsPage() {
     // points exchange rate (points per $1) — editable via the same modal rewards uses
     const [showExchangeModal, setShowExchangeModal] = useState(false);
     const [exchangeRate, setExchangeRate] = useState<number | null>(null);
+    const [signingOut, setSigningOut] = useState(false);
+
+    // greys the button out while signing out, so it can't be tapped twice.
+    // on success this page goes away; if it fails the button comes back
+    const handleSignOut = async () => {
+        if (signingOut) return;
+        setSigningOut(true);
+        try {
+            await signOut();
+        } catch (error) {
+            console.error('Error signing out:', error);
+            Alert.alert('Error', "Couldn't sign out. Please try again.");
+        } finally {
+            setSigningOut(false);
+        }
+    };
 
     const openExchangeModal = async () => {
         const rate = await getExchangeRate();
@@ -517,19 +533,20 @@ export default function SettingsPage() {
                     </ShadowBox>
 
                     <ShadowBox
-                        contentBackgroundColor={COLORS.Primary}
+                        contentBackgroundColor={signingOut ? BUTTON_COLORS.Disabled : COLORS.Primary}
                         contentBorderRadius={20}
                         shadowBorderRadius={20}
                         style={{marginTop: 50}}
                     >
                         <Pressable
-                            onPress={signOut}
+                            onPress={handleSignOut}
+                            disabled={signingOut}
                             style={{
                                 alignItems: 'center',
                                 paddingVertical: 5,
                                 paddingHorizontal: 15
                             }}>
-                            <Text style={fontStyles.body}>Sign Out</Text>
+                            <Text style={fontStyles.body}>{signingOut ? 'Signing out...' : 'Sign Out'}</Text>
                         </Pressable>
                     </ShadowBox>
                 </ScrollView>

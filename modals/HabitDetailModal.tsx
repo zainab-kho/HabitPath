@@ -71,6 +71,9 @@ function getNextAssignedDate(habit: HabitWithStatus, resetHour: number, resetMin
     const fmt = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric' });
     const todayStr = getHabitDate(new Date(), resetHour, resetMin);
 
+    // inbox habits haven't been given a start date yet
+    if (!habit.startDate) return 'Not scheduled';
+
     // one-time habits are only due on their start date
     if (!habit.frequency || habit.frequency === 'None') {
         if (habit.completionHistory?.length) return 'Completed';
@@ -249,8 +252,10 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
     const isThisWeek = weekStart === getWeekDatesForDate(todayStr)[0];
     const weekName = isThisWeek ? 'this week' : 'that week';
 
+    // inbox habits (no start date yet) have no day to move from
     const moveKind =
-        habit.frequency === 'Weekly' ? 'weekly'
+        !habit.startDate ? null
+            : habit.frequency === 'Weekly' ? 'weekly'
             : (!habit.frequency || habit.frequency === 'None') && !habit.keepUntil && habit.startDate ? 'once'
                 : habit.frequency === 'Custom' && habit.customType === 'daily' && habit.startDate ? 'interval'
                     : null;
@@ -268,6 +273,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
     // every N days: is this date on the repeat grid
     const interval = habit.customInterval && habit.customInterval > 0 ? habit.customInterval : 1;
     const isOnGrid = (dateStr: string) => {
+        if (!habit.startDate) return false;
         const diff = daysBetween(parseLocalDate(habit.startDate), parseLocalDate(dateStr));
         return diff >= 0 && diff % interval === 0;
     };

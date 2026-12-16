@@ -2,6 +2,7 @@ import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE } from '@/colors';
 import { TIME_OPTIONS } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import HabitItem from '@/components/habits/HabitItem';
+import HabitDetailModal from '@/modals/HabitDetailModal';
 import { HabitWithStatus, useHabits } from '@/hooks/useHabits';
 import { supabase } from '@/lib/supabase';
 import { fontStyles } from '@/styles';
@@ -14,8 +15,9 @@ import { STORAGE_KEYS } from '@/storage/keys';
 import { formatDisplayDateString, formatLocalDate, getHabitDate, parseLocalDate } from '@/utils/dateUtils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useGradientForTime } from '@/utils/gradients';
+import { useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -24,7 +26,7 @@ export default function InboxPage() {
   const gradient = useGradientForTime();
   // stable date object — a fresh `new Date()` each render makes useHabits loop
   const [today] = useState(() => new Date());
-  const { allHabits, loading, resetTime, unsnoozeToToday, loadHabits } = useHabits(today);
+  const { allHabits, loading, resetTime, unsnoozeToToday, loadHabits, deleteHabit, archiveHabit } = useHabits(today);
 
   // don't render the "empty" states until the first load has actually finished,
   // otherwise the empty text flashes before habits arrive
@@ -33,6 +35,19 @@ export default function InboxPage() {
     if (!loading) setLoadedOnce(true);
   }, [loading]);
   const showLoading = loading || !loadedOnce;
+
+  // coming back from editing a habit: reload so the list shows the changes.
+  // skips the first focus, since useHabits already loads on open
+  const focusedOnce = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (focusedOnce.current) loadHabits();
+      focusedOnce.current = true;
+    }, [loadHabits])
+  );
+
+  // the detail popup (edit, delete, archive, duplicate), opened by tapping a habit
+  const [detailHabit, setDetailHabit] = useState<HabitWithStatus | null>(null);
 
   const todayStr = getHabitDate(today, resetTime.hour, resetTime.minute);
 
@@ -108,7 +123,8 @@ export default function InboxPage() {
         currentDate={today}
         resetTime={resetTime}
         onToggle={() => {}}
-        onPress={onAction}
+        // the habit opens its details; only the button on the right schedules or moves it
+        onPress={() => setDetailHabit(withStatus(habit))}
         statusBadge={statusBadge}
         rightAction={
           <Pressable onPress={onAction}>
@@ -172,6 +188,17 @@ export default function InboxPage() {
 
           </ScrollView>
         )}
+
+        <HabitDetailModal
+          visible={!!detailHabit}
+          habit={detailHabit}
+          resetHour={resetTime.hour}
+          resetMin={resetTime.minute}
+          onClose={() => setDetailHabit(null)}
+          onUpdate={loadHabits}
+          onDelete={deleteHabit}
+          onArchive={archiveHabit}
+        />
 
         {/* schedule modal — pick a date + time of day for an inbox habit */}
         <Modal

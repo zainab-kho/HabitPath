@@ -6,7 +6,8 @@ import ShadowBox from '@/ui/ShadowBox';
 
 interface Props {
   visible: boolean;
-  onComplete: (rate: number) => void;
+  // can be async: the save button shows "Saving..." until it finishes
+  onComplete: (rate: number) => void | Promise<void>;
   // when set, the modal opens pre-filled with the current rate
   initialRate?: number;
   // when provided, shows a Cancel button (omit for the mandatory first-run prompt)
@@ -15,15 +16,25 @@ interface Props {
 
 export default function ExchangeRateModal({ visible, onComplete, initialRate, onCancel }: Props) {
   const [rate, setRate] = useState(String(initialRate ?? 15));
+  const [saving, setSaving] = useState(false);
 
   // re-seed when reopened (e.g. from settings) with the freshest saved rate
   React.useEffect(() => {
-    if (visible) setRate(String(initialRate ?? 15));
+    if (!visible) return;
+    setRate(String(initialRate ?? 15));
+    setSaving(false);
   }, [visible, initialRate]);
 
-  const handleContinue = () => {
+  // greyed out with "Saving..." while the rate saves, so it can't be tapped twice
+  const handleContinue = async () => {
+    if (saving) return;
     const numRate = parseInt(rate) || initialRate || 15;
-    onComplete(Math.min(Math.max(numRate, 1), 50));
+    setSaving(true);
+    try {
+      await onComplete(Math.min(Math.max(numRate, 1), 50));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -58,7 +69,7 @@ export default function ExchangeRateModal({ visible, onComplete, initialRate, on
 
           <View style={{ flexDirection: 'row', borderTopWidth: 1, padding: 10, gap: 10 }}>
             {onCancel && (
-              <Pressable onPress={onCancel} style={{ flex: 1 }}>
+              <Pressable onPress={onCancel} disabled={saving} style={{ flex: 1 }}>
                 <ShadowBox contentBackgroundColor={BUTTON_COLORS.Quiet} shadowBorderRadius={15}>
                   <View style={{ paddingVertical: 6 }}>
                     <Text style={[fontStyles.body, { textAlign: 'center' }]}>Cancel</Text>
@@ -66,10 +77,10 @@ export default function ExchangeRateModal({ visible, onComplete, initialRate, on
                 </ShadowBox>
               </Pressable>
             )}
-            <Pressable onPress={handleContinue} style={{ flex: 1 }}>
-              <ShadowBox contentBackgroundColor={BUTTON_COLORS.Save} shadowBorderRadius={15}>
+            <Pressable onPress={handleContinue} disabled={saving} style={{ flex: 1 }}>
+              <ShadowBox contentBackgroundColor={saving ? BUTTON_COLORS.Disabled : BUTTON_COLORS.Save} shadowBorderRadius={15}>
                 <View style={{ paddingVertical: 6 }}>
-                  <Text style={[fontStyles.body, { textAlign: 'center' }]}>Save</Text>
+                  <Text style={[fontStyles.body, { textAlign: 'center' }]}>{saving ? 'Saving...' : 'Save'}</Text>
                 </View>
               </ShadowBox>
             </Pressable>

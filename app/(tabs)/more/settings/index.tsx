@@ -157,24 +157,30 @@ export default function SettingsPage() {
                     end_of_day_minute: minute,
                     end_of_day_meridiem: meridiem,
                     updated_at: new Date().toISOString(),
-                })
+                // one settings row per person, same as the week start day save above
+                }, { onConflict: 'user_id' })
                 .select();
 
             if (error) {
                 console.error('Error saving settings to Supabase:', error);
+                Alert.alert('Error', "Couldn't save your end of day time. Please try again.");
             } else {
                 const hour24 =
                     meridiem === 'AM'
                         ? hour === '12' ? 0 : Number(hour)
                         : hour === '12' ? 12 : Number(hour) + 12;
 
+                // the same key getResetTime reads first. it used to be written to an old
+                // key, so the app kept reading the previous time and the change never stuck
                 await AsyncStorage.setItem(
-                    'resetTime',
+                    STORAGE_KEYS.RESET_TIME,
                     JSON.stringify({
                         hour: hour24,
                         minute: Number(minute),
                     })
                 );
+                // the habits page reloads with the new day boundary (and reschedules reminders)
+                await AsyncStorage.setItem(STORAGE_KEYS.HABITS_DIRTY, '1');
             }
         } catch (err) {
             console.error('Unexpected error saving settings:', err);

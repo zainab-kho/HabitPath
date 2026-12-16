@@ -36,7 +36,8 @@ export default function EmptyStateView({
 }: EmptyStateViewProps) {
   return (
     <View style={[{ flex: 1, justifyContent: 'center', alignItems: 'center' }, containerStyle]}>
-      <View style={{ backgroundColor: '#fff', borderWidth: 1, borderRadius: 20,}}>
+      {/* full page width, so it's the same size on every page however short the text is */}
+      <View style={{ alignSelf: 'stretch', backgroundColor: '#fff', borderWidth: 1, borderRadius: 20 }}>
         <View style={{ alignItems: 'center', gap: 20, paddingHorizontal: 20, paddingVertical: 30 }}>
           <Image source={icon} style={{ width: ICON_SIZE, height: ICON_SIZE, tintColor: iconTintColor }} />
 

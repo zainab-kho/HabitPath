@@ -194,6 +194,9 @@ export default function NotesPage() {
         />
     );
 
+    // no notes written yet
+    const isEmpty = activeNotes.length === 0;
+
     if (loading) {
         return (
             // keep the same wrapper shape as the loaded branch (GestureHandlerRootView
@@ -218,152 +221,155 @@ export default function NotesPage() {
                 <PageContainer showBottomNav={!fromDrawer}>
                     <PageHeader title="Notes" showBackButton={fromDrawer} />
 
-                    {/* sort / folder / search row */}
-                    <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10, paddingHorizontal: 3, marginBottom: 10 }}>
-                        {searchOpen ? (
-                            <View style={styles.searchBar}>
-                                <Image source={SYSTEM_ICONS.search} style={{ width: 15, height: 15, opacity: 0.5 }} />
-                                <TextInput
-                                    style={styles.searchInput}
-                                    value={searchQuery}
-                                    onChangeText={setSearchQuery}
-                                    placeholder="Search notes..."
-                                    placeholderTextColor={COLORS.Placeholder}
-                                    autoFocus
-                                    autoCorrect={false}
-                                    cursorColor={PAGE.notes.primary[0]}
-                                    selectionColor={PAGE.notes.primary[0]}
-                                />
-                                <Pressable onPress={toggleSearch} hitSlop={8}>
-                                    <Text style={{ fontSize: 15, color: '#888' }}>✕</Text>
-                                </Pressable>
-                            </View>
-                        ) : (
-                            <>
-                                {/* sort toggle — sticks across sessions */}
-                                <Pressable onPress={toggleSort}>
-                                    <ShadowBox
-                                        contentBackgroundColor="#fff"
-                                        contentBorderRadius={20}
-                                        shadowBorderRadius={20}
-                                        shadowOffset={{ x: 1, y: 1 }}
-                                    >
-                                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 32, paddingHorizontal: 12 }}>
-                                            <Text style={[fontStyles.bold, { fontSize: 13 }]}>
-                                                {sortOrder === 'latest' ? 'Latest' : 'Earliest'}
-                                            </Text>
-                                            <Image
-                                                source={SYSTEM_ICONS.sort}
-                                                style={{
-                                                    width: 12,
-                                                    height: 12,
-                                                    transform: [{ rotate: sortOrder === 'latest' ? '0deg' : '180deg' }],
-                                                }}
-                                            />
-                                        </View>
-                                    </ShadowBox>
-                                </Pressable>
-
-                                {/* folders */}
-                                <Pressable onPress={() => { setAssigningNoteId(null); setFolderModalOpen(true); }}>
-                                    <ShadowBox
-                                        contentBorderRadius={30}
-                                        shadowBorderRadius={30}
-                                        shadowOffset={{ x: 1, y: 1 }}
-                                    >
-                                        <View style={{ width: 32, height: 32, justifyContent: 'center', alignItems: 'center' }}>
-                                            <Image source={SYSTEM_ICONS.folder} style={{ width: 16, height: 16 }} />
-                                        </View>
-                                    </ShadowBox>
-                                </Pressable>
-
-                                {/* search */}
-                                <Pressable onPress={toggleSearch}>
-                                    <ShadowBox
-                                        contentBorderRadius={30}
-                                        shadowBorderRadius={30}
-                                        shadowOffset={{ x: 1, y: 1 }}
-                                    >
-                                        <View style={{ width: 32, height: 32, justifyContent: 'center', alignItems: 'center' }}>
-                                            <Image source={SYSTEM_ICONS.search} style={{ width: 16, height: 16 }} />
-                                        </View>
-                                    </ShadowBox>
-                                </Pressable>
-                            </>
-                        )}
-                    </View>
-
-                    {/* folder filter chips — filter the list in place (no navigation) */}
-                    <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        keyboardShouldPersistTaps="handled"
-                        contentContainerStyle={{ gap: 8, paddingHorizontal: 3, paddingRight: 14 }}
-                        style={styles.chipRow}
-                    >
-                        {renderChip('all', 'All')}
-                        {renderChip('unfiled', 'Notes')}
-                        {folderChips.map(f => renderChip(f.id, f.name))}
-                    </ScrollView>
-
-                    <ScrollView
-                        contentContainerStyle={{ paddingHorizontal: 3, paddingBottom: 50 }}
-                        style={{ flex: 1 }}
-                        keyboardShouldPersistTaps="handled"
-                        keyboardDismissMode="on-drag"
-                        showsVerticalScrollIndicator={false}
-                    >
-                        {/* no matches */}
-                        {query.length > 0 && searched.length === 0 && (
-                            <Text style={styles.noMatches}>
-                                No notes match "{searchQuery.trim()}"
-                            </Text>
-                        )}
-
-                        {/* pinned */}
-                        {pinnedNotes.length > 0 && (
-                            <View style={{ marginBottom: 25 }}>
-                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-                                    <Image source={SYSTEM_ICONS.pin} style={{ width: 15, height: 15 }} />
-                                    <Text style={styles.sectionHeader}>Pinned</Text>
-                                </View>
-                                {pinnedNotes.map(renderNote)}
-                            </View>
-                        )}
-
-                        {/* month groups */}
-                        {Object.entries(notesByMonth).map(([month, monthNotes]) => (
-                            <View key={month} style={{ marginBottom: 25 }}>
-                                <Text style={styles.sectionHeader}>{month}</Text>
-                                <View style={{ marginTop: 10 }}>
-                                    {monthNotes.map(renderNote)}
-                                </View>
-                            </View>
-                        ))}
-
-                        {/* empty state — full prompt when there are no notes at all,
-                            otherwise a short note that this filter is empty */}
-                        {searched.length === 0 && !query && (
-                            activeNotes.length === 0 ? (
-                                <View style={{ marginTop: 40 }}>
-                                    <EmptyStateView
-                                        icon={SYSTEM_ICONS.lists}
-                                        title="No notes yet"
-                                        description="Jot down anything — ideas, lists, reminders!"
-                                        buttonText="New Note"
-                                        buttonAction={() => router.push('/(tabs)/more/notes/new' as any)}
-                                        buttonColor={PAGE.notes.primary[0]}
+                    {/* sort / folder / search row and folder chips. hidden until there's a note to sort, file or search */}
+                    {!isEmpty && (
+                        <>
+                        {/* sort / folder / search row */}
+                        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10, paddingHorizontal: 3, marginBottom: 10 }}>
+                            {searchOpen ? (
+                                <View style={styles.searchBar}>
+                                    <Image source={SYSTEM_ICONS.search} style={{ width: 15, height: 15, opacity: 0.5 }} />
+                                    <TextInput
+                                        style={styles.searchInput}
+                                        value={searchQuery}
+                                        onChangeText={setSearchQuery}
+                                        placeholder="Search notes..."
+                                        placeholderTextColor={COLORS.Placeholder}
+                                        autoFocus
+                                        autoCorrect={false}
+                                        cursorColor={PAGE.notes.primary[0]}
+                                        selectionColor={PAGE.notes.primary[0]}
                                     />
+                                    <Pressable onPress={toggleSearch} hitSlop={8}>
+                                        <Text style={{ fontSize: 15, color: '#888' }}>✕</Text>
+                                    </Pressable>
                                 </View>
                             ) : (
+                                <>
+                                    {/* sort toggle — sticks across sessions */}
+                                    <Pressable onPress={toggleSort}>
+                                        <ShadowBox
+                                            contentBackgroundColor="#fff"
+                                            contentBorderRadius={20}
+                                            shadowBorderRadius={20}
+                                            shadowOffset={{ x: 1, y: 1 }}
+                                        >
+                                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 32, paddingHorizontal: 12 }}>
+                                                <Text style={[fontStyles.bold, { fontSize: 13 }]}>
+                                                    {sortOrder === 'latest' ? 'Latest' : 'Earliest'}
+                                                </Text>
+                                                <Image
+                                                    source={SYSTEM_ICONS.sort}
+                                                    style={{
+                                                        width: 12,
+                                                        height: 12,
+                                                        transform: [{ rotate: sortOrder === 'latest' ? '0deg' : '180deg' }],
+                                                    }}
+                                                />
+                                            </View>
+                                        </ShadowBox>
+                                    </Pressable>
+
+                                    {/* folders */}
+                                    <Pressable onPress={() => { setAssigningNoteId(null); setFolderModalOpen(true); }}>
+                                        <ShadowBox
+                                            contentBorderRadius={30}
+                                            shadowBorderRadius={30}
+                                            shadowOffset={{ x: 1, y: 1 }}
+                                        >
+                                            <View style={{ width: 32, height: 32, justifyContent: 'center', alignItems: 'center' }}>
+                                                <Image source={SYSTEM_ICONS.folder} style={{ width: 16, height: 16 }} />
+                                            </View>
+                                        </ShadowBox>
+                                    </Pressable>
+
+                                    {/* search */}
+                                    <Pressable onPress={toggleSearch}>
+                                        <ShadowBox
+                                            contentBorderRadius={30}
+                                            shadowBorderRadius={30}
+                                            shadowOffset={{ x: 1, y: 1 }}
+                                        >
+                                            <View style={{ width: 32, height: 32, justifyContent: 'center', alignItems: 'center' }}>
+                                                <Image source={SYSTEM_ICONS.search} style={{ width: 16, height: 16 }} />
+                                            </View>
+                                        </ShadowBox>
+                                    </Pressable>
+                                </>
+                            )}
+                        </View>
+
+                        {/* folder filter chips — filter the list in place (no navigation) */}
+                        <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            keyboardShouldPersistTaps="handled"
+                            contentContainerStyle={{ gap: 8, paddingHorizontal: 3, paddingRight: 14 }}
+                            style={styles.chipRow}
+                        >
+                            {renderChip('all', 'All')}
+                            {renderChip('unfiled', 'Notes')}
+                            {folderChips.map(f => renderChip(f.id, f.name))}
+                        </ScrollView>
+                        </>
+                    )}
+
+                    {/* no notes at all: the card sits in the middle of the page, like the other empty pages */}
+                    {isEmpty ? (
+                        <EmptyStateView
+                            icon={SYSTEM_ICONS.lists}
+                            title="No notes yet"
+                            description="Jot down anything — ideas, lists, reminders!"
+                            buttonText="New Note"
+                            buttonAction={() => router.push('/(tabs)/more/notes/new' as any)}
+                            buttonColor={PAGE.notes.primary[0]}
+                        />
+                    ) : (
+                        <ScrollView
+                            contentContainerStyle={{ paddingHorizontal: 3, paddingBottom: 50 }}
+                            style={{ flex: 1 }}
+                            keyboardShouldPersistTaps="handled"
+                            keyboardDismissMode="on-drag"
+                            showsVerticalScrollIndicator={false}
+                        >
+                            {/* no matches */}
+                            {query.length > 0 && searched.length === 0 && (
+                                <Text style={styles.noMatches}>
+                                    No notes match "{searchQuery.trim()}"
+                                </Text>
+                            )}
+
+                            {/* pinned */}
+                            {pinnedNotes.length > 0 && (
+                                <View style={{ marginBottom: 25 }}>
+                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+                                        <Image source={SYSTEM_ICONS.pin} style={{ width: 15, height: 15 }} />
+                                        <Text style={styles.sectionHeader}>Pinned</Text>
+                                    </View>
+                                    {pinnedNotes.map(renderNote)}
+                                </View>
+                            )}
+
+                            {/* month groups */}
+                            {Object.entries(notesByMonth).map(([month, monthNotes]) => (
+                                <View key={month} style={{ marginBottom: 25 }}>
+                                    <Text style={styles.sectionHeader}>{month}</Text>
+                                    <View style={{ marginTop: 10 }}>
+                                        {monthNotes.map(renderNote)}
+                                    </View>
+                                </View>
+                            ))}
+
+                            {/* this folder (or "Notes") is empty */}
+                            {searched.length === 0 && !query && (
                                 <Text style={styles.noMatches}>
                                     {folderFilter === 'unfiled'
                                         ? 'No loose notes — they’re all in folders. Tap “All” to see everything.'
                                         : 'No notes in this folder yet.'}
                                 </Text>
-                            )
-                        )}
-                    </ScrollView>
+                            )}
+                        </ScrollView>
+                    )}
 
                     {/* floating new-note button — lands in the active folder if one is selected */}
                     <View style={{ position: 'absolute', bottom: fromDrawer ? 30 : 10, right: 0, zIndex: 5 }}>

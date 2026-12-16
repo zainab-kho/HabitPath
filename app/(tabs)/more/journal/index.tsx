@@ -424,6 +424,9 @@ export default function JournalPage() {
     );
   }
 
+  // nothing written yet (and done loading)
+  const isEmpty = !isLoading && allEntries.length === 0;
+
   // full-screen loader only on the very first load — on refocus refreshes the
   // list stays mounted so the scroll position is preserved
   if (isLoading && allEntries.length === 0) {
@@ -454,275 +457,276 @@ export default function JournalPage() {
           onRightPress={handleHeaderLockPress}
         />
 
-        {/* search / filter / sort row */}
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10, paddingHorizontal: 3, marginBottom: 10 }}>
-          {searchOpen ? (
-            <View style={styles.searchBar}>
-              <Image source={SYSTEM_ICONS.search} style={{ width: 15, height: 15, opacity: 0.5 }} />
-              <TextInput
-                style={[styles.searchInput, fontStyles.bodyLightSmall]}
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                placeholder="Search entries..."
-                placeholderTextColor={COLORS.Placeholder}
-                autoFocus
-                autoCorrect={false}
-                cursorColor={PAGE.journal.primary[1]}
-                selectionColor={PAGE.journal.primary[1]}
-              />
-              <Pressable onPress={toggleSearch} hitSlop={8}>
-                <Text style={{ fontSize: 15, color: '#888' }}>✕</Text>
-              </Pressable>
-            </View>
-          ) : (
-            <>
-              {/* sort toggle — sticks across sessions */}
-              <Pressable onPress={toggleSort}>
-                <ShadowBox
-                  contentBackgroundColor={PAGE.journal.foreground[0]}
-                  contentBorderRadius={20}
-                  shadowBorderRadius={20}
-                  shadowOffset={{ x: 1, y: 1 }}
-                >
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 32, paddingHorizontal: 12 }}>
-                    <Text style={[fontStyles.bold, { fontSize: 13 }]}>
-                      {sortOrder === 'latest' ? 'Latest' : 'Earliest'}
-                    </Text>
-                    <Image
-                      source={SYSTEM_ICONS.sort}
-                      style={{
-                        width: 12,
-                        height: 12,
-                        transform: [{ rotate: sortOrder === 'latest' ? '0deg' : '180deg' }],
-                      }}
-                    />
-                  </View>
-                </ShadowBox>
-              </Pressable>
-
-              {/* filter */}
-              <Pressable onPress={() => setFilterOpen(true)}>
-                <ShadowBox
-                  contentBackgroundColor={filtersActive ? PAGE.journal.primary[0] : PAGE.journal.foreground[0]}
-                  contentBorderRadius={30}
-                  shadowBorderRadius={30}
-                  shadowOffset={{ x: 1, y: 1 }}
-                >
-                  <View style={{ width: 32, height: 32, justifyContent: 'center', alignItems: 'center' }}>
-                    <Image source={SYSTEM_ICONS.list} style={{ width: 16, height: 16 }} />
-                  </View>
-                </ShadowBox>
-              </Pressable>
-
-              {/* starred only */}
-              <Pressable onPress={() => setStarredOnly(prev => !prev)}>
-                <ShadowBox
-                  contentBackgroundColor={starredOnly ? '#FFD581' : PAGE.journal.foreground[0]}
-                  contentBorderRadius={30}
-                  shadowBorderRadius={30}
-                  shadowOffset={{ x: 1, y: 1 }}
-                >
-                  <View style={{ width: 32, height: 32, justifyContent: 'center', alignItems: 'center' }}>
-                    <Image
-                      source={SYSTEM_ICONS.star}
-                      style={{ width: 16, height: 16, tintColor: starredOnly ? '#B8860B' : undefined }}
-                    />
-                  </View>
-                </ShadowBox>
-              </Pressable>
-
-              {/* search */}
-              <Pressable onPress={toggleSearch}>
-                <ShadowBox
-                  contentBorderRadius={30}
-                  shadowBorderRadius={30}
-                  shadowOffset={{ x: 1, y: 1 }}
-                >
-                  <View style={{ width: 32, height: 32, justifyContent: 'center', alignItems: 'center' }}>
-                    <Image source={SYSTEM_ICONS.search} style={{ width: 16, height: 16 }} />
-                  </View>
-                </ShadowBox>
-              </Pressable>
-            </>
-          )}
-        </View>
-
-        <ScrollView
-          ref={scrollRef}
-          contentContainerStyle={{ paddingHorizontal: 3, paddingBottom: 50 }}
-          style={{ flex: 1 }}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          onScroll={handleScroll}
-          scrollEventThrottle={100}
-        >
-          <View style={{ overflow: 'visible' }}>
-            {/* Mood preview — hidden while searching */}
-            {allEntries.length > 0 && !query && <MoodPreview entries={allEntries} />}
-
-            {/* no matches */}
-            {(query.length > 0 || filtersActive) && Object.keys(displayedByMonth).length === 0 && (
-              <Text style={{ fontFamily: 'label', fontSize: 13, opacity: 0.5, textAlign: 'center', marginTop: 30 }}>
-                {query.length > 0 ? `No entries match "${searchQuery.trim()}"` : 'No entries match the filters'}
-              </Text>
-            )}
-
-            {/* Monthly entries list */}
-            {Object.entries(limitedByMonth).map(([month, entries]) => (
-              <View
-                key={month}
-                style={{ marginBottom: 25 }}
-                onLayout={(e) => { monthPositions.current[month] = e.nativeEvent.layout.y; }}
-              >
-                <Text style={styles.monthHeader}>{month}</Text>
-
-                {entries.map(entry => {
-                  const date = new Date(entry.date);
-                  const formattedDate = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-                  const bgColor = entry.mood
-                    ? MOOD_COLORS[entry.mood as Mood]
-                    : '#fff';
-
-                  const isLong = !!entry.entry && entry.entry.length > 250;
-
-                  const canShowEntry = !entry.lock || isUnlocked;
-
-                  return (
-                    <ShadowBox
-                      key={entry.id}
-                      contentBackgroundColor={bgColor}
-                      shadowOffset={{x: 0, y: 5}}
-                      shadowBorderRadius={25}
-                      shadowColor={PAGE.journal.primary[0]}
-                      style={{ marginBottom: 15 }}
-                    >
-                      {/* whole card navigates to detail — locked entries go through the PIN first */}
-                      <Pressable
-                        style={styles.entryCard}
-                        onPress={() => {
-                          if (entry.lock && !isUnlocked) {
-                            router.push({
-                              pathname: '/(tabs)/more/journal/EnterPin',
-                              params: { entryId: entry.id },
-                            });
-                          } else if (entry.lock) {
-                            // globally unlocked — pass proof so the detail page allows it
-                            router.push({
-                              pathname: '/(tabs)/more/journal/[id]',
-                              params: { id: entry.id, unlocked: '1' },
-                            });
-                          } else {
-                            router.push(`/(tabs)/more/journal/${entry.id}`);
-                          }
+        {/* search / filter / sort row. hidden until there's something to search, filter or sort */}
+        {!isEmpty && (
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10, paddingHorizontal: 3, marginBottom: 10 }}>
+            {searchOpen ? (
+              <View style={styles.searchBar}>
+                <Image source={SYSTEM_ICONS.search} style={{ width: 15, height: 15, opacity: 0.5 }} />
+                <TextInput
+                  style={[styles.searchInput, fontStyles.bodyLightSmall]}
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  placeholder="Search entries..."
+                  placeholderTextColor={COLORS.Placeholder}
+                  autoFocus
+                  autoCorrect={false}
+                  cursorColor={PAGE.journal.primary[1]}
+                  selectionColor={PAGE.journal.primary[1]}
+                />
+                <Pressable onPress={toggleSearch} hitSlop={8}>
+                  <Text style={{ fontSize: 15, color: '#888' }}>✕</Text>
+                </Pressable>
+              </View>
+            ) : (
+              <>
+                {/* sort toggle — sticks across sessions */}
+                <Pressable onPress={toggleSort}>
+                  <ShadowBox
+                    contentBackgroundColor={PAGE.journal.foreground[0]}
+                    contentBorderRadius={20}
+                    shadowBorderRadius={20}
+                    shadowOffset={{ x: 1, y: 1 }}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 32, paddingHorizontal: 12 }}>
+                      <Text style={[fontStyles.bold, { fontSize: 13 }]}>
+                        {sortOrder === 'latest' ? 'Latest' : 'Earliest'}
+                      </Text>
+                      <Image
+                        source={SYSTEM_ICONS.sort}
+                        style={{
+                          width: 12,
+                          height: 12,
+                          transform: [{ rotate: sortOrder === 'latest' ? '0deg' : '180deg' }],
                         }}
+                      />
+                    </View>
+                  </ShadowBox>
+                </Pressable>
+
+                {/* filter */}
+                <Pressable onPress={() => setFilterOpen(true)}>
+                  <ShadowBox
+                    contentBackgroundColor={filtersActive ? PAGE.journal.primary[0] : PAGE.journal.foreground[0]}
+                    contentBorderRadius={30}
+                    shadowBorderRadius={30}
+                    shadowOffset={{ x: 1, y: 1 }}
+                  >
+                    <View style={{ width: 32, height: 32, justifyContent: 'center', alignItems: 'center' }}>
+                      <Image source={SYSTEM_ICONS.list} style={{ width: 16, height: 16 }} />
+                    </View>
+                  </ShadowBox>
+                </Pressable>
+
+                {/* starred only */}
+                <Pressable onPress={() => setStarredOnly(prev => !prev)}>
+                  <ShadowBox
+                    contentBackgroundColor={starredOnly ? '#FFD581' : PAGE.journal.foreground[0]}
+                    contentBorderRadius={30}
+                    shadowBorderRadius={30}
+                    shadowOffset={{ x: 1, y: 1 }}
+                  >
+                    <View style={{ width: 32, height: 32, justifyContent: 'center', alignItems: 'center' }}>
+                      <Image
+                        source={SYSTEM_ICONS.star}
+                        style={{ width: 16, height: 16, tintColor: starredOnly ? '#B8860B' : undefined }}
+                      />
+                    </View>
+                  </ShadowBox>
+                </Pressable>
+
+                {/* search */}
+                <Pressable onPress={toggleSearch}>
+                  <ShadowBox
+                    contentBorderRadius={30}
+                    shadowBorderRadius={30}
+                    shadowOffset={{ x: 1, y: 1 }}
+                  >
+                    <View style={{ width: 32, height: 32, justifyContent: 'center', alignItems: 'center' }}>
+                      <Image source={SYSTEM_ICONS.search} style={{ width: 16, height: 16 }} />
+                    </View>
+                  </ShadowBox>
+                </Pressable>
+              </>
+            )}
+          </View>
+        )}
+
+        {/* empty journal: the card sits in the middle of the page, like the other empty pages */}
+        {isEmpty ? (
+          <EmptyStateView
+            icon={SYSTEM_ICONS.journal}
+            title="No journal entries yet"
+            description="How was your day today?"
+            buttonText="New Entry"
+            buttonAction={() => router.push('/more/journal/NewEntry')}
+            buttonColor={PAGE.journal.primary[1]}
+          />
+        ) : (
+          <ScrollView
+            ref={scrollRef}
+            contentContainerStyle={{ paddingHorizontal: 3, paddingBottom: 50 }}
+            style={{ flex: 1 }}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            onScroll={handleScroll}
+            scrollEventThrottle={100}
+          >
+            <View style={{ overflow: 'visible' }}>
+              {/* Mood preview — hidden while searching */}
+              {allEntries.length > 0 && !query && <MoodPreview entries={allEntries} />}
+
+              {/* no matches */}
+              {(query.length > 0 || filtersActive) && Object.keys(displayedByMonth).length === 0 && (
+                <Text style={{ fontFamily: 'label', fontSize: 13, opacity: 0.5, textAlign: 'center', marginTop: 30 }}>
+                  {query.length > 0 ? `No entries match "${searchQuery.trim()}"` : 'No entries match the filters'}
+                </Text>
+              )}
+
+              {/* Monthly entries list */}
+              {Object.entries(limitedByMonth).map(([month, entries]) => (
+                <View
+                  key={month}
+                  style={{ marginBottom: 25 }}
+                  onLayout={(e) => { monthPositions.current[month] = e.nativeEvent.layout.y; }}
+                >
+                  <Text style={styles.monthHeader}>{month}</Text>
+
+                  {entries.map(entry => {
+                    const date = new Date(entry.date);
+                    const formattedDate = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+                    const bgColor = entry.mood
+                      ? MOOD_COLORS[entry.mood as Mood]
+                      : '#fff';
+
+                    const isLong = !!entry.entry && entry.entry.length > 250;
+
+                    const canShowEntry = !entry.lock || isUnlocked;
+
+                    return (
+                      <ShadowBox
+                        key={entry.id}
+                        contentBackgroundColor={bgColor}
+                        shadowOffset={{x: 0, y: 5}}
+                        shadowBorderRadius={25}
+                        shadowColor={PAGE.journal.primary[0]}
+                        style={{ marginBottom: 15 }}
                       >
-                        <View style={{ gap: 8 }}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                            <Text style={[styles.entryDate, { flex: 1 }]}>{formattedDate}</Text>
-                            {entry.time && <Text style={styles.entryTime}>{entry.time}</Text>}
-                            {/* starred indicator — toggled from the entry detail page */}
-                            {entry.starred && (
-                              <Image
-                                source={SYSTEM_ICONS.star}
-                                style={{ width: 15, height: 15, marginBottom: 5, tintColor: COLORS.Star }}
-                              />
+                        {/* whole card navigates to detail — locked entries go through the PIN first */}
+                        <Pressable
+                          style={styles.entryCard}
+                          onPress={() => {
+                            if (entry.lock && !isUnlocked) {
+                              router.push({
+                                pathname: '/(tabs)/more/journal/EnterPin',
+                                params: { entryId: entry.id },
+                              });
+                            } else if (entry.lock) {
+                              // globally unlocked — pass proof so the detail page allows it
+                              router.push({
+                                pathname: '/(tabs)/more/journal/[id]',
+                                params: { id: entry.id, unlocked: '1' },
+                              });
+                            } else {
+                              router.push(`/(tabs)/more/journal/${entry.id}`);
+                            }
+                          }}
+                        >
+                          <View style={{ gap: 8 }}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                              <Text style={[styles.entryDate, { flex: 1 }]}>{formattedDate}</Text>
+                              {entry.time && <Text style={styles.entryTime}>{entry.time}</Text>}
+                              {/* starred indicator — toggled from the entry detail page */}
+                              {entry.starred && (
+                                <Image
+                                  source={SYSTEM_ICONS.star}
+                                  style={{ width: 15, height: 15, marginBottom: 5, tintColor: COLORS.Star }}
+                                />
+                              )}
+                            </View>
+
+                            {/* location OR lock icon */}
+                            {canShowEntry ? (
+                              entry.location ? (
+                                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                  <Image
+                                    source={SYSTEM_ICONS.location}
+                                    style={{ width: 15, height: 15, tintColor: COLORS.Secondary, marginRight: 5}}
+                                  />
+                                  <Text style={styles.entryLocation}>{renderHighlighted(entry.location)}</Text>
+                                </View>
+                              ) : null
+                            ) : (
+                              <Image source={SYSTEM_ICONS.lock} style={{ width: 15, height: 15 }} />
                             )}
                           </View>
 
-                          {/* location OR lock icon */}
-                          {canShowEntry ? (
-                            entry.location ? (
-                              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                <Image
-                                  source={SYSTEM_ICONS.location}
-                                  style={{ width: 15, height: 15, tintColor: COLORS.Secondary, marginRight: 5}}
-                                />
-                                <Text style={styles.entryLocation}>{renderHighlighted(entry.location)}</Text>
-                              </View>
-                            ) : null
-                          ) : (
-                            <Image source={SYSTEM_ICONS.lock} style={{ width: 15, height: 15 }} />
-                          )}
-                        </View>
-
-                        {/* media cards */}
-                        {entry.song && canShowEntry && (
-                          <View style={{ marginTop: 10, marginHorizontal: -10, }}>
-                            <SongCard lessContrast song={entry.song} />
-                          </View>
-                        )}
-                        {entry.book && canShowEntry && (
-                          <View style={{ marginTop: 10, marginHorizontal: -10, }}>
-                            <SongCard lessContrast song={entry.book} type="book" />
-                          </View>
-                        )}
-                        {entry.show && canShowEntry && (
-                          <View style={{ marginTop: 10, marginHorizontal: -10, }}>
-                            <SongCard lessContrast song={entry.show} type="show" />
-                          </View>
-                        )}
-
-                        {/* body — expanded while searching so highlights are visible */}
-                        {entry.entry && canShowEntry && (() => {
-                          const isExpanded = !!expandedIds[entry.id] || query.length > 0;
-                          // Cap the collapsed preview: handing a very long string to a
-                          // <Text numberOfLines> makes iOS measure the WHOLE string to find
-                          // the truncation point, which freezes then crashes on huge entries.
-                          // A ~6-line preview never needs more than a few hundred chars; when
-                          // expanded we drop numberOfLines so there's no truncation measurement.
-                          const bodyText = isExpanded || entry.entry.length <= 500
-                            ? entry.entry
-                            : entry.entry.slice(0, 500);
-
-                          return (
-                            <View style={{ marginTop: 10 }}>
-                              <Text style={styles.entryText} numberOfLines={isExpanded ? undefined : 6}>
-                                {renderHighlighted(bodyText)}
-                              </Text>
-
-                              {/* only show toggle if it's long */}
-                              {isLong && (
-                                <Pressable
-                                  onPress={() => toggleExpanded(entry.id)}
-                                  style={{ alignSelf: 'flex-start', marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 4 }}
-                                >
-                                  <Text style={styles.readMore}>
-                                    {isExpanded ? 'Read less' : 'Read more'}
-                                  </Text>
-                                </Pressable>
-                              )}
+                          {/* media cards */}
+                          {entry.song && canShowEntry && (
+                            <View style={{ marginTop: 10, marginHorizontal: -10, }}>
+                              <SongCard lessContrast song={entry.song} />
                             </View>
-                          );
-                        })()}
-                      </Pressable>
-                    </ShadowBox>
-                  );
-                })}
-              </View>
-            ))}
+                          )}
+                          {entry.book && canShowEntry && (
+                            <View style={{ marginTop: 10, marginHorizontal: -10, }}>
+                              <SongCard lessContrast song={entry.book} type="book" />
+                            </View>
+                          )}
+                          {entry.show && canShowEntry && (
+                            <View style={{ marginTop: 10, marginHorizontal: -10, }}>
+                              <SongCard lessContrast song={entry.show} type="show" />
+                            </View>
+                          )}
 
-            {/* loading more spinner */}
-            {hasMore && (
-              <View style={{ paddingVertical: 15, alignItems: 'center' }}>
-                <ActivityIndicator size="small" color={'#fff'} />
-              </View>
-            )}
+                          {/* body — expanded while searching so highlights are visible */}
+                          {entry.entry && canShowEntry && (() => {
+                            const isExpanded = !!expandedIds[entry.id] || query.length > 0;
+                            // Cap the collapsed preview: handing a very long string to a
+                            // <Text numberOfLines> makes iOS measure the WHOLE string to find
+                            // the truncation point, which freezes then crashes on huge entries.
+                            // A ~6-line preview never needs more than a few hundred chars; when
+                            // expanded we drop numberOfLines so there's no truncation measurement.
+                            const bodyText = isExpanded || entry.entry.length <= 500
+                              ? entry.entry
+                              : entry.entry.slice(0, 500);
 
-            {/* empty state */}
-            {!isLoading && allEntries.length === 0 && (
-              <View style={styles.emptyState}>
-                <EmptyStateView
-                  icon={SYSTEM_ICONS.journal}
-                  title="No journal entries yet"
-                  description="How was your day today?"
-                  buttonText="New Entry"
-                  buttonAction={() => router.push('/more/journal/NewEntry')}
-                  buttonColor={PAGE.journal.primary[1]}
-                />
-              </View>
-            )}
-          </View>
-        </ScrollView>
+                            return (
+                              <View style={{ marginTop: 10 }}>
+                                <Text style={styles.entryText} numberOfLines={isExpanded ? undefined : 6}>
+                                  {renderHighlighted(bodyText)}
+                                </Text>
+
+                                {/* only show toggle if it's long */}
+                                {isLong && (
+                                  <Pressable
+                                    onPress={() => toggleExpanded(entry.id)}
+                                    style={{ alignSelf: 'flex-start', marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                                  >
+                                    <Text style={styles.readMore}>
+                                      {isExpanded ? 'Read less' : 'Read more'}
+                                    </Text>
+                                  </Pressable>
+                                )}
+                              </View>
+                            );
+                          })()}
+                        </Pressable>
+                      </ShadowBox>
+                    );
+                  })}
+                </View>
+              ))}
+
+              {/* loading more spinner */}
+              {hasMore && (
+                <View style={{ paddingVertical: 15, alignItems: 'center' }}>
+                  <ActivityIndicator size="small" color={'#fff'} />
+                </View>
+              )}
+
+            </View>
+          </ScrollView>
+        )}
 
         {/* floating button */}
         <View style={{ position: 'absolute', bottom: fromDrawer ? 30 : 10, right: 0, zIndex: 5 }}>
@@ -939,10 +943,5 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontSize: 12,
     color: PAGE.journal.link[0],
-  },
-  emptyState: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
   },
 });

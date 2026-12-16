@@ -41,6 +41,9 @@ export default function LoginScreen() {
     return null
   }
 
+  // create account stays grey until every field is filled in and passes the checks
+  const canCreateAccount = validate(email.trim()) === null
+
   const handleSubmit = async () => {
     if (loading) return
     const normalizedEmail = email.trim()
@@ -153,6 +156,7 @@ export default function LoginScreen() {
         label={isSignUp ? 'Create Account' : 'Sign In'}
         loadingLabel={isSignUp ? 'Creating account...' : 'Signing in...'}
         loading={loading}
+        disabled={isSignUp && !canCreateAccount}
         onPress={handleSubmit}
         color={isSignUp ? PAGE.auth.primary[1] : PAGE.auth.primary[0]}
       />

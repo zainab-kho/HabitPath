@@ -24,23 +24,12 @@ export function getTodayAssignments(
  * get assignments due (today + tomorrow + overdue) - stays until marked as Done
  */
 export function getDueAssignments(assignments: AssignmentWithCourse[]) {
-  console.log('getDueAssignments called with:', assignments.length, 'assignments');
-
-  const d = new Date();
-  d.setDate(d.getDate() + 2);
-  d.setHours(0, 0, 0, 0);
-
-  const date = formatLocalDate(d);
-  console.log('Due cutoff date:', date);
-
+  // due tomorrow or earlier (so overdue ones stay too)
   const dueCutoff = addDaysLocal(1);
 
   const filtered = assignments.filter(
     a => a.due_date && a.progress !== 'Done' && a.due_date <= dueCutoff
   );
-
-  console.log('Filtered to:', filtered.length, 'due assignments');
-  console.log('Sample assignment:', filtered[0]);
 
   return sortByDueDate(filtered);
 }

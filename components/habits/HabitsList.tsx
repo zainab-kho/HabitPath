@@ -368,7 +368,7 @@ export default function HabitsList({
           <ShadowBox
             contentBackgroundColor={COLORS.Accent}
             shadowColor={COLORS.Primary}
-            shadowOffset={{x: 0, y: 5}}
+            shadowOffset={{x: 0, y: 0}}
           >
             <View style={{ paddingVertical: 14, paddingHorizontal: 20, alignItems: 'center', gap: 6 }}>
               <Image

@@ -17,6 +17,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { clearWishlist, resetPointsBalance, getExchangeRate, saveExchangeRate } from '@/services/rewards/rewards';
 import ExchangeRateModal from '@/modals/rewards/ExchangeRateModal';
 import FeedbackModal from '@/modals/FeedbackModal';
+import DeleteAccountModal from '@/modals/DeleteAccountModal';
 import { STORAGE_KEYS } from '@/storage/keys';
 import { getWeekStartDow, setWeekStartDay } from '@/utils/dateUtils';
 import { QUICK_WRITE_OPTIONS, useQuickWriteButton } from '@/hooks/useQuickWriteButton';
@@ -49,6 +50,7 @@ export default function SettingsPage() {
     const [showExchangeModal, setShowExchangeModal] = useState(false);
     const [exchangeRate, setExchangeRate] = useState<number | null>(null);
     const [signingOut, setSigningOut] = useState(false);
+    const [showDeleteAccount, setShowDeleteAccount] = useState(false);
 
     // greys the button out while signing out, so it can't be tapped twice.
     // on success this page goes away; if it fails the button comes back
@@ -549,7 +551,29 @@ export default function SettingsPage() {
                             <Text style={fontStyles.body}>{signingOut ? 'Signing out...' : 'Sign Out'}</Text>
                         </Pressable>
                     </ShadowBox>
+
+                    {/* delete account, required by apple. the modal asks for their email and password first */}
+                    <ShadowBox
+                        contentBackgroundColor={BUTTON_COLORS.Delete}
+                        contentBorderRadius={20}
+                        shadowBorderRadius={20}
+                    >
+                        <Pressable
+                            onPress={() => setShowDeleteAccount(true)}
+                            style={{
+                                alignItems: 'center',
+                                paddingVertical: 5,
+                                paddingHorizontal: 15
+                            }}>
+                            <Text style={fontStyles.body}>Delete Account</Text>
+                        </Pressable>
+                    </ShadowBox>
                 </ScrollView>
+
+                <DeleteAccountModal
+                    visible={showDeleteAccount}
+                    onClose={() => setShowDeleteAccount(false)}
+                />
 
                 <FeedbackModal
                     visible={showFeedbackModal}

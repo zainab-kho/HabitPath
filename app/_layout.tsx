@@ -13,6 +13,11 @@ import { Stack, useRouter, useSegments } from "expo-router";
 import { useEffect } from 'react';
 import { View } from 'react-native';
 
+import { hideSplash, holdSplash } from '@/lib/splash';
+
+// keep the splash up until a real page is ready (see lib/splash.ts)
+holdSplash();
+
 function RootLayoutNav() {
   const { user, loading, isPasswordRecovery } = useAuth();
   const segments = useSegments();
@@ -27,6 +32,9 @@ function RootLayoutNav() {
     // link signs them in a moment after the screen opens
     const inRecoveryRoute = segments[0] === 'reset-password';
     const onResetScreen = (segments as string[])[1] === 'ResetPassword' || inRecoveryRoute;
+
+    // signed out (or resetting a password): the sign-in screens are ready to show
+    if (!user || isPasswordRecovery) hideSplash();
 
     // mid-reset: stay on the reset screen until the password is changed or the reset is cancelled
     if (isPasswordRecovery) {

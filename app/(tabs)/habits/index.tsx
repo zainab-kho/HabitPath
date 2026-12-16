@@ -2,7 +2,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
 
 import HabitsList from '@/components/habits/HabitsList';
@@ -12,6 +12,7 @@ import { COLORS, PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { useHabits, HabitWithStatus } from '@/hooks/useHabits';
+import { hideSplash } from '@/lib/splash';
 import SnoozeHabitModal from '@/modals/habits/SnoozeHabit';
 import { STORAGE_KEYS } from '@/storage/keys';
 import { fontStyles } from '@/styles';
@@ -153,6 +154,11 @@ export default function HabitsPage() {
     const todayHabitDay = getCurrentHabitDay(resetTime.hour, resetTime.minute);
     setViewingDate(atNoon(todayHabitDay));
   };
+
+  // the app opens here when signed in, so the splash stays up until the list is ready
+  useEffect(() => {
+    if (!loading) hideSplash();
+  }, [loading]);
 
   // check if viewing today
   const isViewingToday = isToday(viewingDate, resetTime.hour, resetTime.minute);

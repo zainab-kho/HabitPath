@@ -5,7 +5,7 @@
 // settings can open it again with ?replay=1, which goes back to settings at the end
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Image,
   NativeScrollEvent,
@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants';
+import { hideSplash } from '@/lib/splash';
 import { supabase } from '@/lib/supabase';
 import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
@@ -123,6 +124,11 @@ export default function Onboarding() {
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   const isLast = index === cards.length - 1;
+
+  // a new account opens straight onto the tutorial
+  useEffect(() => {
+    hideSplash();
+  }, []);
 
   const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     setIndex(Math.round(e.nativeEvent.contentOffset.x / width));

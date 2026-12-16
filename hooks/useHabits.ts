@@ -19,7 +19,7 @@ import {
   applyToggleCompletion,
   archiveHabit as archiveHabitService,
   deleteHabit as deleteHabitService,
-  loadHabitsFromSupabase,
+  fetchHabits,
   persistHabitCompletion,
   persistHabitIncrement,
   skipHabit as skipHabitService,
@@ -63,6 +63,29 @@ export function useHabits(viewingDate: Date = new Date()) {
 
   // raw habits from DB/cache — date-independent, used to reprocess on date change without fetching
   const rawHabitsRef = useRef<Habit[]>([]);
+
+  // a reload that started before a change would land with old data and undo it on
+  // screen (tap a few habits while a reload is in flight and they pop back unchecked).
+  // so changes are counted, saves still on their way are tracked, and a reload that
+  // overlaps either one is thrown away and run again once the saves are done
+  const changeCountRef = useRef(0);
+  const pendingSavesRef = useRef(0);
+  const reloadAfterSavesRef = useRef(false);
+  const loadHabitsRef = useRef<() => Promise<void>>(async () => {});
+
+  const trackSave = useCallback(async <T,>(save: () => Promise<T>): Promise<T> => {
+    changeCountRef.current++;
+    pendingSavesRef.current++;
+    try {
+      return await save();
+    } finally {
+      pendingSavesRef.current--;
+      if (pendingSavesRef.current === 0 && reloadAfterSavesRef.current) {
+        reloadAfterSavesRef.current = false;
+        loadHabitsRef.current();
+      }
+    }
+  }, []);
 
   // ─── core update helper ─────────────────────────────────────────────────────
   // call this after every action that changes habit data.
@@ -128,6 +151,8 @@ export function useHabits(viewingDate: Date = new Date()) {
       return;
     }
 
+    const changesBefore = changeCountRef.current;
+
     try {
       const reset = await getResetTime();
       // keep the same object if unchanged, so it doesn't trigger a needless recompute
@@ -135,13 +160,21 @@ export function useHabits(viewingDate: Date = new Date()) {
         prev.hour === reset.hour && prev.minute === reset.minute ? prev : reset
       );
 
-      const fresh = await loadHabitsFromSupabase(user.id);
+      const fresh = await fetchHabits(user.id);
 
       // fetch streak + points before updating UI so everything lands in one render
       const [streak, total] = await Promise.all([
         updateAppStreak(fresh, reset.hour, reset.minute),
         getTotalPoints(),
       ]);
+
+      // something changed on screen while this was loading, so this data is already
+      // old. skip it: load again now if the saves are done, or once they are
+      if (changeCountRef.current !== changesBefore || pendingSavesRef.current > 0) {
+        if (pendingSavesRef.current > 0) reloadAfterSavesRef.current = true;
+        else loadHabitsRef.current();
+        return;
+      }
 
       // react batches these into one render on its own
       applyHabitsUpdate(fresh, reset);
@@ -155,6 +188,7 @@ export function useHabits(viewingDate: Date = new Date()) {
       setInitialLoading(false);
     }
   }, [user, applyHabitsUpdate]);
+  loadHabitsRef.current = loadHabits;
 
   // ─── actions ────────────────────────────────────────────────────────────────
 
@@ -193,7 +227,7 @@ export function useHabits(viewingDate: Date = new Date()) {
         applyHabitsUpdate(updatedHabits, resetTime);
 
         const updatedTarget = updatedHabits.find(h => h.id === habitId);
-        if (updatedTarget) await persistHabitCompletion(updatedTarget, user.id);
+        if (updatedTarget) await trackSave(() => persistHabitCompletion(updatedTarget, user.id));
 
         const [streak, total] = await Promise.all([
           updateAppStreak(updatedHabits, resetTime.hour, resetTime.minute),
@@ -231,7 +265,7 @@ export function useHabits(viewingDate: Date = new Date()) {
         applyHabitsUpdate(updatedHabits, resetTime);
 
         const updatedTarget = updatedHabits.find(h => h.id === habitId);
-        if (updatedTarget) await persistHabitIncrement(updatedTarget, newAmount, user.id);
+        if (updatedTarget) await trackSave(() => persistHabitIncrement(updatedTarget, newAmount, user.id));
       } catch (err) {
         console.error('Error updating increment:', err);
         loadHabits();
@@ -282,13 +316,13 @@ export function useHabits(viewingDate: Date = new Date()) {
         const currentHabits = rawHabitsRef.current;
         const target = currentHabits.find(h => h.id === habitId);
 
-        const updatedHabits = await snoozeHabitService(
+        const updatedHabits = await trackSave(() => snoozeHabitService(
           habitId,
           currentHabits,
           targetDate,
           user.id,
           ds
-        );
+        ));
         applyHabitsUpdate(updatedHabits, resetTime);
       } catch (err) {
         console.error('Error snoozing habit:', err);
@@ -312,13 +346,13 @@ export function useHabits(viewingDate: Date = new Date()) {
 
       try {
         const todayStr = getHabitDate(new Date(), resetTime.hour, resetTime.minute);
-        const updatedHabits = await snoozeHabitService(
+        const updatedHabits = await trackSave(() => snoozeHabitService(
           habitId,
           currentHabits,
           todayStr,
           user.id,
           target.snoozedFrom?.slice(0, 10)
-        );
+        ));
         applyHabitsUpdate(updatedHabits, resetTime);
       } catch (err) {
         console.error('Error unsnoozing habit:', err);
@@ -346,7 +380,7 @@ export function useHabits(viewingDate: Date = new Date()) {
         : rawDs;
 
       try {
-        const updatedHabits = await skipHabitService(habitId, currentHabits, ds, user.id);
+        const updatedHabits = await trackSave(() => skipHabitService(habitId, currentHabits, ds, user.id));
         applyHabitsUpdate(updatedHabits, resetTime);
       } catch (err) {
         console.error('Error skipping habit:', err);
@@ -366,7 +400,7 @@ export function useHabits(viewingDate: Date = new Date()) {
         ? getHabitCycleStart(target, viewingDate, resetTime.hour, resetTime.minute)
         : rawDs;
       try {
-        const updatedHabits = await unskipHabitService(habitId, currentHabits, ds, user.id);
+        const updatedHabits = await trackSave(() => unskipHabitService(habitId, currentHabits, ds, user.id));
         applyHabitsUpdate(updatedHabits, resetTime);
       } catch (err) {
         console.error('Error unskipping habit:', err);
@@ -386,8 +420,10 @@ export function useHabits(viewingDate: Date = new Date()) {
         ? getHabitCycleStart(target, viewingDate, resetTime.hour, resetTime.minute)
         : rawDs;
       try {
-        const unskipped = await unskipHabitService(habitId, currentHabits, ds, user.id);
-        const completed = await toggleHabitCompletion(habitId, unskipped, ds, resetTime.hour, resetTime.minute, user.id);
+        const completed = await trackSave(async () => {
+          const unskipped = await unskipHabitService(habitId, currentHabits, ds, user.id);
+          return toggleHabitCompletion(habitId, unskipped, ds, resetTime.hour, resetTime.minute, user.id);
+        });
         applyHabitsUpdate(completed, resetTime);
       } catch (err) {
         console.error('Error unskipping and completing habit:', err);
@@ -437,7 +473,7 @@ export function useHabits(viewingDate: Date = new Date()) {
       const before = rawHabitsRef.current;
       applyHabitsUpdate(before.filter(h => h.id !== habitId), resetTime);
       try {
-        await deleteHabitService(habitId, before, user.id);
+        await trackSave(() => deleteHabitService(habitId, before, user.id));
       } catch (err) {
         console.error('Error deleting habit:', err);
         loadHabits(); // restore truth on failure
@@ -458,7 +494,7 @@ export function useHabits(viewingDate: Date = new Date()) {
         resetTime
       );
       try {
-        await archiveHabitService(habitId, before, user.id, archivedAt);
+        await trackSave(() => archiveHabitService(habitId, before, user.id, archivedAt));
       } catch (err) {
         console.error('Error archiving habit:', err);
         loadHabits(); // restore truth on failure

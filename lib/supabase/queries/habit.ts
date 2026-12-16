@@ -34,19 +34,25 @@ export async function loadHabitsFromSupabase(
   userId: string,
 ): Promise<Habit[]> {
   try {
-    const { data, error } = await supabase
-      .from('habits')
-      .select('*')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: true });
-
-    if (error) throw error;
-
-    return (data || []).map(mapHabitRow);
+    return await fetchHabits(userId);
   } catch (err) {
     console.error('Error: loadHabitsFromSupabase failed', err);
     return [];
   }
+}
+
+// same as above, but throws when the request fails instead of returning [].
+// the habits page uses this so a failed load (offline) keeps what's on screen
+// rather than looking like the user has no habits
+export async function fetchHabits(userId: string): Promise<Habit[]> {
+  const { data, error } = await supabase
+    .from('habits')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: true });
+
+  if (error) throw error;
+  return (data || []).map(mapHabitRow);
 }
 
 // maps a raw `habits` row to a Habit
@@ -132,15 +138,13 @@ export function applyToggleCompletion(
 }
 
 export async function persistHabitCompletion(target: Habit, userId: string): Promise<void> {
-  try {
-    await supabase
-      .from('habits')
-      .update({ completion_history: target.completionHistory })
-      .eq('id', target.id)
-      .eq('user_id', userId);
-  } catch {
-    throw new Error('Failed to update habit completion');
-  }
+  // supabase returns errors instead of throwing them, so check for one
+  const { error } = await supabase
+    .from('habits')
+    .update({ completion_history: target.completionHistory })
+    .eq('id', target.id)
+    .eq('user_id', userId);
+  if (error) throw new Error(`Failed to update habit completion: ${error.message}`);
 
   // best-effort: column may not exist yet, never block the completion itself
   try {
@@ -219,9 +223,7 @@ export async function persistHabitIncrement(target: Habit, newAmount: number, us
     .eq('id', target.id)
     .eq('user_id', userId);
 
-  if (error) {
-    console.error('Supabase increment update failed:', error);
-  }
+  if (error) throw new Error(`Failed to update habit increment: ${error.message}`);
 
   // best-effort, separate so a missing column never blocks the increment
   if (target.keepUntil && target.increment) {

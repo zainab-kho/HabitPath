@@ -495,21 +495,18 @@ export function isHabitActiveToday(
   }
 
   // Weekly habits
+  // only on its chosen days (or the days it was moved to this week). not on the day
+  // it was made unless that's one of them, so a mon/wed/fri habit made on a tuesday
+  // doesn't show that tuesday, and moving it off today actually moves it
   if (habit.frequency === 'Weekly') {
-    if (habit.startDate === todayStr) return true;
-
-    if (habit.startDate < todayStr) {
-      const dow = WEEK_DAYS[getHabitDayOfWeek(date, resetHour, resetMinute)];
-      if (habit.tempSelectedDays && habit.tempSelectedDaysWeek) {
-        const dateMonday = getWeekDatesForDate(todayStr)[0];
-        if (dateMonday === habit.tempSelectedDaysWeek) {
-          return habit.tempSelectedDays.includes(dow);
-        }
+    const dow = WEEK_DAYS[getHabitDayOfWeek(date, resetHour, resetMinute)];
+    if (habit.tempSelectedDays && habit.tempSelectedDaysWeek) {
+      const dateMonday = getWeekDatesForDate(todayStr)[0];
+      if (dateMonday === habit.tempSelectedDaysWeek) {
+        return habit.tempSelectedDays.includes(dow);
       }
-      return habit.selectedDays?.includes(dow) ?? false;
     }
-
-    return false;
+    return habit.selectedDays?.includes(dow) ?? false;
   }
 
   // Weekly Goal — visible every day of the week

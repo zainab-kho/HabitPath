@@ -16,6 +16,7 @@ import { addDaysToDate, formatLocalDate, getWeekDatesForDate, parseLocalDate } f
 // ui
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
+import EmptyStateView from '@/ui/EmptyStateView';
 import PageHeader from '@/ui/PageHeader';
 
 // constants + styles
@@ -135,12 +136,28 @@ export default function MealPlanPage() {
         );
     };
 
+    // no meals saved yet, so there's nothing to plan with
+    const isEmpty = !loading && meals.length === 0;
+
     const renderContent = () => {
         if (loading) {
             return (
                 <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
                     <ActivityIndicator size="small" color={PAGE.mealPlan.primary[0]} />
                 </View>
+            );
+        }
+
+        if (isEmpty) {
+            return (
+                <EmptyStateView
+                    icon={SYSTEM_ICONS.grocery}
+                    title="No meals yet"
+                    description="Save your meals once, then plan them out for any day of the week."
+                    buttonText="New Meal"
+                    buttonAction={() => router.push(NEW_MEAL_PATH)}
+                    buttonColor={PAGE.mealPlan.primary[0]}
+                />
             );
         }
 
@@ -161,38 +178,43 @@ export default function MealPlanPage() {
                 <PageContainer showBottomNav={!fromDrawer}>
                     <PageHeader title="Meal Plan" showBackButton={fromDrawer} />
 
-                    {/* day view / week view pill */}
-                    <View style={{ flexDirection: 'row', justifyContent: 'center', marginBottom: 10 }}>
-                        <Pressable
-                            style={[styles.viewPill, styles.viewPillLeft, dayView && styles.viewPillActive]}
-                            onPress={() => setDayView(true)}
-                        >
-                            <Text style={[fontStyles.bodyLight, styles.viewPillText, dayView && { color: '#000' }]}>
-                                Day View
-                            </Text>
-                        </Pressable>
-                        <Pressable
-                            style={[styles.viewPill, styles.viewPillRight, !dayView && styles.viewPillActive]}
-                            onPress={() => setDayView(false)}
-                        >
-                            <Text style={[fontStyles.bodyLight, styles.viewPillText, !dayView && { color: '#000' }]}>
-                                Week View
-                            </Text>
-                        </Pressable>
-                    </View>
+                    {/* day / week switch and date arrows, hidden until there are meals to plan */}
+                    {!isEmpty && (
+                        <>
+                        {/* day view / week view pill */}
+                        <View style={{ flexDirection: 'row', justifyContent: 'center', marginBottom: 10 }}>
+                            <Pressable
+                                style={[styles.viewPill, styles.viewPillLeft, dayView && styles.viewPillActive]}
+                                onPress={() => setDayView(true)}
+                            >
+                                <Text style={[fontStyles.bodyLight, styles.viewPillText, dayView && { color: '#000' }]}>
+                                    Day View
+                                </Text>
+                            </Pressable>
+                            <Pressable
+                                style={[styles.viewPill, styles.viewPillRight, !dayView && styles.viewPillActive]}
+                                onPress={() => setDayView(false)}
+                            >
+                                <Text style={[fontStyles.bodyLight, styles.viewPillText, !dayView && { color: '#000' }]}>
+                                    Week View
+                                </Text>
+                            </Pressable>
+                        </View>
 
-                    {/* previous / next, with the day or week being shown in the middle */}
-                    <View style={styles.dateNav}>
-                        <Pressable onPress={() => moveDate(-1)} hitSlop={10}>
-                            <Image source={SYSTEM_ICONS.sortLeft} style={styles.navArrow} />
-                        </Pressable>
-                        <Text style={fontStyles.body}>
-                            {dayView ? formatDayLabel(selectedDate) : formatWeekLabel(weekDates)}
-                        </Text>
-                        <Pressable onPress={() => moveDate(1)} hitSlop={10}>
-                            <Image source={SYSTEM_ICONS.sortRight} style={styles.navArrow} />
-                        </Pressable>
-                    </View>
+                        {/* previous / next, with the day or week being shown in the middle */}
+                        <View style={styles.dateNav}>
+                            <Pressable onPress={() => moveDate(-1)} hitSlop={10}>
+                                <Image source={SYSTEM_ICONS.sortLeft} style={styles.navArrow} />
+                            </Pressable>
+                            <Text style={fontStyles.body}>
+                                {dayView ? formatDayLabel(selectedDate) : formatWeekLabel(weekDates)}
+                            </Text>
+                            <Pressable onPress={() => moveDate(1)} hitSlop={10}>
+                                <Image source={SYSTEM_ICONS.sortRight} style={styles.navArrow} />
+                            </Pressable>
+                        </View>
+                        </>
+                    )}
 
                     {renderContent()}
 

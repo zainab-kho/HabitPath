@@ -28,6 +28,10 @@ export const STORAGE_KEYS = {
   // assignments with due dates — read by the notification scheduler the same way
   ASSIGNMENTS_CACHE: '@assignments_cache',
 
+  // set once someone has seen the "tap to change the icon" hint on the new habit page.
+  // a phone setting, so it isn't wiped on sign out
+  ICON_HINT_SEEN: '@icon_hint_seen',
+
   // which meal sections (breakfast, lunch...) show on the meal plan
   MEAL_PLAN_SECTIONS: '@meal_plan_sections',
 

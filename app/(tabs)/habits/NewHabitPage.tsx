@@ -25,6 +25,7 @@ import { getResetTime } from '@/lib/supabase/queries';
 import { DEFAULT_REMINDER_TIME, ensureNotificationPermission, formatReminderTime } from '@/lib/notifications';
 import ReminderModal from '@/modals/habits/ReminderModal';
 import { CUSTOM_TYPES, FREQUENCIES, Frequency, HABIT_ICONS, REWARD_OPTIONS, SYSTEM_ICONS, TIME_OPTIONS, TimeOfDay, WEEK_DAYS } from '@/constants';
+import { iconForHabitName } from '@/constants/iconKeywords';
 import { fontStyles } from '@/styles';
 import { AppLinearGradient } from '@/ui/AppLinearGradient';
 import PageContainer from '@/ui/PageContainer';
@@ -68,6 +69,29 @@ export default function NewHabitPage() {
     // basic info
     const [habitName, setHabitName] = useState(editHabit?.name ?? '');
     const [selectedIcon, setSelectedIcon] = useState(editHabit?.icon ?? 'goal');
+    // the icon follows the name as it's typed (iconKeywords.ts) until someone picks one
+    // themselves. editing or duplicating a habit keeps the icon it already has
+    const [iconChosen, setIconChosen] = useState(!!editHabit?.icon);
+
+    const handleNameChange = (text: string) => {
+        setHabitName(text);
+        if (!iconChosen) setSelectedIcon(iconForHabitName(text) ?? 'goal');
+    };
+
+    // first time on this page: a hint that the icon can be tapped. gone for good once
+    // they tap it or save a habit
+    const [showIconHint, setShowIconHint] = useState(false);
+    useEffect(() => {
+        if (editHabit) return;
+        AsyncStorage.getItem(STORAGE_KEYS.ICON_HINT_SEEN).then(seen => {
+            if (seen !== '1') setShowIconHint(true);
+        });
+    }, []);
+
+    const dismissIconHint = () => {
+        setShowIconHint(false);
+        AsyncStorage.setItem(STORAGE_KEYS.ICON_HINT_SEEN, '1');
+    };
 
     useEffect(() => {
         if (!isEditMode) {
@@ -81,6 +105,7 @@ export default function NewHabitPage() {
                 const picked = await AsyncStorage.getItem('pickedIcon');
                 if (picked) {
                     setSelectedIcon(picked);
+                    setIconChosen(true);
                     await AsyncStorage.removeItem('pickedIcon');
                 }
             })();
@@ -447,6 +472,7 @@ export default function NewHabitPage() {
                 console.error('❌ Error saving habit:', error);
                 Alert.alert('Error', 'Failed to save habit. Please try again.');
             } else {
+                dismissIconHint();
                 router.back();
             }
 
@@ -491,12 +517,17 @@ export default function NewHabitPage() {
                         gap: 15,
                     }}>
                         <Pressable
-                            onPress={() => router.push('/(tabs)/habits/IconPickerPage' as any)}
+                            onPress={() => {
+                                dismissIconHint();
+                                router.push('/(tabs)/habits/IconPickerPage' as any);
+                            }}
                             style={{
                                 width: 50,
                                 height: 50,
                                 borderRadius: 25,
-                                borderWidth: 1,
+                                // a thicker accent ring while the first-time hint is showing
+                                borderWidth: showIconHint ? 2.5 : 1,
+                                borderColor: showIconHint ? COLORS.Accent : '#000',
                                 justifyContent: 'center',
                                 alignItems: 'center',
                                 backgroundColor: withOpacity(COLORS.Accent, 0.4),
@@ -525,7 +556,7 @@ export default function NewHabitPage() {
                             placeholder="Enter habit name..."
                             placeholderTextColor={COLORS.Placeholder}
                             value={habitName}
-                            onChangeText={setHabitName}
+                            onChangeText={handleNameChange}
                             autoFocus={false}
                             cursorColor={COLORS.Primary}
                             selectionColor={COLORS.Primary}
@@ -533,6 +564,32 @@ export default function NewHabitPage() {
 
                         />
                     </View>
+
+                    {/* first-time hint, pointing up at the icon */}
+                    {showIconHint && (
+                        <View style={{ alignSelf: 'flex-start', marginTop: -12 }}>
+                            <View style={{
+                                width: 0,
+                                height: 0,
+                                marginLeft: 18,
+                                borderLeftWidth: 7,
+                                borderRightWidth: 7,
+                                borderBottomWidth: 8,
+                                borderLeftColor: 'transparent',
+                                borderRightColor: 'transparent',
+                                borderBottomColor: '#000',
+                            }} />
+                            <View style={{
+                                paddingVertical: 5,
+                                paddingHorizontal: 10,
+                                backgroundColor: COLORS.Accent,
+                                borderWidth: 1,
+                                borderRadius: 10,
+                            }}>
+                                <Text style={fontStyles.bodySmall}>Tap to change the icon</Text>
+                            </View>
+                        </View>
+                    )}
 
                     <ToggleRow
                         label="Goal for the week?"

@@ -332,10 +332,8 @@ export default function RewardsPage() {
                                                         <Pressable onPress={() => handleCardPress(reward)}>
                                                             <ShadowBox
                                                                 contentBackgroundColor={bgColor}
-                                                                contentBorderColor='#000'
                                                                 shadowColor={PAGE.rewards.primary[0]}
-                                                                contentBorderRadius={15}
-                                                                shadowBorderRadius={15}
+                                                                shadowOffset={{x: 0, y: 5}}
                                                             >
                                                                 <View style={s.card}>
                                                                     {/* Points badge */}
@@ -388,7 +386,7 @@ export default function RewardsPage() {
                                                         <Pressable
                                                             onPress={() => handleRedeem(reward)}
                                                             disabled={!canAfford}
-                                                            style={{ marginTop: 8 }}
+                                                            style={{ marginTop: 10 }}
                                                         >
                                                             <ShadowBox
                                                                 contentBackgroundColor={canAfford ? PAGE.rewards.primary[1] : '#d1d6db'}

@@ -121,11 +121,7 @@ export default function IconPickerPage() {
                                                 style={styles.iconWrapper}
                                             >
                                                 <ShadowBox
-                                                    contentBorderColor={COLORS.Accent}
                                                     shadowColor={COLORS.Accent}
-                                                    shadowBorderColor={COLORS.Accent}
-                                                    shadowBorderRadius={15}
-                                                    shadowOffset={{ x: 2, y: 2 }}
                                                 >
                                                     <View style={styles.iconButton}>
                                                         <Image

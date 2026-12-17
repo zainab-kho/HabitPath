@@ -99,8 +99,17 @@ export default function NewHabitPage() {
         }
     }, []);
 
+    // set when the icon picker opens while they're typing the name
+    const reopenKeyboardRef = useRef(false);
+
     useFocusEffect(
         useCallback(() => {
+            // back from the icon picker mid-typing: open the keyboard again, once
+            if (reopenKeyboardRef.current) {
+                reopenKeyboardRef.current = false;
+                setTimeout(() => inputRef.current?.focus(), 100);
+            }
+
             (async () => {
                 const picked = await AsyncStorage.getItem('pickedIcon');
                 if (picked) {
@@ -519,6 +528,12 @@ export default function NewHabitPage() {
                         <Pressable
                             onPress={() => {
                                 dismissIconHint();
+                                // close the keyboard first. left open, ios hands focus back to the
+                                // name box on the way back from the picker, and the keyboard
+                                // flashes closed and open again. if they were typing, it opens
+                                // once on the way back instead (see the focus effect)
+                                reopenKeyboardRef.current = !!inputRef.current?.isFocused();
+                                inputRef.current?.blur();
                                 router.push('/(tabs)/habits/IconPickerPage' as any);
                             }}
                             style={{

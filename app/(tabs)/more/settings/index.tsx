@@ -2,7 +2,7 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BUTTON_COLORS, COLORS } from '@/colors';
 import { supabase } from '@/lib/supabase';
@@ -21,6 +21,14 @@ import DeleteAccountModal from '@/modals/DeleteAccountModal';
 import { STORAGE_KEYS } from '@/storage/keys';
 import { getWeekStartDow, setWeekStartDay } from '@/utils/dateUtils';
 import { QUICK_WRITE_OPTIONS, useQuickWriteButton } from '@/hooks/useQuickWriteButton';
+
+// the app's public pages (github pages). apple wants the privacy policy reachable from inside the app
+const SUPPORT_URL = 'https://zainab-kho.github.io/habitpath-site/';
+const PRIVACY_URL = 'https://zainab-kho.github.io/habitpath-site/privacy.html';
+
+const openPage = (url: string) => {
+    Linking.openURL(url).catch(() => Alert.alert('Error', "Couldn't open the page. Please try again."));
+};
 
 const WEEK_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -537,6 +545,33 @@ export default function SettingsPage() {
                             style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center' }}
                         >
                             <Text style={fontStyles.bodySmall}>Credentials</Text>
+                        </Pressable>
+                    </ShadowBox>
+
+                    {/* help page and privacy policy, opened in the browser */}
+                    <ShadowBox
+                        contentBorderRadius={20}
+                        shadowBorderRadius={20}
+                        contentBackgroundColor={BUTTON_COLORS.Quiet}
+                    >
+                        <Pressable
+                            onPress={() => openPage(SUPPORT_URL)}
+                            style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center' }}
+                        >
+                            <Text style={fontStyles.bodySmall}>Help & Support</Text>
+                        </Pressable>
+                    </ShadowBox>
+
+                    <ShadowBox
+                        contentBorderRadius={20}
+                        shadowBorderRadius={20}
+                        contentBackgroundColor={BUTTON_COLORS.Quiet}
+                    >
+                        <Pressable
+                            onPress={() => openPage(PRIVACY_URL)}
+                            style={{ paddingVertical: 5, paddingHorizontal: 15, flex: 1, alignItems: 'center' }}
+                        >
+                            <Text style={fontStyles.bodySmall}>Privacy Policy</Text>
                         </Pressable>
                     </ShadowBox>
 

@@ -8,7 +8,7 @@
     "scheme": "habitpath",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.zainabkho.habitpath",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false

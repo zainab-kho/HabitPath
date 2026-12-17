@@ -32,6 +32,24 @@ function errorMessageFor(error: { status?: number; code?: string; message?: stri
   return `Could not check your password: ${error.message ?? 'unknown error'}`;
 }
 
+// every photo in this person's folder of the reward-photos bucket (uploads go to <user id>/<file>)
+async function deleteRewardPhotos(userId: string): Promise<void> {
+  try {
+    // 100 at a time. stops when the folder is empty, or if nothing could be removed
+    // (so a storage rule that blocks deletes can't loop forever)
+    for (let round = 0; round < 50; round++) {
+      const { data, error } = await supabase.storage.from('reward-photos').list(userId, { limit: 100 });
+      if (error || !data || data.length === 0) return;
+      const { data: removed, error: removeError } = await supabase.storage
+        .from('reward-photos')
+        .remove(data.map(file => `${userId}/${file.name}`));
+      if (removeError || !removed || removed.length === 0) return;
+    }
+  } catch (err) {
+    console.error('Error deleting wishlist photos:', err);
+  }
+}
+
 /* ============================================================================
    MODAL
 ============================================================================ */
@@ -73,6 +91,11 @@ export default function DeleteAccountModal({ visible, onClose }: Props) {
       setDeleting(false);
       return;
     }
+
+    // wishlist photos live in storage, not the database, so delete_my_account can't
+    // reach them. remove this person's folder first (best effort: a failure here
+    // doesn't stop the account from being deleted)
+    await deleteRewardPhotos(user.id);
 
     const { error: deleteError } = await supabase.rpc('delete_my_account');
     if (deleteError) {

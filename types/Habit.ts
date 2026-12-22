@@ -20,6 +20,13 @@ export type HabitFrequency =
   | 'Monthly'       // on `monthlyDay`, or `monthlyWeek` + `monthlyWeekday`
   | 'Custom';       // `customType` + `customInterval`
 
+// one step in a habit's checklist. the id stays the same when the title is edited,
+// so checked steps in subtaskHistory still match
+export interface Subtask {
+  id: string;
+  title: string;
+}
+
 export interface Habit {
   id: string;
   userId?: string;
@@ -93,6 +100,12 @@ export interface Habit {
   incrementType?: string; // e.g., 'miles', 'sips', 'reps', or 'Time' (special:
                           // goal is summed across the week, see isTimeTrackingHabit)
   incrementHistory?: Record<string, number>; // date -> amount mapping
+
+  // checklist steps. the habit is only done once every step is checked
+  subtasks?: Subtask[];
+  // which steps were checked, filed under the same date as completionHistory
+  // (the cycle start for keepUntil, the week's monday for Weekly Goal)
+  subtaskHistory?: Record<string, string[]>;
 
   // custom frequency (lowercase, unlike HabitFrequency above)
   customType?: 'daily' | 'weekly' | 'monthly';

@@ -16,10 +16,12 @@ import {
 } from '@/utils/habitUtils';
 import {
   applyIncrementUpdate,
+  applySubtaskToggle,
   applyToggleCompletion,
   archiveHabit as archiveHabitService,
   deleteHabit as deleteHabitService,
   fetchHabits,
+  getCheckedSteps,
   persistHabitCompletion,
   persistHabitIncrement,
   skipHabit as skipHabitService,
@@ -192,32 +194,50 @@ export function useHabits(viewingDate: Date = new Date()) {
 
   // ─── actions ────────────────────────────────────────────────────────────────
 
+  // the date a check-off is filed under in completionHistory (and subtaskHistory).
+  // keepUntil: the cycle start. snoozed: snoozedFrom (only while active — increment
+  // habits include the arrival day, matching getHabitStatus/HabitItem).
+  // Weekly Goal: week-scoped — an existing record wherever it sits in the viewed
+  // week, otherwise the week's monday
+  const completionDateFor = useCallback(
+    (target: Habit): string => {
+      const rawDs = getHabitDate(viewingDate, resetTime.hour, resetTime.minute);
+      if (target.frequency === 'Weekly Goal') {
+        const weekDays = getWeekDatesForDate(rawDs);
+        return weekDays.find(d => target.completionHistory?.includes(d)) ?? weekDays[0];
+      }
+      if (target.keepUntil) {
+        return getHabitCycleStart(target, viewingDate, resetTime.hour, resetTime.minute);
+      }
+      const snoozeDay = target.snoozedUntil?.slice(0, 10);
+      const isSnoozedNow = target.snoozedFrom && snoozeDay &&
+        (target.increment ? rawDs <= snoozeDay : rawDs < snoozeDay);
+      return isSnoozedNow ? target.snoozedFrom! : rawDs;
+    },
+    [viewingDate, resetTime]
+  );
+
+  // a snoozed habit files its steps under snoozedFrom, but on its first day back
+  // the check-off date is that day. return snoozedFrom then, so the steps checked
+  // before the snooze still show (and move to the new day once one is checked)
+  const subtaskCarryDateFor = useCallback(
+    (target: Habit): string | undefined => {
+      if (!target.snoozedFrom || !target.subtasks?.length || target.keepUntil) return undefined;
+      const rawDs = getHabitDate(viewingDate, resetTime.hour, resetTime.minute);
+      return target.snoozedUntil?.slice(0, 10) === rawDs ? target.snoozedFrom.slice(0, 10) : undefined;
+    },
+    [viewingDate, resetTime]
+  );
+
   const toggleHabit = useCallback(
     async (habitId: string) => {
       if (!user) return;
 
-      const rawDs = getHabitDate(viewingDate, resetTime.hour, resetTime.minute);
       const currentHabits = rawHabitsRef.current;
       const target = currentHabits.find(h => h.id === habitId);
       if (!target) return;
 
-      // keepUntil: use cycle start; snoozed: use snoozedFrom (only while active —
-      // increment habits include the arrival day, matching getHabitStatus/HabitItem)
-      // Weekly Goal: week-scoped — remove an existing record wherever it sits
-      // in the viewed week, otherwise record on the week's monday
-      const snoozeDay = target.snoozedUntil?.slice(0, 10);
-      const isSnoozedNow = target.snoozedFrom && snoozeDay &&
-        (target.increment ? rawDs <= snoozeDay : rawDs < snoozeDay);
-      let ds: string;
-      if (target.frequency === 'Weekly Goal') {
-        const weekDays = getWeekDatesForDate(rawDs);
-        ds = weekDays.find(d => target.completionHistory?.includes(d)) ?? weekDays[0];
-      } else if (target.keepUntil) {
-        ds = getHabitCycleStart(target, viewingDate, resetTime.hour, resetTime.minute);
-      } else {
-        ds = isSnoozedNow ? target.snoozedFrom! : rawDs;
-      }
-
+      const ds = completionDateFor(target);
       const isCurrentlyCompleted = target.completionHistory?.includes(ds) ?? false;
 
       try {
@@ -240,7 +260,49 @@ export function useHabits(viewingDate: Date = new Date()) {
         loadHabits();
       }
     },
-    [viewingDate, resetTime, user, applyHabitsUpdate, loadHabits]
+    [resetTime, user, applyHabitsUpdate, loadHabits, completionDateFor]
+  );
+
+  // checks or unchecks one step. checking the last one completes the habit
+  const toggleSubtask = useCallback(
+    async (habitId: string, subtaskId: string) => {
+      if (!user) return;
+
+      const currentHabits = rawHabitsRef.current;
+      const target = currentHabits.find(h => h.id === habitId);
+      if (!target) return;
+
+      const ds = completionDateFor(target);
+
+      try {
+        // apply synchronously BEFORE the await, same as toggleHabit
+        const updatedHabits = applySubtaskToggle(
+          habitId, subtaskId, currentHabits, ds, resetTime.hour, resetTime.minute, subtaskCarryDateFor(target)
+        );
+        applyHabitsUpdate(updatedHabits, resetTime);
+
+        const updatedTarget = updatedHabits.find(h => h.id === habitId);
+        if (updatedTarget) await trackSave(() => persistHabitCompletion(updatedTarget, user.id));
+
+        const [streak, total] = await Promise.all([
+          updateAppStreak(updatedHabits, resetTime.hour, resetTime.minute),
+          getTotalPoints(),
+        ]);
+        setAppStreak(streak);
+        setTotalPoints(total);
+      } catch (err) {
+        console.error('Error toggling subtask:', err);
+        loadHabits();
+      }
+    },
+    [resetTime, user, applyHabitsUpdate, loadHabits, completionDateFor, subtaskCarryDateFor]
+  );
+
+  // which steps are checked for a habit on the day being viewed
+  const getCheckedSubtasks = useCallback(
+    (habit: Habit): string[] =>
+      getCheckedSteps(habit, completionDateFor(habit), subtaskCarryDateFor(habit)),
+    [completionDateFor, subtaskCarryDateFor]
   );
 
   const updateIncrement = useCallback(
@@ -539,6 +601,8 @@ export function useHabits(viewingDate: Date = new Date()) {
     loadHabits,
     addHabit,
     toggleHabit,
+    toggleSubtask,
+    getCheckedSubtasks,
     updateIncrement,
     snoozeHabit,
     unsnoozeToToday,

@@ -49,6 +49,9 @@ interface HabitsListProps {
   onDeleteHabit?: (habitId: string) => void;
   onArchiveHabit?: (habitId: string) => void;
   onReloadHabits?: () => void;
+  // subtasks: checking a step, and which steps are checked on the day being viewed
+  onToggleSubtask?: (habitId: string, subtaskId: string) => void;
+  getCheckedSubtasks?: (habit: Habit) => string[];
 }
 
 
@@ -85,6 +88,8 @@ export default function HabitsList({
   onDeleteHabit,
   onArchiveHabit,
   onReloadHabits,
+  onToggleSubtask,
+  getCheckedSubtasks,
 }: HabitsListProps) {
   const router = useRouter();
   const currentDate = viewingDate || new Date();
@@ -283,6 +288,9 @@ export default function HabitsList({
     }));
   }, [orderedHabits, dateStr, userId, onReorderHabits]);
 
+  // the open habit, kept in step with the list so checking a step shows right away
+  const liveSelectedHabit = habits.find(h => h.id === selectedHabit?.id) ?? selectedHabit;
+
   const handleHabitPress = (habit: HabitWithStatus) => {
     setSelectedHabit(habit);
     setModalVisible(true);
@@ -425,6 +433,7 @@ export default function HabitsList({
                   onUnskipAndComplete={() => onUnskipAndCompleteHabit?.(item.habit.id)}
                   onSnooze={() => onSnoozeHabit?.(item.habit.id)}
                   onOpenTimeLog={handleOpenTimeLog}
+                  checkedSubtaskCount={getCheckedSubtasks?.(item.habit).length}
                 />
               </Sortable.Handle>
             );
@@ -551,6 +560,7 @@ export default function HabitsList({
                     onUnskipAndComplete={() => onUnskipAndCompleteHabit?.(habit.id)}
                     onSnooze={() => onSnoozeHabit?.(habit.id)}
                     onOpenTimeLog={handleOpenTimeLog}
+                    checkedSubtaskCount={getCheckedSubtasks?.(habit).length}
                   />
                 ))}
               </View>
@@ -577,7 +587,9 @@ export default function HabitsList({
 
       <HabitDetailModal
         visible={modalVisible}
-        habit={selectedHabit}
+        habit={liveSelectedHabit}
+        checkedSubtasks={liveSelectedHabit ? getCheckedSubtasks?.(liveSelectedHabit) : undefined}
+        onToggleSubtask={onToggleSubtask}
         resetHour={resetTime.hour}
         resetMin={resetTime.minute}
         viewingDateStr={dateStr}

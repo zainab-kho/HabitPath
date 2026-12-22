@@ -10,7 +10,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
-import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE, REWARD_COLORS } from '@/colors';
+import { BUTTON_COLORS, COLORS, HABIT_COLORS, OPACITY, PAGE, REWARD_COLORS } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants';
 import ShadowBox from '@/ui/ShadowBox';
 import { fontStyles } from '@/styles';
@@ -33,6 +33,10 @@ interface HabitDetailModalProps {
     // optimistic delete/archive — removes the habit from the list immediately
     onDelete?: (habitId: string) => void;
     onArchive?: (habitId: string) => void;
+    // subtasks: which steps are checked on the day being viewed, and checking one.
+    // without onToggleSubtask the list is read-only (like on the inbox page)
+    checkedSubtasks?: string[];
+    onToggleSubtask?: (habitId: string, subtaskId: string) => void;
 }
 
 const ICON_SIZE = 20;
@@ -230,7 +234,7 @@ function MoveDayPicker({ title, days, onPick, onCancel, onReset }: {
     );
 }
 
-export default function HabitDetailModal({ visible, habit, resetHour, resetMin, viewingDateStr, onClose, onUpdate, onUndoIncrement, onDelete, onArchive }: HabitDetailModalProps) {
+export default function HabitDetailModal({ visible, habit, resetHour, resetMin, viewingDateStr, onClose, onUpdate, onUndoIncrement, onDelete, onArchive, checkedSubtasks, onToggleSubtask }: HabitDetailModalProps) {
     const { user } = useAuth();
     const router = useRouter();
     const [showMore, setShowMore] = useState(false);
@@ -360,7 +364,7 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
 
     const handleDuplicate = () => {
         onClose();
-        const { id, completionHistory, completionEntries, incrementHistory, incrementAmount, streak, bestStreak, lastCompletedDate, snoozedFrom, snoozedUntil, skippedDates, archivedAt, ...rest } = habit;
+        const { id, completionHistory, completionEntries, incrementHistory, incrementAmount, subtaskHistory, streak, bestStreak, lastCompletedDate, snoozedFrom, snoozedUntil, skippedDates, archivedAt, ...rest } = habit;
         router.push({ pathname: '/(tabs)/habits/NewHabitPage', params: { editData: JSON.stringify(rest) } });
     };
 
@@ -435,6 +439,43 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                     </View>
 
                     <View style={{ height: 1, backgroundColor: 'rgba(0,0,0,0.1)', marginHorizontal: 20 }} />
+
+                    {/* subtasks: the habit is done once every step is checked */}
+                    {!!habit.subtasks?.length && (
+                        <>
+                            <View style={{ paddingHorizontal: 20, paddingVertical: 14, gap: 12 }}>
+                                {habit.subtasks.map((task) => {
+                                    const done = !!checkedSubtasks?.includes(task.id);
+                                    return (
+                                        <Pressable
+                                            key={task.id}
+                                            onPress={() => onToggleSubtask?.(habit.id, task.id)}
+                                            disabled={!onToggleSubtask}
+                                            style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
+                                        >
+                                            {/* same checkbox as the habit cards, a size smaller */}
+                                            <ShadowBox
+                                                shadowBorderRadius={6}
+                                                contentBorderRadius={6}
+                                                contentBorderColor={habit.keepUntil ? COLORS.Primary : '#000'}
+                                                shadowColor={habit.keepUntil ? COLORS.Primary : '#000'}
+                                                shadowBorderColor={habit.keepUntil ? COLORS.Primary : '#000'}
+                                                shadowOffset={{ x: 0, y: 1 }}
+                                            >
+                                                <View style={{ width: 20, height: 20, justifyContent: 'center', alignItems: 'center' }}>
+                                                    {done && <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#54d697' }}>✓</Text>}
+                                                </View>
+                                            </ShadowBox>
+                                            <Text style={[fontStyles.body, { flex: 1, fontSize: 14, opacity: done ? OPACITY.Faded : 1 }]}>
+                                                {task.title}
+                                            </Text>
+                                        </Pressable>
+                                    );
+                                })}
+                            </View>
+                            <View style={{ height: 1, backgroundColor: 'rgba(0,0,0,0.1)', marginHorizontal: 20 }} />
+                        </>
+                    )}
 
                     {/* stats (recurring habits only) */}
                     {habit.frequency !== 'None' && habit.frequency && (

@@ -58,6 +58,8 @@ export default function HabitsPage() {
     progressEarned,
     progressSkipped,
     toggleHabit,
+    toggleSubtask,
+    getCheckedSubtasks,
     updateIncrement,
     loadHabits,
     snoozeHabit,
@@ -280,6 +282,8 @@ export default function HabitsPage() {
           onDeleteHabit={deleteHabit}
           onArchiveHabit={archiveHabit}
           onReloadHabits={loadHabits}
+          onToggleSubtask={toggleSubtask}
+          getCheckedSubtasks={getCheckedSubtasks}
         />
 
         {/* snooze confirmation modal */}

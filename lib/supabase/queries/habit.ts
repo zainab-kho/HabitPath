@@ -93,6 +93,8 @@ export function mapHabitRow(row: any): Habit {
     incrementStep: row.increment_step || 1,
     incrementType: row.increment_type || undefined,
     incrementHistory: row.increment_history || {},
+    subtasks: row.subtasks || [],
+    subtaskHistory: row.subtask_history || {},
     path: row.path,
     pathColor: row.path_color,
     customType: row.custom_type ?? undefined,
@@ -133,15 +135,84 @@ export function applyToggleCompletion(
       // the day the completion actually happened — for keepUntil habits the
       // history entry sits on the cycle start, which can be days earlier
       lastCompletedDate: completed ? undefined : todayStr,
+      // the main checkbox checks every step, and unchecking it clears them
+      ...(habit.subtasks?.length
+        ? { subtaskHistory: withCheckedSteps(habit, dateStr, completed ? [] : habit.subtasks.map(t => t.id)) }
+        : {}),
     };
   });
+}
+
+// pure state change — no DB. checks or unchecks one step, and completes the habit
+// once every step is checked (unchecking any step un-completes it)
+export function applySubtaskToggle(
+  habitId: string,
+  subtaskId: string,
+  habits: Habit[],
+  dateStr: string,
+  resetHour: number,
+  resetMinute: number,
+  // a snoozed habit's first day back: steps checked before the snooze come along
+  carryFromDate?: string
+): Habit[] {
+  const todayStr = getHabitDate(new Date(), resetHour, resetMinute);
+
+  return habits.map(habit => {
+    if (habit.id !== habitId) return habit;
+
+    const checked = getCheckedSteps(habit, dateStr, carryFromDate);
+    const nextChecked = checked.includes(subtaskId)
+      ? checked.filter(id => id !== subtaskId)
+      : [...checked, subtaskId];
+
+    const allDone = (habit.subtasks ?? []).every(t => nextChecked.includes(t.id));
+    const history = habit.completionHistory || [];
+    const wasCompleted = history.includes(dateStr);
+
+    return {
+      ...habit,
+      // on a carry day an empty list is kept, so unchecked steps don't come back
+      subtaskHistory: withCheckedSteps(habit, dateStr, nextChecked, !!carryFromDate),
+      completionHistory: allDone
+        ? (wasCompleted ? history : [...history, dateStr])
+        : history.filter(d => d !== dateStr),
+      lastCompletedDate: allDone
+        ? (wasCompleted ? habit.lastCompletedDate : todayStr)
+        : undefined,
+    };
+  });
+}
+
+// the steps checked on a date, ignoring any that were deleted from the habit since.
+// carryFromDate adds the steps checked on that date too (see applySubtaskToggle)
+export function getCheckedSteps(habit: Habit, dateStr: string, carryFromDate?: string): string[] {
+  const ids = new Set((habit.subtasks ?? []).map(t => t.id));
+  const own = habit.subtaskHistory?.[dateStr];
+  // once the day has its own record (even an empty one), it stops carrying
+  const checked = own ?? (carryFromDate ? habit.subtaskHistory?.[carryFromDate] ?? [] : []);
+  return checked.filter(id => ids.has(id));
+}
+
+// subtaskHistory with one date's checked steps replaced (an empty list removes the date)
+function withCheckedSteps(
+  habit: Habit,
+  dateStr: string,
+  checked: string[],
+  keepEmpty = false,
+): Record<string, string[]> {
+  const { [dateStr]: _, ...rest } = habit.subtaskHistory ?? {};
+  return checked.length || keepEmpty ? { ...rest, [dateStr]: checked } : rest;
 }
 
 export async function persistHabitCompletion(target: Habit, userId: string): Promise<void> {
   // supabase returns errors instead of throwing them, so check for one
   const { error } = await supabase
     .from('habits')
-    .update({ completion_history: target.completionHistory })
+    .update({
+      completion_history: target.completionHistory,
+      // steps and completion are saved together so they can never disagree
+      ...(target.subtasks?.length ? { subtask_history: target.subtaskHistory ?? {} } : {}),
+    })
     .eq('id', target.id)
     .eq('user_id', userId);
   if (error) throw new Error(`Failed to update habit completion: ${error.message}`);

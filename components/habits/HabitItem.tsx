@@ -32,6 +32,8 @@ interface HabitItemProps {
   rightAction?: React.ReactNode;
   // extra badge in the badges row (e.g. "until Jul 10" for snoozed habits)
   statusBadge?: string;
+  // how many of the habit's subtasks are checked on this day
+  checkedSubtaskCount?: number;
 }
 
 const AUTO_COMPLETE_ON_GOAL = false;
@@ -51,6 +53,7 @@ export default function HabitItem({
   onOpenTimeLog,
   rightAction,
   statusBadge,
+  checkedSubtaskCount = 0,
 }: HabitItemProps) {
   const swipeableRef = useRef<SwipeableMethods>(null);
   const habitIconFile = HABIT_ICONS[habit.icon];
@@ -108,6 +111,10 @@ export default function HabitItem({
   const effectiveAmount = isTimeTracking ? weeklyTimeTotal : currentAmount;
   const isGoalReached = isIncrement && hasGoal && effectiveAmount >= goalAmount;
   const effectivelyCompleted = isCompleted || isGoalReached;
+
+  // subtasks: a completed habit always reads as every step done
+  const subtaskTotal = habit.subtasks?.length ?? 0;
+  const subtaskDone = effectivelyCompleted ? subtaskTotal : Math.min(checkedSubtaskCount, subtaskTotal);
 
   const progressPercentage = useMemo(() => {
     if (!isIncrement || !hasGoal || goalAmount <= 0) return 0;
@@ -351,6 +358,27 @@ export default function HabitItem({
                     </View>
                   )}
 
+                  {/* subtasks bar: same look as the increment bar, filled by steps checked */}
+                  {!!subtaskTotal && (
+                    <View style={styles.progressBarContainer}>
+                      <View
+                        style={[
+                          styles.progressBarFill,
+                          {
+                            width: `${(subtaskDone / subtaskTotal) * 100}%`,
+                            backgroundColor: effectivelyCompleted ? COLORS.Accent : HABIT_COLORS.Progress,
+                          },
+                        ]}
+                      />
+                      <View style={styles.progressOverlay} pointerEvents="none">
+                        <Image source={SYSTEM_ICONS.list} style={uiStyles.badgeIcon} />
+                        <Text style={styles.incrementBadgeText}>
+                          {subtaskDone} / {subtaskTotal}
+                        </Text>
+                      </View>
+                    </View>
+                  )}
+
                   {/* progress bar (goal exists) */}
                   {isIncrement && hasGoal && (
                     <View style={styles.progressBarContainer}>
@@ -525,9 +553,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#E9E4F0',
     position: 'relative',
   },
+  // no corner radius: the right edge stays flat, and the bar's own rounded ends clip the left
   progressBarFill: {
     height: '100%',
-    borderRadius: 3,
   },
   progressOverlay: {
     position: 'absolute',

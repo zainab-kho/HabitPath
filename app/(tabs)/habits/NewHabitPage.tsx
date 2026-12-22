@@ -14,11 +14,11 @@ import type { TextInputInstance } from 'react-native';
 import uuid from 'react-native-uuid';
 
 
-import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE, REWARD_COLORS, withOpacity } from '@/colors';
+import { BUTTON_COLORS, COLORS, HABIT_COLORS, OPACITY, PAGE, REWARD_COLORS, withOpacity } from '@/colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { STORAGE_KEYS } from '@/storage/keys';
-import { Habit } from '@/types/Habit';
+import { Habit, Subtask } from '@/types/Habit';
 import { formatDisplayDate, formatLocalDate, getHabitDate, getWeekDatesForDate, parseLocalDate } from '@/utils/dateUtils';
 import { getResetTime } from '@/lib/supabase/queries';
 
@@ -229,6 +229,24 @@ export default function NewHabitPage() {
                 if (pathData) setSelectedPathId(pathData.id);
             });
     }, [editHabit?.path, user]);
+
+    // subtasks. the newest step gets the keyboard when it's added
+    const [subtasks, setSubtasks] = useState<Subtask[]>(editHabit?.subtasks ?? []);
+    const [newSubtaskId, setNewSubtaskId] = useState<string | null>(null);
+
+    const addSubtask = () => {
+        const id = String(uuid.v4());
+        setSubtasks(prev => [...prev, { id, title: '' }]);
+        setNewSubtaskId(id);
+    };
+
+    const renameSubtask = (id: string, title: string) => {
+        setSubtasks(prev => prev.map(t => (t.id === id ? { ...t, title } : t)));
+    };
+
+    const removeSubtask = (id: string) => {
+        setSubtasks(prev => prev.filter(t => t.id !== id));
+    };
 
     // rewards
     const [rewardPoints, setRewardPoints] = useState<number>(editHabit?.rewardPoints ?? 1);
@@ -449,6 +467,10 @@ export default function NewHabitPage() {
                 increment_step: incrementType === 'Time' ? 1 : incrementStep,
                 increment_type: incrementType,
                 increment_goal: finalIncrementGoal,
+                // empty steps are dropped. increment habits have their own tracker, so no steps
+                subtasks: increment
+                    ? []
+                    : subtasks.map(t => ({ ...t, title: t.title.trim() })).filter(t => t.title),
                 path: pathName,
                 path_color: pathColorHex,
                 path_ids: selectedPathId ? [selectedPathId] : [],
@@ -780,6 +802,60 @@ export default function NewHabitPage() {
                             </View>
                         )}
                     </View>
+
+                    {/* subtasks: steps the habit needs before it counts as done.
+                        increment habits track their own progress, so they don't get them */}
+                    {!increment && (
+                        <View style={{ gap: 10 }}>
+                            <Text style={fontStyles.label}>
+                                SUBTASKS
+                            </Text>
+
+                            {subtasks.map((task) => (
+                                <View key={task.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                                    <TextInput
+                                        style={[
+                                            fontStyles.bodySmall,
+                                            {
+                                                flex: 1,
+                                                borderBottomWidth: 1,
+                                                borderBottomColor: COLORS.Accent,
+                                                paddingVertical: 6,
+                                            }
+                                        ]}
+                                        placeholder="Step"
+                                        placeholderTextColor={COLORS.Placeholder}
+                                        value={task.title}
+                                        onChangeText={(text) => renameSubtask(task.id, text)}
+                                        autoFocus={task.id === newSubtaskId}
+                                        cursorColor={COLORS.Primary}
+                                        selectionColor={COLORS.Primary}
+                                        onFocus={scrollToFocusedInput}
+                                        returnKeyType="next"
+                                        submitBehavior="submit"
+                                        // return adds the next step, unless this one is still empty
+                                        onSubmitEditing={() => { if (task.title.trim()) addSubtask(); }}
+                                    />
+                                    <Pressable onPress={() => removeSubtask(task.id)} hitSlop={10}>
+                                        <Text style={[fontStyles.body, { opacity: OPACITY.Secondary }]}>✕</Text>
+                                    </Pressable>
+                                </View>
+                            ))}
+
+                            <Pressable onPress={addSubtask} style={{ alignSelf: 'flex-start' }}>
+                                <ShadowBox
+                                    contentBackgroundColor="#fff"
+                                    contentBorderColor={COLORS.Primary}
+                                    shadowBorderColor={COLORS.Primary}
+                                    shadowColor={COLORS.Primary}
+                                >
+                                    <View style={{ paddingVertical: 6, paddingHorizontal: 12 }}>
+                                        <Text style={fontStyles.bodySmall}>+ Add subtask</Text>
+                                    </View>
+                                </ShadowBox>
+                            </Pressable>
+                        </View>
+                    )}
 
                     {/* scheduling */}
                     <View style={{ gap: 10 }}>

@@ -9,6 +9,7 @@ import { Alert } from 'react-native'
 
 import { COUNTDOWN_WIDGET_KEY } from '@/lib/countdown/widgetSync'
 import { lockThisDevice } from '@/lib/crypto/journalVault'
+import { markInstall } from '@/lib/crypto/keyStore'
 import { MEAL_PLAN_WIDGET_KEY } from '@/lib/mealPlan/mealPlanWidgetSync'
 import { clearAllReminders } from '@/lib/notifications'
 import { supabase } from '@/lib/supabase'
@@ -125,7 +126,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   /* ─── session ────────────────────────────────────────────────────────────── */
 
   useEffect(() => {
-    runCacheMigration()
+    // markInstall has to look at storage before the migration writes to it
+    markInstall()
+      .catch(err => console.error('[auth] install check failed:', err))
+      .then(runCacheMigration)
       .catch(err => console.error('[auth] cache migration failed:', err))
       .then(() => supabase.auth.getSession())
       .then(({ data: { session } }) => applyUser(session?.user ?? null))

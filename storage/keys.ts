@@ -32,6 +32,13 @@ export const STORAGE_KEYS = {
   // a phone setting, so it isn't wiped on sign out
   ICON_HINT_SEEN: '@icon_hint_seen',
 
+  // "fresh" or "updated": set the first time this install opens (see lib/crypto/keyStore.ts).
+  // a phone setting, so it isn't wiped on sign out
+  INSTALL_MARKER: '@install_marker',
+
+  // + a user id: says the journal was unlocked on THIS install, not one that was deleted
+  JOURNAL_UNLOCKED_HERE: '@journal_unlocked_here_',
+
   // which meal sections (breakfast, lunch...) show on the meal plan
   MEAL_PLAN_SECTIONS: '@meal_plan_sections',
 

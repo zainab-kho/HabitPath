@@ -38,6 +38,8 @@ export default function FeedbackModal({ visible, onClose, page = null }: Props) 
     if (visible) setMessage('');
   }, [visible]);
 
+  const canSend = !sending && !!message.trim();
+
   const send = async () => {
     if (!user || !message.trim()) return;
     setSending(true);
@@ -95,15 +97,15 @@ export default function FeedbackModal({ visible, onClose, page = null }: Props) 
                 </View>
               </ShadowBox>
             </Pressable>
-            <Pressable onPress={send} style={{ flex: 1 }} disabled={sending || !message.trim()}>
+            {/* grey and untappable while sending or with nothing typed, like the other save buttons */}
+            <Pressable onPress={send} style={{ flex: 1 }} disabled={!canSend}>
               <ShadowBox
-                contentBackgroundColor={BUTTON_COLORS.Save}
+                contentBackgroundColor={canSend ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
                 shadowBorderRadius={15}
-                style={{ opacity: sending || !message.trim() ? 0.5 : 1 }}
               >
                 <View style={{ paddingVertical: 6 }}>
                   <Text style={[fontStyles.body, { textAlign: 'center' }]}>
-                    {sending ? 'Sending…' : 'Send'}
+                    {sending ? 'Sending...' : 'Send'}
                   </Text>
                 </View>
               </ShadowBox>

@@ -662,17 +662,17 @@ export default function JournalPage() {
                           {/* media cards */}
                           {entry.song && canShowEntry && (
                             <View style={{ marginTop: 10, marginHorizontal: -10, }}>
-                              <SongCard lessContrast song={entry.song} />
+                              <SongCard noBorder song={entry.song} />
                             </View>
                           )}
                           {entry.book && canShowEntry && (
                             <View style={{ marginTop: 10, marginHorizontal: -10, }}>
-                              <SongCard lessContrast song={entry.book} type="book" />
+                              <SongCard noBorder song={entry.book} type="book" />
                             </View>
                           )}
                           {entry.show && canShowEntry && (
                             <View style={{ marginTop: 10, marginHorizontal: -10, }}>
-                              <SongCard lessContrast song={entry.show} type="show" />
+                              <SongCard noBorder song={entry.show} type="show" />
                             </View>
                           )}
 

@@ -466,17 +466,17 @@ export default function JournalEntryDetail() {
                 {/* media cards */}
                 {entry.song && (
                   <View style={{ marginTop: 12, marginHorizontal: -10 }}>
-                    <SongCard lessContrast song={entry.song} />
+                    <SongCard noBorder song={entry.song} />
                   </View>
                 )}
                 {entry.book && (
                   <View style={{ marginTop: 12, marginHorizontal: -10 }}>
-                    <SongCard lessContrast song={entry.book} type="book" />
+                    <SongCard noBorder song={entry.book} type="book" />
                   </View>
                 )}
                 {entry.show && (
                   <View style={{ marginTop: 12, marginHorizontal: -10 }}>
-                    <SongCard lessContrast song={entry.show} type="show" />
+                    <SongCard noBorder song={entry.show} type="show" />
                   </View>
                 )}
 

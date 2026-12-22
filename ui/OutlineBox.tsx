@@ -22,7 +22,7 @@ export default function OutlineBox({
   backgroundColor = '#fff',
   borderColor = '#000',
   borderWidth = 1,
-  borderRadius = 15,
+  borderRadius = 20,
 }: OutlineBoxProps) {
   return (
     <View style={[{ backgroundColor, borderColor, borderWidth, borderRadius }, style]}>

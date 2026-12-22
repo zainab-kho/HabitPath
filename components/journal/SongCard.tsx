@@ -5,7 +5,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants';
 import { MediaType, SongData } from '@/modals/SongPickerModal';
-import ShadowBox from '@/ui/ShadowBox';
+import OutlineBox from '@/ui/OutlineBox';
 import { fontStyles } from '@/styles';
 
 const MEDIA_LABELS: Record<MediaType, { note: string; icon: keyof typeof SYSTEM_ICONS }> = {
@@ -17,7 +17,8 @@ const MEDIA_LABELS: Record<MediaType, { note: string; icon: keyof typeof SYSTEM_
 interface SongCardProps {
     song: SongData;
     onRemove?: () => void;
-    lessContrast?: true;
+    // no outline, for reading an entry (the editing screens keep the border)
+    noBorder?: boolean;
     type?: MediaType;
 }
 
@@ -43,18 +44,12 @@ function hashColor(str: string): string {
     return SONG_PALETTE[hash % SONG_PALETTE.length];
 }
 
-export default function SongCard({ song, onRemove, lessContrast, type = 'song' }: SongCardProps) {
+export default function SongCard({ song, onRemove, noBorder, type = 'song' }: SongCardProps) {
     const { note, icon } = MEDIA_LABELS[type];
     const bgColor = hashColor(song.title + song.artist);
 
     return (
-        <ShadowBox
-            contentBackgroundColor={bgColor}
-            contentBorderColor={lessContrast ? 'transparent' : 'rgba(0,0,0,1)'}
-            shadowBorderRadius={20}
-            shadowOffset={lessContrast ? { x: 0, y: 0 } : { x: 0, y: 2 }}
-            style={{ marginBottom: 10 }}
-        >
+        <OutlineBox backgroundColor={bgColor} borderWidth={noBorder ? 0 : 1} style={{ marginBottom: 10 }}>
             <View style={styles.container}>
                 <Image
                     source={{ uri: song.artworkUrl }}
@@ -80,7 +75,7 @@ export default function SongCard({ song, onRemove, lessContrast, type = 'song' }
                     </Pressable>
                 )}
             </View>
-        </ShadowBox>
+        </OutlineBox>
     );
 }
 

@@ -2,7 +2,7 @@
 import { COLORS, PAGE } from '@/colors';
 import { SYSTEM_ICONS } from '@/constants';
 import { fontStyles, modalStyles } from '@/styles';
-import ShadowBox from '@/ui/ShadowBox';
+import OutlineBox from '@/ui/OutlineBox';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
     ActivityIndicator,
@@ -31,22 +31,18 @@ export type MediaType = 'song' | 'book' | 'show';
 const MEDIA_CONFIG: Record<MediaType, {
     title: string;
     placeholder: string;
-    emptyPrompt: string;
 }> = {
     song: {
         title: 'Add a song',
         placeholder: 'Search for a song or artist...',
-        emptyPrompt: 'What are you listening to?',
     },
     book: {
         title: 'Add a book',
         placeholder: 'Search for a book or author...',
-        emptyPrompt: 'What are you reading?',
     },
     show: {
         title: 'Add a show',
         placeholder: 'Search for a TV show...',
-        emptyPrompt: 'What are you watching?',
     },
 };
 
@@ -205,13 +201,7 @@ export default function SongPickerModal({ visible, onClose, onSelect, mediaType 
                     </View>
 
                     {/* search input */}
-                    <ShadowBox
-                        contentBackgroundColor='#fff'
-                        shadowBorderRadius={14}
-                        shadowOffset={{ x: 2, y: 2 }}
-                        style={{ marginBottom: 180 }}
-
-                    >
+                    <OutlineBox>
                         <View style={styles.searchRow}>
                             <Image
                                 source={SYSTEM_ICONS.search}
@@ -229,34 +219,29 @@ export default function SongPickerModal({ visible, onClose, onSelect, mediaType 
                                 clearButtonMode="while-editing"
                             />
                         </View>
-                        {/* results area */}
-                        <View style={styles.resultsContainer}>
-                            {isLoading ? (
-                                <View style={styles.centeredState}>
-                                    <ActivityIndicator color={PAGE.journal.primary[0]} size="small" />
-                                    <Text style={styles.stateText}>Searching...</Text>
-                                </View>
-                            ) : results.length > 0 ? (
-                                <ScrollView
-                                    showsVerticalScrollIndicator={false}
-                                    keyboardShouldPersistTaps="handled"
-                                >
-                                    {results.map(renderResult)}
-                                </ScrollView>
-                            ) : hasSearched ? (
-                                <View style={styles.centeredState}>
-                                    <Text style={[fontStyles.bodySmall, { color: '#999' }]}>No results found.</Text>
-                                </View>
-                            ) : (
-                                <View style={styles.centeredState}>
-                                    <Text style={[fontStyles.bodySmall, { color: '#999' }]}>{config.emptyPrompt}</Text>
-                                </View>
-                            )}
-                        </View>
-                    </ShadowBox>
-
-
-
+                        {/* results only show up once there's something to show, so the box is just the search bar until you type */}
+                        {(isLoading || hasSearched) && (
+                            <View style={styles.resultsContainer}>
+                                {isLoading ? (
+                                    <View style={styles.centeredState}>
+                                        <ActivityIndicator color={PAGE.journal.primary[0]} size="small" />
+                                        <Text style={styles.stateText}>Searching...</Text>
+                                    </View>
+                                ) : results.length > 0 ? (
+                                    <ScrollView
+                                        showsVerticalScrollIndicator={false}
+                                        keyboardShouldPersistTaps="handled"
+                                    >
+                                        {results.map(renderResult)}
+                                    </ScrollView>
+                                ) : (
+                                    <View style={styles.centeredState}>
+                                        <Text style={[fontStyles.bodySmall, { color: '#999' }]}>No results found.</Text>
+                                    </View>
+                                )}
+                            </View>
+                        )}
+                    </OutlineBox>
                 </Pressable>
             </Pressable>
         </Modal>
@@ -291,8 +276,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 12,
-        paddingTop: 10,
-        paddingBottom: 5,
+        paddingVertical: 10,
         gap: 8,
     },
 
@@ -307,9 +291,10 @@ const styles = StyleSheet.create({
     },
 
     resultsContainer: {
-        flex: 1,
-        minHeight: 200,
-        paddingTop: 5,
+        maxHeight: 320,
+        borderTopWidth: 1,
+        borderTopColor: '#f0f0f0',
+        paddingHorizontal: 10
     },
 
     centeredState: {
@@ -317,7 +302,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         gap: 8,
-        paddingVertical: 30,
+        paddingVertical: 20,
     },
 
     stateText: {

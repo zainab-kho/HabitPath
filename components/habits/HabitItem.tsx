@@ -204,13 +204,8 @@ export default function HabitItem({
       <>
         <ShadowBox
           style={styles.container}
-          contentBackgroundColor="#bdbbbb"
-          // no outline, so a skipped habit reads as set aside rather than a card to act on
-          contentBorderWidth={0}
-          shadowBorderRadius={15}
+          contentBackgroundColor="#ded4d4"
           shadowOffset={{ x: 0, y: 0 }}
-          shadowBorderWidth={0}
-          shadowColor="#ccc"
         >
           <View style={styles.content}>
             <View style={styles.mainRow}>
@@ -242,14 +237,14 @@ export default function HabitItem({
                 </View>
               </Pressable>
 
-              {/* red X to unskip */}
+              {/* unskip button */}
               <Pressable onPress={() => setUnskipModalVisible(true)}>
                 <ShadowBox
                   shadowBorderRadius={8}
                   contentBorderRadius={8}
                   contentBorderColor="#000"
                   contentBackgroundColor='#54d697'
-                  shadowOffset={{ x: -1, y: 1 }}
+                  shadowOffset={{ x: 0, y: 1 }}
                 >
                   <View style={{ width: 28, height: 28, borderRadius: 8, overflow: 'hidden', justifyContent: 'center', alignItems: 'center' }}>
                     <Image

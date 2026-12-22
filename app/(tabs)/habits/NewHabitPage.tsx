@@ -592,13 +592,12 @@ export default function NewHabitPage() {
                                 borderBottomWidth: 8,
                                 borderLeftColor: 'transparent',
                                 borderRightColor: 'transparent',
-                                borderBottomColor: '#000',
+                                borderBottomColor: COLORS.Accent,
                             }} />
                             <View style={{
                                 paddingVertical: 5,
                                 paddingHorizontal: 10,
                                 backgroundColor: COLORS.Accent,
-                                borderWidth: 1,
                                 borderRadius: 10,
                             }}>
                                 <Text style={fontStyles.bodySmall}>Tap to change the icon</Text>

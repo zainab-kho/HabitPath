@@ -1,7 +1,7 @@
 // @/components/TimerBanner.tsx
-// the floating bar that shows a habit timer while you're on other pages: the habit, the time,
-// and pause or play. tapping it opens the timer page. it sits just under the page header,
-// and hides on the timer page itself and when no timer is going
+// the floating bar that shows a running habit timer while you're on other pages: the habit,
+// the time, and pause. tapping it opens the timer page. it sits just under the page header,
+// and hides on the timer page itself, and once the timer is paused or stopped
 import { usePathname, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -61,7 +61,8 @@ export default function TimerBanner() {
     return () => clearInterval(id);
   }, [timer, running, onTimerPage]);
 
-  if (!timer || onTimerPage || !inApp) return null;
+  // only while it's counting: a paused timer is picked back up with the habit's play button
+  if (!timer || !running || onTimerPage || !inApp) return null;
 
   const handlePauseResume = async () => {
     if (busy) return;
@@ -92,7 +93,7 @@ export default function TimerBanner() {
             <Image source={HABIT_ICONS[timer.icon]} style={styles.icon} />
           )}
           <Text style={[fontStyles.body, styles.name]} numberOfLines={1}>{timer.name}</Text>
-          <Text style={[fontStyles.body, styles.time]}>{formatTime(elapsedMs(timer, now))}</Text>
+          <Text style={[fontStyles.body, styles.time]}>{formatTime((timer.loggedBefore ?? 0) * 60000 + elapsedMs(timer, now))}</Text>
 
           <Pressable onPress={handlePauseResume} hitSlop={{ top: 15, bottom: 15, left: 10, right: 20 }} disabled={busy}>
             {/* same as the habit card's box: filled with white pause while running, white with play when paused */}

@@ -18,6 +18,7 @@ import { HabitWithStatus } from '@/hooks/useHabits';
 import { clearHabitSnooze, saveHabitStartDate, saveTempSelectedDays } from '@/hooks/useDailyHabitOverrides';
 import { getWeekDatesForDate, getHabitDate, parseLocalDate, formatLocalDate, daysBetween } from '@/utils/dateUtils';
 import { isTimeTrackingHabit, matchesNthWeekday } from '@/utils/habitUtils';
+import { confirmStopTimerFor } from '@/lib/habitTimer';
 
 interface HabitDetailModalProps {
     visible: boolean;
@@ -360,7 +361,9 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
         }
     };
 
-    const handleEdit = () => {
+    // a running or paused timer is stopped (and saved) first, if you say so
+    const handleEdit = async () => {
+        if (!(await confirmStopTimerFor(habit.id))) return;
         onClose();
         router.push({ pathname: '/(tabs)/habits/NewHabitPage', params: { editId: habit.id, editData: JSON.stringify(habit) } });
     };
@@ -371,7 +374,8 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
         router.push({ pathname: '/(tabs)/habits/NewHabitPage', params: { editData: JSON.stringify(rest) } });
     };
 
-    const handleArchive = () => {
+    const handleArchive = async () => {
+        if (!(await confirmStopTimerFor(habit.id))) return;
         Alert.alert(
             'Archive Habit',
             'This habit will be hidden. You can restore it later.',
@@ -392,7 +396,8 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
         );
     };
 
-    const handleDelete = () => {
+    const handleDelete = async () => {
+        if (!(await confirmStopTimerFor(habit.id))) return;
         Alert.alert(
             'Delete Habit',
             'Are you sure? This cannot be undone.',

@@ -4,6 +4,7 @@
 // from the timestamps whenever something asks for it. only one timer runs at a time.
 // the timer page and the floating timer bar both read it, and hear about every change
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert } from 'react-native';
 
 import { supabase } from '@/lib/supabase';
 import { applyIncrementUpdate, mapHabitRow, persistHabitIncrement } from '@/lib/supabase/queries/habit';
@@ -153,4 +154,37 @@ export async function saveTimerToHabit(timer: ActiveTimer, upToGoal = false): Pr
   await persistHabitIncrement(updated, baseAmount + minutes, userId);
   await AsyncStorage.setItem(STORAGE_KEYS.HABITS_DIRTY, '1');
   return markSaved({ ...timer, loggedBefore, goal: habit.incrementGoal }, minutes);
+}
+
+/* ============================================================================
+   BEFORE CHANGING A HABIT
+============================================================================ */
+
+/**
+ * Before editing, deleting or archiving a habit: if its timer is running or paused, asks
+ * whether to stop it first (saving the time), since a changed goal or a gone habit would
+ * leave the timer out of step. Resolves true when it's fine to go on.
+ */
+export async function confirmStopTimerFor(habitId: string): Promise<boolean> {
+  const timer = await getActiveTimer();
+  if (!timer || timer.habitId !== habitId) return true;
+
+  return new Promise(resolve => {
+    Alert.alert(
+      'Timer running',
+      'Stop the timer and save your time first?',
+      [
+        { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+        {
+          text: 'Stop and continue',
+          onPress: async () => {
+            await saveTimerToHabit(await pauseTimer(timer));
+            await clearTimer();
+            resolve(true);
+          },
+        },
+      ],
+      { cancelable: true, onDismiss: () => resolve(false) },
+    );
+  });
 }

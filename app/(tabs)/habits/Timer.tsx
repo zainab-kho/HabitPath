@@ -233,7 +233,9 @@ export default function TimerPage() {
             <Image source={HABIT_ICONS[habit.icon]} style={styles.habitIcon} />
             <Text style={[fontStyles.h2, styles.name]} numberOfLines={2}>{habit.name}</Text>
 
-            <Text style={styles.clock}>{formatClock(sessionMs)}</Text>
+            {/* the habit's whole time today (or this week), not just this session, so starting
+                again carries on from where it was. (chunks will count their own time later) */}
+            <Text style={styles.clock}>{formatClock(loggedBefore * 60000 + sessionMs)}</Text>
 
             {/* time done out of the goal, this session included. the same bar as the habits page */}
             <View style={styles.bar}>

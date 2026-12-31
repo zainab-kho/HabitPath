@@ -91,7 +91,8 @@ export function mapHabitRow(row: any): Habit {
     incrementAmount: row.increment_amount || 0,
     incrementGoal: row.increment_goal || undefined,
     incrementStep: row.increment_step || 1,
-    incrementType: row.increment_type || undefined,
+    // Sips was renamed to Glasses
+    incrementType: row.increment_type === 'Sips' ? 'Glasses' : row.increment_type || undefined,
     incrementHistory: row.increment_history || {},
     timeGoalPeriod: row.time_goal_period === 'day' ? 'day' : 'week',
     subtasks: row.subtasks || [],

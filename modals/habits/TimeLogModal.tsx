@@ -4,11 +4,12 @@
 // Shows progress toward the day's or the week's goal with a progress bar.
 
 import React, { useState } from 'react';
-import { Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 
 import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE } from '@/colors';
 import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
+import Stepper from '@/ui/Stepper';
 import { formatMinutesAsTime } from '@/utils/dateUtils';
 
 interface TimeLogModalProps {
@@ -32,28 +33,34 @@ export default function TimeLogModal({
   habitColor = HABIT_COLORS.Progress,
   onLogTime,
 }: TimeLogModalProps) {
-  const [hours, setHours] = useState('0');
-  const [minutes, setMinutes] = useState('30');
+  const [hours, setHours] = useState(0);
+  const [minutes, setMinutes] = useState(30);
+
+  // 60 minutes or more rolls over into the hours
+  const handleMinutes = (next: number) => {
+    if (next >= 60) setHours(h => h + Math.floor(next / 60));
+    setMinutes(next % 60);
+  };
 
   const remaining = Math.max(0, goal - total);
   const progressPct = goal > 0 ? Math.min((total / goal) * 100, 100) : 0;
   const isGoalReached = total >= goal && goal > 0;
 
   const handleLog = () => {
-    const h = parseInt(hours) || 0;
-    const m = parseInt(minutes) || 0;
+    const h = hours;
+    const m = minutes;
     const totalMinutes = h * 60 + m;
     if (totalMinutes <= 0) return;
 
     onLogTime(totalMinutes);
-    setHours('0');
-    setMinutes('30');
+    setHours(0);
+    setMinutes(30);
     onClose();
   };
 
   const handleClose = () => {
-    setHours('0');
-    setMinutes('30');
+    setHours(0);
+    setMinutes(30);
     onClose();
   };
 
@@ -132,102 +139,10 @@ export default function TimeLogModal({
           </View>
 
           {/* time input */}
-          <View style={{
-            flexDirection: 'row',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: 12,
-            paddingHorizontal: 20,
-            marginBottom: 20,
-          }}>
-            {/* hours */}
-            <View style={{ alignItems: 'center', gap: 6 }}>
-              <Text style={[fontStyles.label, { fontSize: 10 }]}>HOURS</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <ShadowBox shadowColor={COLORS.Accent}>
-                  <Pressable
-                    onPress={() => setHours(prev => String(Math.max(0, (parseInt(prev) || 0) - 1)))}
-                    style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                  >
-                    <Text style={fontStyles.body}>-</Text>
-                  </Pressable>
-                </ShadowBox>
-
-                <ShadowBox shadowColor={COLORS.Accent}>
-                  <View style={{
-                    borderWidth: 2,
-                    borderColor: COLORS.Primary,
-                    width: 60,
-                    borderRadius: 20,
-                    justifyContent: 'center',
-                  }}>
-                    <TextInput
-                      style={[fontStyles.body, { textAlign: 'center', paddingVertical: 4 }]}
-                      keyboardType="numeric"
-                      value={hours}
-                      onChangeText={setHours}
-                      selectTextOnFocus
-                    />
-                  </View>
-                </ShadowBox>
-
-                <ShadowBox shadowColor={COLORS.Accent}>
-                  <Pressable
-                    onPress={() => setHours(prev => String((parseInt(prev) || 0) + 1))}
-                    style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                  >
-                    <Text style={fontStyles.body}>+</Text>
-                  </Pressable>
-                </ShadowBox>
-              </View>
-            </View>
-
-            <Text style={[fontStyles.h2, { marginTop: 16 }]}>:</Text>
-
-            {/* minutes */}
-            <View style={{ alignItems: 'center', gap: 6 }}>
-              <Text style={[fontStyles.label, { fontSize: 10 }]}>MINUTES</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <ShadowBox shadowColor={COLORS.Accent}>
-                  <Pressable
-                    onPress={() => setMinutes(prev => {
-                      const val = (parseInt(prev) || 0) - 15;
-                      return String(val < 0 ? 0 : val);
-                    })}
-                    style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                  >
-                    <Text style={fontStyles.body}>-</Text>
-                  </Pressable>
-                </ShadowBox>
-
-                <ShadowBox shadowColor={COLORS.Accent}>
-                  <View style={{
-                    borderWidth: 2,
-                    borderColor: COLORS.Primary,
-                    width: 60,
-                    borderRadius: 20,
-                    justifyContent: 'center',
-                  }}>
-                    <TextInput
-                      style={[fontStyles.body, { textAlign: 'center', paddingVertical: 4 }]}
-                      keyboardType="numeric"
-                      value={minutes}
-                      onChangeText={setMinutes}
-                      selectTextOnFocus
-                    />
-                  </View>
-                </ShadowBox>
-
-                <ShadowBox shadowColor={COLORS.Accent}>
-                  <Pressable
-                    onPress={() => setMinutes(prev => String((parseInt(prev) || 0) + 15))}
-                    style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                  >
-                    <Text style={fontStyles.body}>+</Text>
-                  </Pressable>
-                </ShadowBox>
-              </View>
-            </View>
+          {/* hours and minutes side by side (minutes in steps of 15), same steppers as New Habit */}
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 14, paddingHorizontal: 20, marginBottom: 20 }}>
+            <Stepper value={hours} onChange={setHours} unit="hr" width={66} gap={6} />
+            <Stepper value={minutes} onChange={handleMinutes} step={15} unit="min" width={66} gap={6} />
           </View>
 
           {/* action buttons */}

@@ -267,12 +267,19 @@ export default function NewHabitPage() {
     const [incrementType, setIncrementType] = useState<Habit['incrementType']>(editHabit?.incrementType ?? 'None');
     const [timeGoalHours, setTimeGoalHours] = useState(() => {
         if (editHabit?.incrementType === 'Time' && editHabit?.incrementGoal) return Math.floor(editHabit.incrementGoal / 60);
-        return 10;
+        return 1;
     });
     const [timeGoalMinutes, setTimeGoalMinutes] = useState(() => {
         if (editHabit?.incrementType === 'Time' && editHabit?.incrementGoal) return editHabit.incrementGoal % 60;
         return 0;
     });
+
+    // Time habits made before daily goals existed add up over the week and show every
+    // day. editing one keeps it that way, unless it's turned into a week goal
+    const isOldWeeklyTime = editHabit?.incrementType === 'Time'
+        && editHabit?.timeGoalPeriod !== 'day'
+        && editHabit?.frequency !== 'Weekly Goal';
+    const isWeeklyTime = incrementType === 'Time' && (isWeeklyGoal || isOldWeeklyTime);
 
     // paths
     interface PathOption { id: string; name: string; color: string; }
@@ -428,13 +435,15 @@ export default function NewHabitPage() {
                 ? (timeGoalHours * 60 + timeGoalMinutes)
                 : incrementGoal;
 
-            // Time-tracking habits should be Daily frequency so they show every day
-            const finalFrequency = incrementType === 'Time' ? 'Daily' : isWeeklyGoal ? 'Weekly Goal' : selectedFrequency;
+            // older weekly Time habits stay Daily so they keep showing every day.
+            // new Time habits follow the schedule like any habit (a week goal for weekly totals)
+            const keepOldWeeklyTime = incrementType === 'Time' && isOldWeeklyTime && !isWeeklyGoal;
+            const finalFrequency = keepOldWeeklyTime ? 'Daily' : isWeeklyGoal ? 'Weekly Goal' : selectedFrequency;
             // a Monthly frequency, OR a week goal with Monthly picked (a "monthly goal" that
             // only appears in the week containing its anchor day), carries a monthly anchor
             const usesMonthly = finalFrequency === 'Monthly'
                 || (finalFrequency === 'Weekly Goal' && selectedFrequency === 'Monthly');
-            const finalSelectedDays = incrementType === 'Time'
+            const finalSelectedDays = keepOldWeeklyTime
                 ? []
                 : (selectedFrequency === 'Weekly' || (selectedFrequency === 'Custom' && customType === 'weekly'))
                     ? selectedDays
@@ -467,6 +476,7 @@ export default function NewHabitPage() {
                 increment_step: incrementType === 'Time' ? 1 : incrementStep,
                 increment_type: incrementType,
                 increment_goal: finalIncrementGoal,
+                time_goal_period: isWeeklyTime ? 'week' : 'day',
                 // empty steps are dropped. increment habits have their own tracker, so no steps
                 subtasks: increment
                     ? []
@@ -1333,12 +1343,16 @@ export default function NewHabitPage() {
                                                 </View>
                                             </View>
 
-                                            {/* Weekly time goal (only for Time type) */}
+                                            {/* time goal (only for Time type). a week goal adds up over the week */}
                                             {incrementType === 'Time' && (
                                                 <View style={{ gap: 10 }}>
-                                                    <Text style={fontStyles.label}>WEEKLY TIME GOAL</Text>
+                                                    <Text style={fontStyles.label}>
+                                                        {isWeeklyTime ? 'WEEKLY TIME GOAL' : 'DAILY TIME GOAL'}
+                                                    </Text>
                                                     <Text style={[fontStyles.label, { opacity: 0.5, fontSize: 11 }]}>
-                                                        Set the total hours and minutes you want to log each week.
+                                                        {isWeeklyTime
+                                                            ? 'Set the total hours and minutes you want to log each week.'
+                                                            : 'Set the hours and minutes you want to log each day.'}
                                                     </Text>
 
                                                     <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 5 }}>

@@ -1,7 +1,7 @@
 // @/modals/habits/TimeLogModal.tsx
 //
-// Modal for logging time (hours + minutes) toward a weekly time-tracking habit.
-// Shows current weekly progress with a progress bar.
+// Modal for logging time (hours + minutes) toward a time-tracking habit.
+// Shows progress toward the day's or the week's goal with a progress bar.
 
 import React, { useState } from 'react';
 import { Modal, Pressable, Text, TextInput, View } from 'react-native';
@@ -15,8 +15,9 @@ interface TimeLogModalProps {
   visible: boolean;
   onClose: () => void;
   habitName: string;
-  weeklyTotal: number;    // minutes already logged this week
-  weeklyGoal: number;     // goal in minutes (e.g. 600 for 10h)
+  total: number;          // minutes already logged today, or this week for weekly goals
+  goal: number;           // goal in minutes (e.g. 600 for 10h)
+  period: 'day' | 'week'; // which one the goal is for
   habitColor?: string;
   onLogTime: (minutes: number) => void;
 }
@@ -25,17 +26,18 @@ export default function TimeLogModal({
   visible,
   onClose,
   habitName,
-  weeklyTotal,
-  weeklyGoal,
+  total,
+  goal,
+  period,
   habitColor = HABIT_COLORS.Progress,
   onLogTime,
 }: TimeLogModalProps) {
   const [hours, setHours] = useState('0');
   const [minutes, setMinutes] = useState('30');
 
-  const remaining = Math.max(0, weeklyGoal - weeklyTotal);
-  const progressPct = weeklyGoal > 0 ? Math.min((weeklyTotal / weeklyGoal) * 100, 100) : 0;
-  const isGoalReached = weeklyTotal >= weeklyGoal && weeklyGoal > 0;
+  const remaining = Math.max(0, goal - total);
+  const progressPct = goal > 0 ? Math.min((total / goal) * 100, 100) : 0;
+  const isGoalReached = total >= goal && goal > 0;
 
   const handleLog = () => {
     const h = parseInt(hours) || 0;
@@ -79,7 +81,7 @@ export default function TimeLogModal({
             </Text>
           </View>
 
-          {/* weekly progress bar */}
+          {/* progress bar */}
           <View style={{ paddingHorizontal: 20, marginBottom: 15 }}>
             <View style={{
               borderRadius: 20,
@@ -111,7 +113,7 @@ export default function TimeLogModal({
                   zIndex: 3,
                 }}>
                   <Text style={{ fontSize: 11, fontFamily: 'label', fontWeight: '600' }}>
-                    {formatMinutesAsTime(weeklyTotal)} / {formatMinutesAsTime(weeklyGoal)}
+                    {formatMinutesAsTime(total)} / {formatMinutesAsTime(goal)}
                   </Text>
                 </View>
               </View>
@@ -124,8 +126,8 @@ export default function TimeLogModal({
               fontSize: 11,
             }]}>
               {isGoalReached
-                ? 'Weekly goal reached!'
-                : `${formatMinutesAsTime(remaining)} left this week`}
+                ? (period === 'week' ? 'Weekly goal reached' : 'Goal reached for today')
+                : `${formatMinutesAsTime(remaining)} left ${period === 'week' ? 'this week' : 'today'}`}
             </Text>
           </View>
 

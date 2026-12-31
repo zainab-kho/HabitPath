@@ -14,6 +14,23 @@ export const isTimeTrackingHabit = (habit: Habit): boolean =>
   !!habit.increment && habit.incrementType === 'Time';
 
 /**
+ * True for Time habits whose goal adds up over the week (the older kind, and
+ * Time habits made as week goals). Daily Time habits reset each day.
+ */
+export const isWeeklyTimeHabit = (habit: Habit): boolean =>
+  isTimeTrackingHabit(habit) && habit.timeGoalPeriod !== 'day';
+
+/**
+ * Minutes logged toward a Time habit's goal: the week's total for weekly goals,
+ * or the day's amount for daily ones. `effectiveDateStr` is the date the day's
+ * progress is filed under (snoozedFrom, cycle start...), `dateStr` the day viewed.
+ */
+export const getTimeProgress = (habit: Habit, dateStr: string, effectiveDateStr: string): number =>
+  isWeeklyTimeHabit(habit)
+    ? getWeeklyTimeTotal(habit.incrementHistory, dateStr)
+    : getIncrementAmount(habit, effectiveDateStr);
+
+/**
  * Sums incrementHistory entries across all days of the week containing `dateStr`.
  * Returns total minutes logged for that week.
  */
@@ -629,9 +646,9 @@ export const getHabitStatus = (
 
   // completed via increment goal reached
   if (habit.increment) {
-    // Time-tracking habits: check weekly total instead of daily
+    // Time habits: the week's total or the day's, depending on the goal
     const amount = isTimeTrackingHabit(habit)
-      ? getWeeklyTimeTotal(habit.incrementHistory, dateStr)
+      ? getTimeProgress(habit, dateStr, effectiveDateStr)
       : getIncrementAmount(habit, effectiveDateStr);
 
     // goal logic must match HabitItem:
@@ -847,7 +864,7 @@ export const getProgressUnitsForDay = (
             : dateStr;
 
       const currentAmount = isTimeTrackingHabit(h)
-        ? getWeeklyTimeTotal(h.incrementHistory, dateStr)
+        ? getTimeProgress(h, dateStr, effectiveDate)
         : getIncrementAmount(h, effectiveDate);
       const goal = h.keepUntil
         ? (h.incrementGoal && h.incrementGoal > 0 ? h.incrementGoal : 1)

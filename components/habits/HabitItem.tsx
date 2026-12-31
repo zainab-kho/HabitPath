@@ -12,7 +12,7 @@ import ShadowBox from '@/ui/ShadowBox';
 import SwipeActionSlide from '@/ui/SwipeActionSlide';
 import { HabitWithStatus } from '@/hooks/useHabits';
 import { formatMinutesAsTime } from '@/utils/dateUtils';
-import { getHabitCycleStart, getIncrementAmount, isTimeTrackingHabit, getWeeklyTimeTotal } from '@/utils/habitUtils';
+import { getHabitCycleStart, getIncrementAmount, getTimeProgress, isTimeTrackingHabit } from '@/utils/habitUtils';
 import UnskipHabitModal from '@/modals/habits/UnskipHabit';
 
 interface HabitItemProps {
@@ -83,9 +83,9 @@ export default function HabitItem({
   // bucket — snoozing scatters their increments across dates)
   const currentAmount = getIncrementAmount(habit, effectiveDateStr);
 
-  // weekly total for time-tracking habits
-  const weeklyTimeTotal = isTimeTracking
-    ? getWeeklyTimeTotal(habit.incrementHistory, dateStr)
+  // time-tracking habits: the week's total or the day's, depending on the goal
+  const timeTotal = isTimeTracking
+    ? getTimeProgress(habit, dateStr, effectiveDateStr)
     : 0;
 
   // step size from increment_step
@@ -107,14 +107,15 @@ export default function HabitItem({
   const hasGoal = goalAmount > 0;
   const incrementType = habit.incrementType;
 
-  // For time-tracking habits, use weekly total for goal comparison
-  const effectiveAmount = isTimeTracking ? weeklyTimeTotal : currentAmount;
+  const effectiveAmount = isTimeTracking ? timeTotal : currentAmount;
   const isGoalReached = isIncrement && hasGoal && effectiveAmount >= goalAmount;
   const effectivelyCompleted = isCompleted || isGoalReached;
 
   // subtasks: a completed habit always reads as every step done
   const subtaskTotal = habit.subtasks?.length ?? 0;
   const subtaskDone = effectivelyCompleted ? subtaskTotal : Math.min(checkedSubtaskCount, subtaskTotal);
+  // increment habits with a goal already show a bar; their steps get a badge instead
+  const hasProgressBar = isIncrement && hasGoal;
 
   const progressPercentage = useMemo(() => {
     if (!isIncrement || !hasGoal || goalAmount <= 0) return 0;
@@ -358,8 +359,16 @@ export default function HabitItem({
                     </View>
                   )}
 
+                  {/* subtasks badge, when the habit already has a progress bar (time goes first) */}
+                  {!!subtaskTotal && hasProgressBar && (
+                    <View style={[uiStyles.badge, styles.subtasksBadge]}>
+                      <Image source={SYSTEM_ICONS.list} style={uiStyles.badgeIcon} />
+                      <Text style={uiStyles.badgeText}>{subtaskDone}/{subtaskTotal}</Text>
+                    </View>
+                  )}
+
                   {/* subtasks bar: same look as the increment bar, filled by steps checked */}
-                  {!!subtaskTotal && (
+                  {!!subtaskTotal && !hasProgressBar && (
                     <View style={styles.progressBarContainer}>
                       <View
                         style={[
@@ -507,6 +516,9 @@ const styles = StyleSheet.create({
     backgroundColor: REWARD_COLORS.Background,
     borderWidth: 1,
     borderColor: REWARD_COLORS.Accent,
+  },
+  subtasksBadge: {
+    backgroundColor: '#fff',
   },
   streak: {
     flexDirection: 'row',

@@ -100,6 +100,9 @@ export interface Habit {
   incrementType?: string; // e.g., 'miles', 'sips', 'reps', or 'Time' (special:
                           // goal is summed across the week, see isTimeTrackingHabit)
   incrementHistory?: Record<string, number>; // date -> amount mapping
+  // Time habits only: 'day' = the goal resets each day, 'week' = minutes add up
+  // over the week. rows from before this existed read as 'week'
+  timeGoalPeriod?: 'day' | 'week';
 
   // checklist steps. the habit is only done once every step is checked
   subtasks?: Subtask[];

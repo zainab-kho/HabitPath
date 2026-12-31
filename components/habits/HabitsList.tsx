@@ -9,7 +9,7 @@ import { useRouter } from 'expo-router';
 
 import HabitItem from '@/components/habits/HabitItem';
 import HabitSectionHeader from '@/components/habits/HabitSectionHeader';
-import { getHabitCycleStart, getWeeklyTimeTotal } from '@/utils/habitUtils';
+import { getHabitCycleStart, getTimeProgress, isWeeklyTimeHabit } from '@/utils/habitUtils';
 import HabitDetailModal from '@/modals/HabitDetailModal';
 import TimeLogModal from '@/modals/habits/TimeLogModal';
 import { COLORS, HABIT_COLORS, PAGE, REWARD_COLORS } from '@/colors';
@@ -604,8 +604,9 @@ export default function HabitsList({
         visible={timeLogVisible}
         onClose={() => setTimeLogVisible(false)}
         habitName={timeLogHabit?.name ?? ''}
-        weeklyTotal={timeLogHabit ? getWeeklyTimeTotal(timeLogHabit.incrementHistory, dateStr) : 0}
-        weeklyGoal={timeLogHabit?.incrementGoal ?? 0}
+        total={timeLogHabit ? getTimeProgress(timeLogHabit, dateStr, dateStr) : 0}
+        goal={timeLogHabit?.incrementGoal ?? 0}
+        period={timeLogHabit && isWeeklyTimeHabit(timeLogHabit) ? 'week' : 'day'}
         habitColor={timeLogHabit?.pathColor ?? undefined}
         onLogTime={handleLogTime}
       />

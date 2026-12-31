@@ -2,15 +2,20 @@
 // the timer for a habit with a time goal. it starts as soon as the page opens, counts up,
 // and keeps running if you leave the page or lock the phone (see lib/habitTimer.ts).
 // pausing and stopping save the minutes to the habit, and reaching the goal stops it by itself
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKeepAwake } from 'expo-keep-awake';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { COLORS, HABIT_COLORS, withOpacity } from '@/colors';
+import { COLORS, HABIT_COLORS, OPACITY, withOpacity } from '@/colors';
 import { HABIT_ICONS, SYSTEM_ICONS } from '@/constants';
+import { useAuth } from '@/contexts/AuthContext';
 import { useHabits } from '@/hooks/useHabits';
+import { createHabit, getCheckedSteps, persistSubtaskHistory } from '@/lib/supabase/queries/habit';
+import LeftoverTasksModal from '@/modals/habits/LeftoverTasksModal';
+import { STORAGE_KEYS } from '@/storage/keys';
 import {
   ActiveTimer,
   clearTimer,
@@ -27,7 +32,7 @@ import PageContainer from '@/ui/PageContainer';
 import PercentBar from '@/ui/PercentBar';
 import ShadowBox from '@/ui/ShadowBox';
 import { formatMinutesAsTime, getHabitDate } from '@/utils/dateUtils';
-import { getIncrementDate, getTimeProgress } from '@/utils/habitUtils';
+import { getCompletionDate, getIncrementDate, getTimeProgress, isHabitActiveToday } from '@/utils/habitUtils';
 
 /* ============================================================================
    HELPERS
@@ -58,7 +63,10 @@ export default function TimerPage() {
     try { return habitData ? JSON.parse(habitData) : undefined; } catch { return undefined; }
   }, [habitData]);
   const today = useMemo(() => new Date(), []);
-  const { allHabits, resetTime } = useHabits(today);
+  const { user } = useAuth();
+  const { allHabits, resetTime, toggleSubtask, getCheckedSubtasks } = useHabits(today);
+  // the loaded copy, for checking off steps (which saves through useHabits)
+  const loadedHabit = allHabits.find(h => h.id === habitId);
 
   // the copy from the list is the freshest (it already has time added a moment ago, which a
   // load from Supabase can miss if that save hasn't landed yet), so it's preferred
@@ -66,6 +74,7 @@ export default function TimerPage() {
   const [timer, setTimer] = useState<ActiveTimer | null>(null);
   const [now, setNow] = useState(Date.now());
   const [finished, setFinished] = useState(false);
+  const [showLeftovers, setShowLeftovers] = useState(false);
   const opened = useRef(false);
 
   // the habit's look, goal and time logged so far, copied onto the timer. the page and the
@@ -128,6 +137,14 @@ export default function TimerPage() {
     return () => clearInterval(id);
   }, [timer?.runningSince, finished]);
 
+  // the habit's steps, and which are checked today
+  const steps = habit?.subtasks ?? [];
+  // until the habits load, the copy from the list says which are checked, so they don't flash unchecked
+  const checkedSteps = loadedHabit
+    ? getCheckedSubtasks(loadedHabit)
+    : habit ? getCheckedSteps(habit, getCompletionDate(habit, today, resetTime.hour, resetTime.minute)) : [];
+  const leftovers = steps.filter(t => !checkedSteps.includes(t.id));
+
   const sessionMs = timer ? elapsedMs(timer, now) : 0;
   const fallback = habit ? infoFor(habit) : null;
   const loggedBefore = timer?.loggedBefore ?? fallback?.loggedBefore ?? 0;
@@ -143,8 +160,59 @@ export default function TimerPage() {
     (async () => {
       await saveTimerToHabit(timer, true);
       await clearTimer();
+      // steps still open: ask what to do with them
+      if (leftovers.length > 0) setShowLeftovers(true);
     })();
-  }, [timer, finished, goal, doneMinutes]);
+  }, [timer, finished, goal, doneMinutes, leftovers.length]);
+
+  // checking a step here saves it; the habit list reloads when you go back
+  const handleToggleStep = async (subtaskId: string) => {
+    await toggleSubtask(habitId, subtaskId);
+    await AsyncStorage.setItem(STORAGE_KEYS.HABITS_DIRTY, '1');
+  };
+
+  /* ---------- leftover steps at the goal ---------- */
+
+  // on the habit's next scheduled day, the steps finished today start checked, so only the
+  // leftovers are open
+  const handleMoveToNext = async () => {
+    if (!loadedHabit || !user) return;
+    const next = new Date(today);
+    for (let i = 1; i <= 60; i++) {
+      next.setDate(next.getDate() + 1);
+      if (isHabitActiveToday(loadedHabit, next, resetTime.hour, resetTime.minute)) {
+        const nextDate = getHabitDate(next, resetTime.hour, resetTime.minute);
+        await persistSubtaskHistory(
+          { ...loadedHabit, subtaskHistory: { ...loadedHabit.subtaskHistory, [nextDate]: checkedSteps } },
+          user.id,
+        );
+        await AsyncStorage.setItem(STORAGE_KEYS.HABITS_DIRTY, '1');
+        break;
+      }
+    }
+    setShowLeftovers(false);
+  };
+
+  // a one-time habit for tomorrow holding just the unfinished steps
+  const handleNewHabit = async () => {
+    if (!loadedHabit || !user) return;
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    await createHabit({
+      name: `${loadedHabit.name} (leftover)`,
+      icon: loadedHabit.icon,
+      frequency: 'None',
+      start_date: getHabitDate(tomorrow, resetTime.hour, resetTime.minute),
+      selected_date: 'Tomorrow',
+      selected_time_of_day: loadedHabit.selectedTimeOfDay ?? 'Anytime',
+      reward_points: 0,
+      path: loadedHabit.path ?? null,
+      path_color: loadedHabit.pathColor ?? null,
+      subtasks: leftovers,
+    }, user.id);
+    await AsyncStorage.setItem(STORAGE_KEYS.HABITS_DIRTY, '1');
+    setShowLeftovers(false);
+  };
 
   /* ---------- buttons ---------- */
 
@@ -205,6 +273,32 @@ export default function TimerPage() {
                   : `${formatMinutesAsTime(Math.floor(doneMinutes))} / ${formatMinutesAsTime(goal)}`}
               />
             </View>
+
+            {/* the habit's steps, checkable while the clock runs. scrolls when there are many */}
+            {steps.length > 0 && (
+              <ScrollView style={styles.steps} contentContainerStyle={styles.stepsContent}>
+                {steps.map(task => {
+                  const done = checkedSteps.includes(task.id);
+                  return (
+                    <Pressable
+                      key={task.id}
+                      onPress={() => handleToggleStep(task.id)}
+                      disabled={!loadedHabit}
+                      style={styles.stepRow}
+                    >
+                      <ShadowBox shadowBorderRadius={6} contentBorderRadius={6} shadowOffset={{ x: 0, y: 1 }}>
+                        <View style={styles.stepBox}>
+                          {done && <Text style={styles.stepCheck}>✓</Text>}
+                        </View>
+                      </ShadowBox>
+                      <Text style={[fontStyles.body, styles.stepText, done && { opacity: OPACITY.Faded }]}>
+                        {task.title}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            )}
           </View>
         )}
 
@@ -239,6 +333,15 @@ export default function TimerPage() {
           )}
         </View>}
       </PageContainer>
+
+      <LeftoverTasksModal
+        visible={showLeftovers}
+        title={`${formatMinutesAsTime(goal)} done`}
+        leftovers={leftovers}
+        onMoveToNext={handleMoveToNext}
+        onNewHabit={handleNewHabit}
+        onLeave={() => setShowLeftovers(false)}
+      />
     </View>
   );
 }
@@ -286,6 +389,35 @@ const styles = StyleSheet.create({
 
   bar: {
     width: '75%',
+  },
+
+  steps: {
+    width: '75%',
+    maxHeight: 170,
+    marginTop: 24,
+  },
+  stepsContent: {
+    gap: 10,
+  },
+  stepRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  stepBox: {
+    width: 20,
+    height: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  stepCheck: {
+    fontSize: 13,
+    fontWeight: 'bold',
+    color: '#54d697',
+  },
+  stepText: {
+    flex: 1,
+    fontSize: 14,
   },
 
   buttons: {

@@ -1,10 +1,10 @@
 // @/components/habits/HabitItem.tsx
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 
 import { useActiveTimer } from '@/hooks/useActiveTimer';
-import { pauseTimer, saveTimerToHabit } from '@/lib/habitTimer';
+import { elapsedMs, pauseTimer, saveTimerToHabit } from '@/lib/habitTimer';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Swipeable, { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { SharedValue } from 'react-native-reanimated';
@@ -91,10 +91,21 @@ export default function HabitItem({
   // bucket — snoozing scatters their increments across dates)
   const currentAmount = getIncrementAmount(habit, effectiveDateStr);
 
-  // time-tracking habits: the week's total or the day's, depending on the goal
-  const timeTotal = isTimeTracking
-    ? getTimeProgress(habit, dateStr, effectiveDateStr)
-    : 0;
+  // time-tracking habits: the week's total or the day's, depending on the goal. while this
+  // habit's timer runs, the bar counts along with it (refreshed every few seconds)
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!timerRunning) return;
+    const id = setInterval(() => setTick(t => t + 1), 5000);
+    return () => clearInterval(id);
+  }, [timerRunning]);
+  const savedTime = isTimeTracking ? getTimeProgress(habit, dateStr, effectiveDateStr) : 0;
+  // the timer's own total while it's going or paused, so pausing doesn't flash the older saved
+  // total for the moment before the list reloads
+  const timerForHabit = activeTimer?.habitId === habit.id ? activeTimer : null;
+  const timeTotal = timerForHabit
+    ? Math.max(savedTime, (timerForHabit.loggedBefore ?? savedTime) + elapsedMs(timerForHabit) / 60000)
+    : savedTime;
 
   // step size from increment_step
   const step = habit.incrementStep && habit.incrementStep > 0 ? habit.incrementStep : 1;
@@ -423,7 +434,7 @@ export default function HabitItem({
 
                         <Text style={styles.incrementBadgeText}>
                           {isTimeTracking
-                            ? `${formatMinutesAsTime(effectiveAmount)} / ${formatMinutesAsTime(goalAmount)}`
+                            ? `${formatMinutesAsTime(Math.floor(effectiveAmount))} / ${formatMinutesAsTime(goalAmount)}`
                             : incrementType && incrementType !== 'None'
                               ? `${goalAmount - currentAmount} ${incrementType.toLowerCase()} left`
                               : `${currentAmount} / ${goalAmount}`}

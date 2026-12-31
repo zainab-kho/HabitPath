@@ -501,7 +501,8 @@ export default function NewHabitPage() {
                 increment_goal: finalIncrementGoal,
                 time_goal_period: isWeeklyTime ? 'week' : 'day',
                 // empty steps are dropped. increment habits have their own tracker, so no steps
-                subtasks: increment || timeGoal
+                // (time goal habits do get them, as a checklist)
+                subtasks: increment
                     ? []
                     : subtasks.map(t => ({ ...t, title: t.title.trim() })).filter(t => t.title),
                 path: pathName,
@@ -836,9 +837,9 @@ export default function NewHabitPage() {
                         )}
                     </View>
 
-                    {/* subtasks: steps the habit needs before it counts as done.
-                        increment habits track their own progress, so they don't get them */}
-                    {!increment && !timeGoal && (
+                    {/* subtasks: steps the habit needs before it counts as done (for time goal habits,
+                        a checklist). increment habits track their own progress, so they don't get them */}
+                    {!increment && (
                         <View style={{ gap: 10 }}>
                             <Text style={fontStyles.label}>
                                 SUBTASKS

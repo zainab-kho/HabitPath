@@ -98,6 +98,27 @@ export function getIncrementAmount(habit: Habit, effectiveDate: string): number 
 }
 
 /**
+ * The date a check-off is filed under in completionHistory (and subtaskHistory), for the day
+ * being viewed. keepUntil: the cycle start. snoozed: snoozedFrom (only while active; increment
+ * habits include the arrival day). Weekly Goal: an existing record wherever it sits in the
+ * viewed week, otherwise the week's monday.
+ */
+export function getCompletionDate(habit: Habit, viewingDate: Date, resetHour: number, resetMinute: number): string {
+  const rawDs = getHabitDate(viewingDate, resetHour, resetMinute);
+  if (habit.frequency === 'Weekly Goal') {
+    const weekDays = getWeekDatesForDate(rawDs);
+    return weekDays.find(d => habit.completionHistory?.includes(d)) ?? weekDays[0];
+  }
+  if (habit.keepUntil) {
+    return getHabitCycleStart(habit, viewingDate, resetHour, resetMinute);
+  }
+  const snoozeDay = habit.snoozedUntil?.slice(0, 10);
+  const isSnoozedNow = habit.snoozedFrom && snoozeDay &&
+    (habit.increment ? rawDs <= snoozeDay : rawDs < snoozeDay);
+  return isSnoozedNow ? habit.snoozedFrom! : rawDs;
+}
+
+/**
  * The date an increment habit's progress is saved under, for the day being viewed.
  * Matches useHabits' updateIncrement: the cycle start for keepUntil and Weekly Goal
  * habits, and snoozedFrom through the snooze's arrival day (<=), so new progress joins

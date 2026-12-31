@@ -603,7 +603,7 @@ export default function HabitsList({
         onAddTime={(habit) => { setModalVisible(false); setTimeout(() => handleOpenTimeLog(habit), 300); }}
         onStartTimer={(habit) => {
           setModalVisible(false);
-          router.push({ pathname: '/(tabs)/habits/Timer', params: { habitId: habit.id, habitData: JSON.stringify(habit), resume: '1' } });
+          router.push({ pathname: '/(tabs)/habits/Timer', params: { habitId: habit.id, habitData: JSON.stringify(habit), resume: '1', color: habit.pathColor || COLORS.Primary } });
         }}
         onDelete={onDeleteHabit}
         onArchive={onArchiveHabit}

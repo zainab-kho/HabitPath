@@ -85,7 +85,7 @@ export default function TimerBanner() {
         shadowOffset={{ x: 0, y: 5 }}
       >
         <Pressable
-          onPress={() => router.push({ pathname: '/(tabs)/habits/Timer', params: { habitId: timer.habitId } })}
+          onPress={() => router.push({ pathname: '/(tabs)/habits/Timer', params: { habitId: timer.habitId, color: timer.color || COLORS.Primary } })}
           style={styles.row}
         >
           {!!timer.icon && HABIT_ICONS[timer.icon] && (

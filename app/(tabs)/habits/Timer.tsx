@@ -55,7 +55,9 @@ export default function TimerPage() {
   // for the habits to load. the loaded copy takes over once it's there
   // resume: opened with a play button, so a paused timer picks back up (the floating bar
   // just opens the page, leaving it paused)
-  const { habitId, habitData, resume } = useLocalSearchParams<{ habitId: string; habitData?: string; resume?: string }>();
+  // color: the path color, passed along so the gradient is right from the first frame
+  const { habitId, habitData, resume, color: colorParam } =
+    useLocalSearchParams<{ habitId: string; habitData?: string; resume?: string; color?: string }>();
   const initialHabit = useMemo<Habit | undefined>(() => {
     try { return habitData ? JSON.parse(habitData) : undefined; } catch { return undefined; }
   }, [habitData]);
@@ -157,18 +159,23 @@ export default function TimerPage() {
     return () => clearInterval(id);
   }, [timer?.runningSince, finished]);
 
-  const progress = habit && timer ? progressFor(habit, timer) : null;
-
-  // keep the floating bar's copy of the goal and earlier time right once the habits load
+  // the time logged before this session and the goal are copied onto the timer once, and the
+  // page shows those. working them out from the habit on every render made the bar jump while
+  // a save was half done (the habit updated a moment before the timer's saved minutes did)
+  const infoSynced = useRef(false);
   useEffect(() => {
-    if (!loadedHabit || !timer || !progress || finished) return;
-    const name = loadedHabit.name;
-    if (timer.loggedBefore === progress.loggedBefore && timer.goal === progress.goal && timer.name === name) return;
-    updateTimerInfo(timer, { ...infoFor(loadedHabit), loggedBefore: progress.loggedBefore }).then(setTimer);
-  }, [loadedHabit, timer, progress, finished, infoFor]);
+    if (!loadedHabit || !timer || finished || infoSynced.current) return;
+    infoSynced.current = true;
+    const { loggedBefore, goal } = progressFor(loadedHabit, timer);
+    if (timer.loggedBefore === loggedBefore && timer.goal === goal && timer.name === loadedHabit.name) return;
+    updateTimerInfo(timer, { ...infoFor(loadedHabit), loggedBefore }).then(setTimer);
+  }, [loadedHabit, timer, finished, infoFor, progressFor]);
+
   const sessionMs = timer ? elapsedMs(timer, now) : 0;
-  const doneMinutes = progress ? progress.loggedBefore + sessionMs / 60000 : 0;
-  const goal = progress?.goal ?? 0;
+  const fallback = habit && timer ? progressFor(habit, timer) : null;
+  const loggedBefore = timer?.loggedBefore ?? fallback?.loggedBefore ?? 0;
+  const goal = timer?.goal || fallback?.goal || 0;
+  const doneMinutes = timer ? loggedBefore + sessionMs / 60000 : 0;
   const pct = goal > 0 ? Math.min(doneMinutes / goal, 1) : 0;
 
   /* ---------- reaching the goal stops it ---------- */
@@ -206,7 +213,7 @@ export default function TimerPage() {
 
   /* ---------- page ---------- */
 
-  const color = habit?.pathColor || COLORS.Primary;
+  const color = habit?.pathColor || colorParam || COLORS.Primary;
   const running = !!timer?.runningSince && !finished;
 
   return (
@@ -241,8 +248,9 @@ export default function TimerPage() {
           </View>
         )}
 
-        {/* pause or play, and stop. once the goal is reached, just Done */}
-        {habit && <View style={styles.buttons}>
+        {/* pause or play, and stop, in a box of the path color like the color picker's. once the goal
+            is reached, just Done */}
+        {habit && <View style={[styles.buttons, { backgroundColor: withOpacity(color, 0.8) }]}>
           {finished ? (
             <Pressable onPress={() => router.back()}>
               <ShadowBox contentBorderRadius={20} shadowBorderRadius={20}>
@@ -254,7 +262,7 @@ export default function TimerPage() {
           ) : (
             <>
               <Pressable onPress={handlePauseResume} disabled={!timer}>
-                <ShadowBox contentBorderRadius={32} shadowBorderRadius={32}>
+                <ShadowBox contentBorderRadius={24} shadowBorderRadius={24}>
                   <View style={styles.roundButton}>
                     <Image source={running ? SYSTEM_ICONS.pause : SYSTEM_ICONS.play} style={styles.buttonIcon} />
                   </View>
@@ -262,7 +270,7 @@ export default function TimerPage() {
               </Pressable>
               {/* stop saves, so it waits the moment it takes for the habits to load */}
               <Pressable onPress={handleStop} disabled={!timer || loading}>
-                <ShadowBox contentBorderRadius={32} shadowBorderRadius={32}>
+                <ShadowBox contentBorderRadius={24} shadowBorderRadius={24}>
                   <View style={styles.roundButton}>
                     <Image source={SYSTEM_ICONS.stop} style={styles.buttonIcon} />
                   </View>
@@ -323,19 +331,22 @@ const styles = StyleSheet.create({
 
   buttons: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 28,
+    alignSelf: 'center',
+    gap: 22,
     marginBottom: 60,
+    padding: 20,
+    paddingHorizontal: 50,
+    borderRadius: 25,
   },
   roundButton: {
-    width: 64,
-    height: 64,
+    width: 48,
+    height: 48,
     justifyContent: 'center',
     alignItems: 'center',
   },
   buttonIcon: {
-    width: 26,
-    height: 26,
+    width: 18,
+    height: 18,
   },
   doneButton: {
     paddingVertical: 8,

@@ -1,10 +1,16 @@
 // @/lib/habitTimer.ts
 // the habit timer. it's saved as timestamps, not a ticking counter, so it keeps the right time
 // when you leave the timer page, lock the phone or close the app: time done is worked out
-// from the timestamps whenever something asks for it. only one timer runs at a time
+// from the timestamps whenever something asks for it. only one timer runs at a time.
+// the timer page and the floating timer bar both read it, and hear about every change
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { supabase } from '@/lib/supabase';
+import { applyIncrementUpdate, mapHabitRow, persistHabitIncrement } from '@/lib/supabase/queries/habit';
+import { getResetTime } from '@/lib/supabase/queries/settings';
 import { STORAGE_KEYS } from '@/storage/keys';
+import { getHabitDate } from '@/utils/dateUtils';
+import { getIncrementAmount, getIncrementDate, getTimeProgress } from '@/utils/habitUtils';
 
 export interface ActiveTimer {
   habitId: string;
@@ -14,6 +20,29 @@ export interface ActiveTimer {
   runningSince: number | null;
   // whole minutes of this session already saved to the habit, so saving again only adds the rest
   savedMinutes: number;
+
+  // a copy of the habit's look and goal, so the floating bar can show it without loading habits
+  name?: string;
+  icon?: string;
+  color?: string;
+  goal?: number;
+  // minutes logged before this session started
+  loggedBefore?: number;
+}
+
+export type TimerInfo = Pick<ActiveTimer, 'name' | 'icon' | 'color' | 'goal' | 'loggedBefore'>;
+
+/* ============================================================================
+   LISTENERS
+============================================================================ */
+
+// told about every change: the new timer (null when it ends), and whether minutes were saved
+type Listener = (timer: ActiveTimer | null, saved: boolean) => void;
+const listeners = new Set<Listener>();
+
+export function subscribeToTimer(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
 }
 
 /* ============================================================================
@@ -38,17 +67,24 @@ export function elapsedMs(timer: ActiveTimer, now = Date.now()): number {
 export const elapsedMinutes = (timer: ActiveTimer, now = Date.now()) =>
   Math.floor(elapsedMs(timer, now) / 60000);
 
+// true once this session has reached the habit's goal (only known when the goal was copied in)
+export function reachedGoal(timer: ActiveTimer, now = Date.now()): boolean {
+  if (!timer.goal || timer.loggedBefore === undefined) return false;
+  return timer.loggedBefore + elapsedMs(timer, now) / 60000 >= timer.goal;
+}
+
 /* ============================================================================
    CHANGING
 ============================================================================ */
 
-async function save(timer: ActiveTimer | null): Promise<void> {
+async function save(timer: ActiveTimer | null, saved = false): Promise<void> {
   if (timer) await AsyncStorage.setItem(STORAGE_KEYS.ACTIVE_TIMER, JSON.stringify(timer));
   else await AsyncStorage.removeItem(STORAGE_KEYS.ACTIVE_TIMER);
+  listeners.forEach(listener => listener(timer, saved));
 }
 
-export async function startTimer(habitId: string): Promise<ActiveTimer> {
-  const timer: ActiveTimer = { habitId, doneMs: 0, runningSince: Date.now(), savedMinutes: 0 };
+export async function startTimer(habitId: string, info: TimerInfo = {}): Promise<ActiveTimer> {
+  const timer: ActiveTimer = { habitId, doneMs: 0, runningSince: Date.now(), savedMinutes: 0, ...info };
   await save(timer);
   return timer;
 }
@@ -65,13 +101,56 @@ export async function resumeTimer(timer: ActiveTimer): Promise<ActiveTimer> {
   return running;
 }
 
+// refreshes the copied look and goal, like after time was added by hand
+export async function updateTimerInfo(timer: ActiveTimer, info: TimerInfo): Promise<ActiveTimer> {
+  const next = { ...timer, ...info };
+  await save(next);
+  return next;
+}
+
 // remembers how many of this session's minutes are already on the habit
 export async function markSaved(timer: ActiveTimer, savedMinutes: number): Promise<ActiveTimer> {
   const next = { ...timer, savedMinutes };
-  await save(next);
+  await save(next, true);
   return next;
 }
 
 export async function clearTimer(): Promise<void> {
   await save(null);
+}
+
+/* ============================================================================
+   SAVING FROM OUTSIDE THE TIMER PAGE
+============================================================================ */
+
+/**
+ * Puts the session's whole minutes on the habit, never past the goal, for the floating bar
+ * (the timer page saves through useHabits instead). Loads just this habit, so it works from
+ * any page. upToGoal saves the rest of the goal, for when the goal was reached.
+ */
+export async function saveTimerToHabit(timer: ActiveTimer, upToGoal = false): Promise<ActiveTimer> {
+  const { data: auth } = await supabase.auth.getUser();
+  const userId = auth.user?.id;
+  if (!userId) return timer;
+
+  const { data: row, error } = await supabase
+    .from('habits').select('*').eq('id', timer.habitId).eq('user_id', userId).single();
+  if (error || !row) return timer;
+
+  const habit = mapHabitRow(row);
+  const reset = await getResetTime();
+  const now = new Date();
+  const date = getIncrementDate(habit, now, reset.hour, reset.minute);
+  const todayStr = getHabitDate(now, reset.hour, reset.minute);
+
+  const baseAmount = getIncrementAmount(habit, date) - timer.savedMinutes;
+  const loggedBefore = getTimeProgress(habit, todayStr, date) - timer.savedMinutes;
+  const room = Math.max(0, (habit.incrementGoal ?? 0) - loggedBefore);
+  const minutes = upToGoal ? room : Math.min(elapsedMinutes(timer), room);
+  if (minutes === timer.savedMinutes) return timer;
+
+  const [updated] = applyIncrementUpdate(habit.id, [habit], date, baseAmount + minutes, reset.hour, reset.minute);
+  await persistHabitIncrement(updated, baseAmount + minutes, userId);
+  await AsyncStorage.setItem(STORAGE_KEYS.HABITS_DIRTY, '1');
+  return markSaved({ ...timer, loggedBefore, goal: habit.incrementGoal }, minutes);
 }

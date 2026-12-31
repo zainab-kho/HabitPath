@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { DrawerProvider } from '@/navigation/DrawerContext';
 import { NavTabsProvider } from '@/navigation/NavTabsContext';
 import { RootDrawer } from '@/navigation/RootDrawer';
+import TimerBanner from '@/components/TimerBanner';
 import { useFonts } from "expo-font";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { useEffect } from 'react';
@@ -74,6 +75,9 @@ function RootLayoutNav() {
             <Stack.Screen name="onboarding" />
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           </Stack>
+
+          {/* a habit timer that's going, shown over every page */}
+          {user && <TimerBanner />}
 
           {/* global drawer */}
           <RootDrawer />

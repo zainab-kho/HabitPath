@@ -22,6 +22,7 @@ import {
   pauseTimer,
   resumeTimer,
   startTimer,
+  updateTimerInfo,
 } from '@/lib/habitTimer';
 import { STORAGE_KEYS } from '@/storage/keys';
 import { fontStyles } from '@/styles';
@@ -91,6 +92,19 @@ export default function TimerPage() {
     return markSaved(t, minutes);
   }, [loading, progressFor, updateIncrement]);
 
+  // the habit's look and goal, copied onto the timer for the floating bar
+  const infoFor = useCallback((h: Habit) => ({
+    name: h.name,
+    icon: h.icon,
+    color: h.pathColor || COLORS.Primary,
+    goal: h.incrementGoal ?? 0,
+    loggedBefore: getTimeProgress(
+      h,
+      getHabitDate(today, resetTime.hour, resetTime.minute),
+      getIncrementDate(h, today, resetTime.hour, resetTime.minute),
+    ),
+  }), [today, resetTime]);
+
   /* ---------- open: pick up this habit's timer, or start one ---------- */
 
   useEffect(() => {
@@ -120,7 +134,7 @@ export default function TimerPage() {
               text: 'Stop and start',
               onPress: async () => {
                 await saveSession(other, existing);
-                setTimer(await startTimer(habit.id));
+                setTimer(await startTimer(habit.id, infoFor(habit)));
               },
             },
           ]
@@ -128,7 +142,7 @@ export default function TimerPage() {
         return;
       }
 
-      setTimer(await startTimer(habit.id));
+      setTimer(await startTimer(habit.id, infoFor(habit)));
     })();
   }, [loading, habit, allHabits, router, saveSession]);
 
@@ -142,6 +156,14 @@ export default function TimerPage() {
   }, [timer?.runningSince, finished]);
 
   const progress = habit && timer ? progressFor(habit, timer) : null;
+
+  // keep the floating bar's copy of the goal and earlier time right once the habits load
+  useEffect(() => {
+    if (!loadedHabit || !timer || !progress || finished) return;
+    const name = loadedHabit.name;
+    if (timer.loggedBefore === progress.loggedBefore && timer.goal === progress.goal && timer.name === name) return;
+    updateTimerInfo(timer, { ...infoFor(loadedHabit), loggedBefore: progress.loggedBefore }).then(setTimer);
+  }, [loadedHabit, timer, progress, finished, infoFor]);
   const sessionMs = timer ? elapsedMs(timer, now) : 0;
   const doneMinutes = progress ? progress.loggedBefore + sessionMs / 60000 : 0;
   const goal = progress?.goal ?? 0;

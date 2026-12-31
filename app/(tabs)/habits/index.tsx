@@ -2,6 +2,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
+import { subscribeToTimer } from '@/lib/habitTimer';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
 
@@ -164,6 +165,9 @@ export default function HabitsPage() {
 
   // check if viewing today
   const isViewingToday = isToday(viewingDate, resetTime.hour, resetTime.minute);
+
+  // the floating timer bar saved minutes while this page was open: show them
+  useEffect(() => subscribeToTimer((_, saved) => { if (saved) loadHabits(); }), [loadHabits]);
 
   useFocusEffect(
     useCallback(() => {

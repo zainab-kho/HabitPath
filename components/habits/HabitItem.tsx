@@ -165,7 +165,7 @@ export default function HabitItem({
       }
       const isToday = dateStr === getHabitDate(new Date(), resetTime.hour, resetTime.minute);
       if (effectivelyCompleted || !isToday) onOpenTimeLog?.(habit);
-      else router.push({ pathname: '/(tabs)/habits/Timer', params: { habitId: habit.id, habitData: JSON.stringify(habit) } });
+      else router.push({ pathname: '/(tabs)/habits/Timer', params: { habitId: habit.id, habitData: JSON.stringify(habit), resume: '1' } });
       return;
     }
 

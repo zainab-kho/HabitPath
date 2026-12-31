@@ -53,7 +53,9 @@ export default function TimerPage() {
   const router = useRouter();
   // the habit comes along from the list, so the page shows right away instead of waiting
   // for the habits to load. the loaded copy takes over once it's there
-  const { habitId, habitData } = useLocalSearchParams<{ habitId: string; habitData?: string }>();
+  // resume: opened with a play button, so a paused timer picks back up (the floating bar
+  // just opens the page, leaving it paused)
+  const { habitId, habitData, resume } = useLocalSearchParams<{ habitId: string; habitData?: string; resume?: string }>();
   const initialHabit = useMemo<Habit | undefined>(() => {
     try { return habitData ? JSON.parse(habitData) : undefined; } catch { return undefined; }
   }, [habitData]);
@@ -118,7 +120,7 @@ export default function TimerPage() {
       opened.current = true;
 
       if (existing?.habitId === habit.id) {
-        setTimer(existing);
+        setTimer(resume === '1' && !existing.runningSince ? await resumeTimer(existing) : existing);
         return;
       }
 
@@ -144,7 +146,7 @@ export default function TimerPage() {
 
       setTimer(await startTimer(habit.id, infoFor(habit)));
     })();
-  }, [loading, habit, allHabits, router, saveSession]);
+  }, [loading, habit, allHabits, router, saveSession, resume, infoFor]);
 
   /* ---------- tick once a second while running ---------- */
 

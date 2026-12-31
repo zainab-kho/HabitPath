@@ -1,6 +1,7 @@
 // @/components/habits/HabitItem.tsx
 import React, { useMemo, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
+import { useRouter } from 'expo-router';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Swipeable, { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { SharedValue } from 'react-native-reanimated';
@@ -11,7 +12,7 @@ import { fontStyles, uiStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import SwipeActionSlide from '@/ui/SwipeActionSlide';
 import { HabitWithStatus } from '@/hooks/useHabits';
-import { formatMinutesAsTime } from '@/utils/dateUtils';
+import { formatMinutesAsTime, getHabitDate } from '@/utils/dateUtils';
 import { getHabitCycleStart, getIncrementAmount, getTimeProgress, isTimeTrackingHabit } from '@/utils/habitUtils';
 import UnskipHabitModal from '@/modals/habits/UnskipHabit';
 
@@ -55,6 +56,7 @@ export default function HabitItem({
   statusBadge,
   checkedSubtaskCount = 0,
 }: HabitItemProps) {
+  const router = useRouter();
   const swipeableRef = useRef<SwipeableMethods>(null);
   const habitIconFile = HABIT_ICONS[habit.icon];
   const habitColor = habit.pathColor || COLORS.Primary;
@@ -148,9 +150,12 @@ export default function HabitItem({
       return;
     }
 
-    // time-tracking habits: open the time log modal
+    // time-tracking habits: play starts the timer (for today only). once the goal is
+    // reached, or on another day, it opens the add time popup instead
     if (isTimeTracking) {
-      onOpenTimeLog?.(habit);
+      const isToday = dateStr === getHabitDate(new Date(), resetTime.hour, resetTime.minute);
+      if (effectivelyCompleted || !isToday) onOpenTimeLog?.(habit);
+      else router.push({ pathname: '/(tabs)/habits/Timer', params: { habitId: habit.id, habitData: JSON.stringify(habit) } });
       return;
     }
 
@@ -441,7 +446,9 @@ export default function HabitItem({
                 shadowOffset={{ x: 0, y: 1 }}
               >
                 <View style={styles.checkbox}>
-                  {isIncrement ? (
+                  {isTimeTracking && !effectivelyCompleted ? (
+                    <Image source={SYSTEM_ICONS.play} style={styles.playIcon} />
+                  ) : isIncrement ? (
                     <Text
                       style={[
                         styles.rightTextDone,
@@ -540,6 +547,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 
+  playIcon: {
+    width: 12,
+    height: 12,
+  },
   checkbox: {
     width: 28,
     height: 28,

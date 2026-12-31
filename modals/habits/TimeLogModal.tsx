@@ -1,12 +1,13 @@
 // @/modals/habits/TimeLogModal.tsx
 //
-// Modal for logging time (hours + minutes) toward a time-tracking habit.
-// Shows progress toward the day's or the week's goal with a progress bar.
+// Modal for adding or removing time (hours + minutes) on a time-tracking habit.
+// Shows progress toward the day's or the week's goal. Adding stops at the goal,
+// and removing can't take the day below 0.
 
 import React, { useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 
-import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE } from '@/colors';
+import { BUTTON_COLORS, COLORS, HABIT_COLORS } from '@/colors';
 import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import Stepper from '@/ui/Stepper';
@@ -17,9 +18,11 @@ interface TimeLogModalProps {
   onClose: () => void;
   habitName: string;
   total: number;          // minutes already logged today, or this week for weekly goals
+  dayAmount: number;      // minutes logged on the day being changed: the most Remove can take off
   goal: number;           // goal in minutes (e.g. 600 for 10h)
   period: 'day' | 'week'; // which one the goal is for
   habitColor?: string;
+  // minutes to add, or a negative number to remove
   onLogTime: (minutes: number) => void;
 }
 
@@ -28,6 +31,7 @@ export default function TimeLogModal({
   onClose,
   habitName,
   total,
+  dayAmount,
   goal,
   period,
   habitColor = HABIT_COLORS.Progress,
@@ -46,17 +50,20 @@ export default function TimeLogModal({
   const progressPct = goal > 0 ? Math.min((total / goal) * 100, 100) : 0;
   const isGoalReached = total >= goal && goal > 0;
 
-  const handleLog = () => {
-    const h = hours;
-    const m = minutes;
-    const totalMinutes = h * 60 + m;
-    if (totalMinutes <= 0) return;
+  const entered = hours * 60 + minutes;
+  const canAdd = entered > 0 && remaining > 0;
+  const canRemove = entered > 0 && dayAmount > 0;
 
-    onLogTime(totalMinutes);
+  const finish = (delta: number) => {
+    onLogTime(delta);
     setHours(0);
     setMinutes(30);
     onClose();
   };
+
+  // adding stops at the goal, removing stops at 0
+  const handleAdd = () => { if (canAdd) finish(Math.min(entered, remaining)); };
+  const handleRemove = () => { if (canRemove) finish(-Math.min(entered, dayAmount)); };
 
   const handleClose = () => {
     setHours(0);
@@ -84,7 +91,7 @@ export default function TimeLogModal({
               {habitName}
             </Text>
             <Text style={[fontStyles.label, { textAlign: 'center', opacity: 0.6 }]}>
-              LOG TIME
+              ADD TIME
             </Text>
           </View>
 
@@ -135,15 +142,22 @@ export default function TimeLogModal({
               {isGoalReached
                 ? (period === 'week' ? 'Weekly goal reached' : 'Goal reached for today')
                 : `${formatMinutesAsTime(remaining)} left ${period === 'week' ? 'this week' : 'today'}`}
+              {period === 'week' && dayAmount > 0 ? `  ·  ${formatMinutesAsTime(dayAmount)} logged today` : ''}
             </Text>
           </View>
 
-          {/* time input */}
           {/* hours and minutes side by side (minutes in steps of 15), same steppers as New Habit */}
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 14, paddingHorizontal: 20, marginBottom: 20 }}>
             <Stepper value={hours} onChange={setHours} unit="hr" width={66} gap={6} />
             <Stepper value={minutes} onChange={handleMinutes} step={15} unit="min" width={66} gap={6} />
           </View>
+
+          {/* more than the goal has left: say Add will stop at the goal */}
+          {entered > remaining && remaining > 0 && (
+            <Text style={[fontStyles.label, { textAlign: 'center', opacity: 0.5, fontSize: 11, marginTop: -10, marginBottom: 15 }]}>
+              Add will log {formatMinutesAsTime(remaining)}, the rest of your goal
+            </Text>
+          )}
 
           {/* action buttons */}
           <View style={{ flexDirection: 'row', borderTopWidth: 1, padding: 10, gap: 10 }}>
@@ -160,14 +174,28 @@ export default function TimeLogModal({
               </ShadowBox>
             </Pressable>
 
-            <Pressable onPress={handleLog} style={{ flex: 1 }}>
+            {/* grey and untappable when there's nothing to remove or no room left in the goal */}
+            <Pressable onPress={handleRemove} style={{ flex: 1 }} disabled={!canRemove}>
               <ShadowBox
-                contentBackgroundColor={BUTTON_COLORS.Save}
+                contentBackgroundColor={canRemove ? '#FFE0E0' : BUTTON_COLORS.Disabled}
                 shadowBorderRadius={15}
               >
                 <View style={{ paddingVertical: 6 }}>
                   <Text style={[fontStyles.body, { textAlign: 'center' }]}>
-                    Log
+                    Remove
+                  </Text>
+                </View>
+              </ShadowBox>
+            </Pressable>
+
+            <Pressable onPress={handleAdd} style={{ flex: 1 }} disabled={!canAdd}>
+              <ShadowBox
+                contentBackgroundColor={canAdd ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
+                shadowBorderRadius={15}
+              >
+                <View style={{ paddingVertical: 6 }}>
+                  <Text style={[fontStyles.body, { textAlign: 'center' }]}>
+                    Add
                   </Text>
                 </View>
               </ShadowBox>

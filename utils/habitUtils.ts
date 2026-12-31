@@ -98,6 +98,21 @@ export function getIncrementAmount(habit: Habit, effectiveDate: string): number 
 }
 
 /**
+ * The date an increment habit's progress is saved under, for the day being viewed.
+ * Matches useHabits' updateIncrement: the cycle start for keepUntil and Weekly Goal
+ * habits, and snoozedFrom through the snooze's arrival day (<=), so new progress joins
+ * what was logged before the snooze.
+ */
+export function getIncrementDate(habit: Habit, viewingDate: Date, resetHour: number, resetMinute: number): string {
+  const dateStr = getHabitDate(viewingDate, resetHour, resetMinute);
+  if (habit.keepUntil || habit.frequency === 'Weekly Goal') {
+    return getHabitCycleStart(habit, viewingDate, resetHour, resetMinute);
+  }
+  const snoozeDay = habit.snoozedUntil?.slice(0, 10);
+  return habit.snoozedFrom && snoozeDay && dateStr <= snoozeDay ? habit.snoozedFrom : dateStr;
+}
+
+/**
  * Day-of-month a Monthly (specific-date mode) habit repeats on. Uses its own
  * `monthlyDay` field, falling back to the start date's day for habits created
  * before that field existed.

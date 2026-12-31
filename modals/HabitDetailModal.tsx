@@ -17,7 +17,7 @@ import { fontStyles } from '@/styles';
 import { HabitWithStatus } from '@/hooks/useHabits';
 import { clearHabitSnooze, saveHabitStartDate, saveTempSelectedDays } from '@/hooks/useDailyHabitOverrides';
 import { getWeekDatesForDate, getHabitDate, parseLocalDate, formatLocalDate, daysBetween } from '@/utils/dateUtils';
-import { matchesNthWeekday } from '@/utils/habitUtils';
+import { isTimeTrackingHabit, matchesNthWeekday } from '@/utils/habitUtils';
 
 interface HabitDetailModalProps {
     visible: boolean;
@@ -30,6 +30,9 @@ interface HabitDetailModalProps {
     onClose: () => void;
     onUpdate: () => void;
     onUndoIncrement?: (habitId: string) => void;
+    // time habits: opens the add time popup
+    onAddTime?: (habit: HabitWithStatus) => void;
+    onStartTimer?: (habit: HabitWithStatus) => void;
     // optimistic delete/archive — removes the habit from the list immediately
     onDelete?: (habitId: string) => void;
     onArchive?: (habitId: string) => void;
@@ -234,7 +237,7 @@ function MoveDayPicker({ title, days, onPick, onCancel, onReset }: {
     );
 }
 
-export default function HabitDetailModal({ visible, habit, resetHour, resetMin, viewingDateStr, onClose, onUpdate, onUndoIncrement, onDelete, onArchive, checkedSubtasks, onToggleSubtask }: HabitDetailModalProps) {
+export default function HabitDetailModal({ visible, habit, resetHour, resetMin, viewingDateStr, onClose, onUpdate, onUndoIncrement, onAddTime, onStartTimer, onDelete, onArchive, checkedSubtasks, onToggleSubtask }: HabitDetailModalProps) {
     const { user } = useAuth();
     const router = useRouter();
     const [showMore, setShowMore] = useState(false);
@@ -412,6 +415,8 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
     };
 
     const frequencyLabel = getFrequencyLabel(habit);
+    const isViewingToday = !viewingDateStr || viewingDateStr === getHabitDate(new Date(), resetHour, resetMin);
+    const canStartTimer = !!onStartTimer && isViewingToday && habit.status !== 'completed';
     const daysLabel = formatSelectedDays(habit.selectedDays);
 
     return (
@@ -559,8 +564,40 @@ export default function HabitDetailModal({ visible, habit, resetHour, resetMin, 
                         </View>
                     </View>
 
-                    {/* undo increment */}
-                    {habit.increment && onUndoIncrement && (
+                    {/* time habits: add time, and start the timer (today only, and not once the goal is reached) */}
+                    {isTimeTrackingHabit(habit) && onAddTime && (
+                        <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 20, marginBottom: 10 }}>
+                            <Pressable onPress={() => onAddTime(habit)} style={{ flex: 1 }}>
+                                <ShadowBox
+                                    contentBorderRadius={20}
+                                    shadowBorderRadius={20}
+                                    contentBackgroundColor={HABIT_COLORS.Progress}
+                                >
+                                    <View style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}>
+                                        <Text style={fontStyles.body}>Add time</Text>
+                                    </View>
+                                </ShadowBox>
+                            </Pressable>
+                            <Pressable
+                                onPress={() => onStartTimer?.(habit)}
+                                disabled={!canStartTimer}
+                                style={{ flex: 1 }}
+                            >
+                                <ShadowBox
+                                    contentBorderRadius={20}
+                                    shadowBorderRadius={20}
+                                    contentBackgroundColor={canStartTimer ? COLORS.Accent : BUTTON_COLORS.Disabled}
+                                >
+                                    <View style={{ paddingVertical: 5, paddingHorizontal: 15, alignItems: 'center' }}>
+                                        <Text style={fontStyles.body}>Start timer</Text>
+                                    </View>
+                                </ShadowBox>
+                            </Pressable>
+                        </View>
+                    )}
+
+                    {/* undo increment (time habits use Add time's Remove instead) */}
+                    {habit.increment && !isTimeTrackingHabit(habit) && onUndoIncrement && (
                         <View style={{ paddingHorizontal: 20, marginBottom: 10 }}>
                             <ShadowBox
                                 contentBorderRadius={20}

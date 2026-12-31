@@ -9,7 +9,7 @@ import { useRouter } from 'expo-router';
 
 import HabitItem from '@/components/habits/HabitItem';
 import HabitSectionHeader from '@/components/habits/HabitSectionHeader';
-import { getHabitCycleStart, getTimeProgress, isWeeklyTimeHabit } from '@/utils/habitUtils';
+import { getIncrementAmount, getIncrementDate, getTimeProgress, isWeeklyTimeHabit } from '@/utils/habitUtils';
 import HabitDetailModal from '@/modals/HabitDetailModal';
 import TimeLogModal from '@/modals/habits/TimeLogModal';
 import { COLORS, HABIT_COLORS, PAGE, REWARD_COLORS } from '@/colors';
@@ -115,29 +115,32 @@ export default function HabitsList({
     setTimeLogVisible(true);
   };
 
+  // the date a habit's increments are saved under, for the day on screen
+  const incrementDateFor = (habit: HabitWithStatus): string =>
+    getIncrementDate(habit, currentDate, resetTime.hour, resetTime.minute);
+
   const handleUndoIncrement = (habitId: string) => {
     if (!onIncrementUpdate) return;
     const habit = activeHabits.find(h => h.id === habitId);
     if (!habit?.increment) return;
 
-    // snoozed increments live on snoozedFrom through the arrival day (<=)
-    const snoozeDay = habit.snoozedUntil?.slice(0, 10);
-    const effectiveDate = (habit.keepUntil || habit.frequency === 'Weekly Goal')
-      ? getHabitCycleStart(habit, currentDate, resetTime.hour, resetTime.minute)
-      : habit.snoozedFrom && snoozeDay && dateStr <= snoozeDay
-        ? habit.snoozedFrom
-        : dateStr;
-
-    const currentAmount = habit.incrementHistory?.[effectiveDate] ?? 0;
+    const currentAmount = habit.incrementHistory?.[incrementDateFor(habit)] ?? 0;
     const step = habit.incrementStep && habit.incrementStep > 0 ? habit.incrementStep : 1;
     const newAmount = Math.max(0, currentAmount - step);
     onIncrementUpdate(habitId, newAmount);
   };
 
-  const handleLogTime = (minutes: number) => {
-    if (!timeLogHabit || !onIncrementUpdate) return;
-    const todayAmount = timeLogHabit.incrementHistory?.[dateStr] ?? 0;
-    onIncrementUpdate(timeLogHabit.id, todayAmount + minutes);
+  // the open time habit, kept in step with the list so the popup shows the latest totals
+  const liveTimeLogHabit = habits.find(h => h.id === timeLogHabit?.id) ?? timeLogHabit;
+
+  // minutes saved under the time habit's date (one-time habits add up every day's minutes)
+  const timeLoggedFor = (habit: HabitWithStatus) => getIncrementAmount(habit, incrementDateFor(habit));
+
+  // adds (or, when negative, removes) minutes. the popup keeps it within the goal and above 0
+  const handleLogTime = (deltaMinutes: number) => {
+    if (!liveTimeLogHabit || !onIncrementUpdate) return;
+    const newAmount = Math.max(0, timeLoggedFor(liveTimeLogHabit) + deltaMinutes);
+    onIncrementUpdate(liveTimeLogHabit.id, newAmount);
   };
 
   // already active-only from applyHabitsUpdate
@@ -596,6 +599,12 @@ export default function HabitsList({
         onClose={() => setModalVisible(false)}
         onUpdate={handleModalUpdate}
         onUndoIncrement={handleUndoIncrement}
+        // iOS can't show a popup while another is closing, so open it a moment later
+        onAddTime={(habit) => { setModalVisible(false); setTimeout(() => handleOpenTimeLog(habit), 300); }}
+        onStartTimer={(habit) => {
+          setModalVisible(false);
+          router.push({ pathname: '/(tabs)/habits/Timer', params: { habitId: habit.id, habitData: JSON.stringify(habit) } });
+        }}
         onDelete={onDeleteHabit}
         onArchive={onArchiveHabit}
       />
@@ -603,11 +612,12 @@ export default function HabitsList({
       <TimeLogModal
         visible={timeLogVisible}
         onClose={() => setTimeLogVisible(false)}
-        habitName={timeLogHabit?.name ?? ''}
-        total={timeLogHabit ? getTimeProgress(timeLogHabit, dateStr, dateStr) : 0}
-        goal={timeLogHabit?.incrementGoal ?? 0}
-        period={timeLogHabit && isWeeklyTimeHabit(timeLogHabit) ? 'week' : 'day'}
-        habitColor={timeLogHabit?.pathColor ?? undefined}
+        habitName={liveTimeLogHabit?.name ?? ''}
+        total={liveTimeLogHabit ? getTimeProgress(liveTimeLogHabit, dateStr, incrementDateFor(liveTimeLogHabit)) : 0}
+        dayAmount={liveTimeLogHabit ? timeLoggedFor(liveTimeLogHabit) : 0}
+        goal={liveTimeLogHabit?.incrementGoal ?? 0}
+        period={liveTimeLogHabit && isWeeklyTimeHabit(liveTimeLogHabit) ? 'week' : 'day'}
+        habitColor={liveTimeLogHabit?.pathColor ?? undefined}
         onLogTime={handleLogTime}
       />
     </GestureHandlerRootView>

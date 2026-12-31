@@ -95,9 +95,19 @@ export default function TimerBanner() {
           <Text style={[fontStyles.body, styles.time]}>{formatTime(elapsedMs(timer, now))}</Text>
 
           <Pressable onPress={handlePauseResume} hitSlop={{ top: 15, bottom: 15, left: 10, right: 20 }} disabled={busy}>
-            <ShadowBox shadowBorderRadius={8} contentBorderRadius={8} shadowOffset={{ x: 0, y: 1 }}>
+            {/* same as the habit card's box: filled with white pause while running, white with play when paused */}
+            <ShadowBox
+              shadowBorderRadius={8}
+              contentBorderRadius={8}
+              shadowOffset={{ x: 0, y: 1 }}
+              contentBackgroundColor={running ? COLORS.Primary : '#fff'}
+            >
               <View style={styles.checkbox}>
-                <Image source={running ? SYSTEM_ICONS.pause : SYSTEM_ICONS.play} style={styles.control} />
+                <Image
+                  source={running ? SYSTEM_ICONS.pause : SYSTEM_ICONS.play}
+                  style={styles.control}
+                  tintColor={running ? '#fff' : COLORS.Primary}
+                />
               </View>
             </ShadowBox>
           </Pressable>

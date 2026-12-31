@@ -2,6 +2,9 @@
 import React, { useMemo, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
+
+import { useActiveTimer } from '@/hooks/useActiveTimer';
+import { pauseTimer, saveTimerToHabit } from '@/lib/habitTimer';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Swipeable, { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { SharedValue } from 'react-native-reanimated';
@@ -57,6 +60,9 @@ export default function HabitItem({
   checkedSubtaskCount = 0,
 }: HabitItemProps) {
   const router = useRouter();
+  // this habit's timer, while it's counting
+  const activeTimer = useActiveTimer();
+  const timerRunning = !!activeTimer?.runningSince && activeTimer.habitId === habit.id;
   const swipeableRef = useRef<SwipeableMethods>(null);
   const habitIconFile = HABIT_ICONS[habit.icon];
   const habitColor = habit.pathColor || COLORS.Primary;
@@ -150,9 +156,13 @@ export default function HabitItem({
       return;
     }
 
-    // time-tracking habits: play starts the timer (for today only). once the goal is
-    // reached, or on another day, it opens the add time popup instead
+    // time-tracking habits: play starts the timer (for today only), and pause pauses it
+    // while it runs. once the goal is reached, or on another day, it opens add time instead
     if (isTimeTracking) {
+      if (timerRunning && activeTimer) {
+        pauseTimer(activeTimer).then(paused => saveTimerToHabit(paused));
+        return;
+      }
       const isToday = dateStr === getHabitDate(new Date(), resetTime.hour, resetTime.minute);
       if (effectivelyCompleted || !isToday) onOpenTimeLog?.(habit);
       else router.push({ pathname: '/(tabs)/habits/Timer', params: { habitId: habit.id, habitData: JSON.stringify(habit) } });
@@ -440,14 +450,17 @@ export default function HabitItem({
                 shadowBorderRadius={8}
                 contentBorderRadius={8}
                 contentBorderColor={habit.keepUntil ? COLORS.Primary : '#000'}
-                contentBackgroundColor="#fff"
+                // a running timer fills the box, like the skipped checkbox
+                contentBackgroundColor={timerRunning ? COLORS.Primary : '#fff'}
                 shadowColor={habit.keepUntil ? COLORS.Primary : '#000'}
                 shadowBorderColor={habit.keepUntil ? COLORS.Primary : '#000'}
                 shadowOffset={{ x: 0, y: 1 }}
               >
                 <View style={styles.checkbox}>
-                  {isTimeTracking && !effectivelyCompleted ? (
-                    <Image source={SYSTEM_ICONS.play} style={styles.playIcon} />
+                  {isTimeTracking && timerRunning ? (
+                    <Image source={SYSTEM_ICONS.pause} style={styles.playIcon} tintColor="#fff" />
+                  ) : isTimeTracking && !effectivelyCompleted ? (
+                    <Image source={SYSTEM_ICONS.play} style={styles.playIcon} tintColor={COLORS.Primary} />
                   ) : isIncrement ? (
                     <Text
                       style={[

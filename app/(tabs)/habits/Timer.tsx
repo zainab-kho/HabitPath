@@ -2,7 +2,6 @@
 // the timer for a habit with a time goal. it starts as soon as the page opens, counts up,
 // and keeps running if you leave the page or lock the phone (see lib/habitTimer.ts).
 // pausing and stopping save the minutes to the habit, and reaching the goal stops it by itself
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKeepAwake } from 'expo-keep-awake';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -15,23 +14,20 @@ import { useHabits } from '@/hooks/useHabits';
 import {
   ActiveTimer,
   clearTimer,
-  elapsedMinutes,
   elapsedMs,
   getActiveTimer,
-  markSaved,
   pauseTimer,
   resumeTimer,
+  saveTimerToHabit,
   startTimer,
-  updateTimerInfo,
 } from '@/lib/habitTimer';
-import { STORAGE_KEYS } from '@/storage/keys';
 import { fontStyles } from '@/styles';
 import { Habit } from '@/types/Habit';
 import PageContainer from '@/ui/PageContainer';
 import PercentBar from '@/ui/PercentBar';
 import ShadowBox from '@/ui/ShadowBox';
 import { formatMinutesAsTime, getHabitDate } from '@/utils/dateUtils';
-import { getIncrementAmount, getIncrementDate, getTimeProgress } from '@/utils/habitUtils';
+import { getIncrementDate, getTimeProgress } from '@/utils/habitUtils';
 
 /* ============================================================================
    HELPERS
@@ -52,7 +48,7 @@ export default function TimerPage() {
   useKeepAwake();
   const router = useRouter();
   // the habit comes along from the list, so the page shows right away instead of waiting
-  // for the habits to load. the loaded copy takes over once it's there
+  // for the habits to load
   // resume: opened with a play button, so a paused timer picks back up (the floating bar
   // just opens the page, leaving it paused)
   // color: the path color, passed along so the gradient is right from the first frame
@@ -62,41 +58,18 @@ export default function TimerPage() {
     try { return habitData ? JSON.parse(habitData) : undefined; } catch { return undefined; }
   }, [habitData]);
   const today = useMemo(() => new Date(), []);
-  const { allHabits, loading, resetTime, updateIncrement } = useHabits(today);
+  const { allHabits, resetTime } = useHabits(today);
 
-  const loadedHabit = allHabits.find(h => h.id === habitId);
-  const habit = loadedHabit ?? initialHabit;
+  // the copy from the list is the freshest (it already has time added a moment ago, which a
+  // load from Supabase can miss if that save hasn't landed yet), so it's preferred
+  const habit = initialHabit ?? allHabits.find(h => h.id === habitId);
   const [timer, setTimer] = useState<ActiveTimer | null>(null);
   const [now, setNow] = useState(Date.now());
   const [finished, setFinished] = useState(false);
   const opened = useRef(false);
 
-  // what's already on the habit, without this session's saved minutes
-  const progressFor = useCallback((h: Habit, t: ActiveTimer) => {
-    const date = getIncrementDate(h, today, resetTime.hour, resetTime.minute);
-    const todayStr = getHabitDate(today, resetTime.hour, resetTime.minute);
-    return {
-      baseAmount: getIncrementAmount(h, date) - t.savedMinutes,
-      loggedBefore: getTimeProgress(h, todayStr, date) - t.savedMinutes,
-      goal: h.incrementGoal ?? 0,
-    };
-  }, [today, resetTime]);
-
-  // puts the session's whole minutes on the habit, never past the goal
-  // (saving needs the loaded habits, so it waits until they're in)
-  const saveSession = useCallback(async (h: Habit, t: ActiveTimer, upToGoal = false): Promise<ActiveTimer> => {
-    if (loading) return t;
-    const { baseAmount, loggedBefore, goal } = progressFor(h, t);
-    const room = Math.max(0, goal - loggedBefore);
-    const minutes = upToGoal ? room : Math.min(elapsedMinutes(t), room);
-    if (minutes === t.savedMinutes) return t;
-
-    await updateIncrement(h.id, baseAmount + minutes);
-    await AsyncStorage.setItem(STORAGE_KEYS.HABITS_DIRTY, '1');
-    return markSaved(t, minutes);
-  }, [loading, progressFor, updateIncrement]);
-
-  // the habit's look and goal, copied onto the timer for the floating bar
+  // the habit's look, goal and time logged so far, copied onto the timer. the page and the
+  // floating bar show these, and every save refreshes them from Supabase
   const infoFor = useCallback((h: Habit) => ({
     name: h.name,
     icon: h.icon,
@@ -113,13 +86,10 @@ export default function TimerPage() {
 
   useEffect(() => {
     if (!habit || opened.current) return;
+    opened.current = true;
 
     (async () => {
       const existing = await getActiveTimer();
-      // another habit's timer: wait for the habits to load so it can be named and saved
-      if (existing && existing.habitId !== habit.id && loading) return;
-      if (opened.current) return;
-      opened.current = true;
 
       if (existing?.habitId === habit.id) {
         setTimer(resume === '1' && !existing.runningSince ? await resumeTimer(existing) : existing);
@@ -127,17 +97,16 @@ export default function TimerPage() {
       }
 
       // only one timer at a time
-      const other = existing && allHabits.find(h => h.id === existing.habitId);
-      if (existing && other) {
+      if (existing) {
         Alert.alert(
           'Another timer is running',
-          `Stop the timer for "${other.name}" and start this one? Its time will be saved.`,
+          `Stop the timer for "${existing.name ?? 'another habit'}" and start this one? Its time will be saved.`,
           [
             { text: 'Cancel', style: 'cancel', onPress: () => router.back() },
             {
               text: 'Stop and start',
               onPress: async () => {
-                await saveSession(other, existing);
+                await saveTimerToHabit(await pauseTimer(existing));
                 setTimer(await startTimer(habit.id, infoFor(habit)));
               },
             },
@@ -148,7 +117,7 @@ export default function TimerPage() {
 
       setTimer(await startTimer(habit.id, infoFor(habit)));
     })();
-  }, [loading, habit, allHabits, router, saveSession, resume, infoFor]);
+  }, [habit, router, resume, infoFor]);
 
   /* ---------- tick once a second while running ---------- */
 
@@ -159,20 +128,8 @@ export default function TimerPage() {
     return () => clearInterval(id);
   }, [timer?.runningSince, finished]);
 
-  // the time logged before this session and the goal are copied onto the timer once, and the
-  // page shows those. working them out from the habit on every render made the bar jump while
-  // a save was half done (the habit updated a moment before the timer's saved minutes did)
-  const infoSynced = useRef(false);
-  useEffect(() => {
-    if (!loadedHabit || !timer || finished || infoSynced.current) return;
-    infoSynced.current = true;
-    const { loggedBefore, goal } = progressFor(loadedHabit, timer);
-    if (timer.loggedBefore === loggedBefore && timer.goal === goal && timer.name === loadedHabit.name) return;
-    updateTimerInfo(timer, { ...infoFor(loadedHabit), loggedBefore }).then(setTimer);
-  }, [loadedHabit, timer, finished, infoFor, progressFor]);
-
   const sessionMs = timer ? elapsedMs(timer, now) : 0;
-  const fallback = habit && timer ? progressFor(habit, timer) : null;
+  const fallback = habit ? infoFor(habit) : null;
   const loggedBefore = timer?.loggedBefore ?? fallback?.loggedBefore ?? 0;
   const goal = timer?.goal || fallback?.goal || 0;
   const doneMinutes = timer ? loggedBefore + sessionMs / 60000 : 0;
@@ -181,25 +138,26 @@ export default function TimerPage() {
   /* ---------- reaching the goal stops it ---------- */
 
   useEffect(() => {
-    if (!loadedHabit || !timer || finished || goal <= 0 || doneMinutes < goal) return;
+    if (!timer || finished || goal <= 0 || doneMinutes < goal) return;
     setFinished(true);
     (async () => {
-      await saveSession(loadedHabit, timer, true);
+      await saveTimerToHabit(timer, true);
       await clearTimer();
     })();
-  }, [loadedHabit, timer, finished, goal, doneMinutes, saveSession]);
+  }, [timer, finished, goal, doneMinutes]);
 
   /* ---------- buttons ---------- */
 
+  // saving reads the habit fresh from Supabase, so it always adds to the latest total
   const handlePauseResume = async () => {
-    if (!habit || !timer) return;
-    if (timer.runningSince) setTimer(await saveSession(habit, await pauseTimer(timer)));
+    if (!timer) return;
+    if (timer.runningSince) setTimer(await saveTimerToHabit(await pauseTimer(timer)));
     else setTimer(await resumeTimer(timer));
   };
 
   const handleStop = async () => {
-    if (habit && timer && !finished) {
-      await saveSession(habit, await pauseTimer(timer));
+    if (timer && !finished) {
+      await saveTimerToHabit(await pauseTimer(timer));
       await clearTimer();
     }
     router.back();
@@ -207,7 +165,7 @@ export default function TimerPage() {
 
   // leaving keeps the timer running; save what's done so far so the habit list shows it
   const handleMinimize = async () => {
-    if (habit && timer && !finished) setTimer(await saveSession(habit, timer));
+    if (timer && !finished) setTimer(await saveTimerToHabit(timer));
     router.back();
   };
 
@@ -270,8 +228,7 @@ export default function TimerPage() {
                   </View>
                 </ShadowBox>
               </Pressable>
-              {/* stop saves, so it waits the moment it takes for the habits to load */}
-              <Pressable onPress={handleStop} disabled={!timer || loading}>
+              <Pressable onPress={handleStop} disabled={!timer}>
                 <ShadowBox contentBorderRadius={24} shadowBorderRadius={24}>
                   <View style={styles.roundButton}>
                     <Image source={SYSTEM_ICONS.stop} style={styles.buttonIcon} />

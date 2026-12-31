@@ -6,6 +6,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert } from 'react-native';
 
+import { cancelTimerGoalAlert, ensureNotificationPermission, scheduleTimerGoalAlert } from '@/lib/notifications';
 import { supabase } from '@/lib/supabase';
 import { applyIncrementUpdate, mapHabitRow, persistHabitIncrement } from '@/lib/supabase/queries/habit';
 import { getResetTime } from '@/lib/supabase/queries/settings';
@@ -82,9 +83,23 @@ async function save(timer: ActiveTimer | null, saved = false): Promise<void> {
   if (timer) await AsyncStorage.setItem(STORAGE_KEYS.ACTIVE_TIMER, JSON.stringify(timer));
   else await AsyncStorage.removeItem(STORAGE_KEYS.ACTIVE_TIMER);
   listeners.forEach(listener => listener(timer, saved));
+  syncGoalAlert(timer).catch(() => {});
+}
+
+// keeps the "goal reached" notification in step: set for when a running timer will reach
+// its goal, gone while paused or stopped
+async function syncGoalAlert(timer: ActiveTimer | null): Promise<void> {
+  if (!timer?.runningSince || !timer.goal || timer.loggedBefore === undefined) {
+    await cancelTimerGoalAlert();
+    return;
+  }
+  const leftMs = (timer.goal - timer.loggedBefore) * 60000 - elapsedMs(timer);
+  await scheduleTimerGoalAlert(timer.name ?? 'Timer', timer.goal, new Date(Date.now() + leftMs));
 }
 
 export async function startTimer(habitId: string, info: TimerInfo = {}): Promise<ActiveTimer> {
+  // the goal notification needs permission. asked here, the first time a timer starts
+  await ensureNotificationPermission().catch(() => false);
   const timer: ActiveTimer = { habitId, doneMs: 0, runningSince: Date.now(), savedMinutes: 0, ...info };
   await save(timer);
   return timer;
@@ -148,7 +163,12 @@ export async function saveTimerToHabit(timer: ActiveTimer, upToGoal = false): Pr
   const loggedBefore = getTimeProgress(habit, todayStr, date) - timer.savedMinutes;
   const room = Math.max(0, (habit.incrementGoal ?? 0) - loggedBefore);
   const minutes = upToGoal ? room : Math.min(elapsedMinutes(timer), room);
-  if (minutes === timer.savedMinutes) return timer;
+
+  // nothing new to save: still refresh the copied total and goal if they changed elsewhere
+  if (minutes === timer.savedMinutes) {
+    if (timer.loggedBefore === loggedBefore && timer.goal === habit.incrementGoal) return timer;
+    return updateTimerInfo(timer, { loggedBefore, goal: habit.incrementGoal });
+  }
 
   const [updated] = applyIncrementUpdate(habit.id, [habit], date, baseAmount + minutes, reset.hour, reset.minute);
   await persistHabitIncrement(updated, baseAmount + minutes, userId);

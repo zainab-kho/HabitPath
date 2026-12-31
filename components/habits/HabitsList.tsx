@@ -12,6 +12,7 @@ import HabitSectionHeader from '@/components/habits/HabitSectionHeader';
 import { getIncrementAmount, getIncrementDate, getTimeProgress, isWeeklyTimeHabit } from '@/utils/habitUtils';
 import HabitDetailModal from '@/modals/HabitDetailModal';
 import TimeLogModal from '@/modals/habits/TimeLogModal';
+import { clearTimer, elapsedMinutes, getActiveTimer } from '@/lib/habitTimer';
 import { COLORS, HABIT_COLORS, PAGE, REWARD_COLORS } from '@/colors';
 import { emptyTimeBuckets, SYSTEM_ICONS, TIME_OPTIONS, TimeOfDay } from '@/constants';
 import { STORAGE_KEYS } from '@/storage/keys';
@@ -136,11 +137,24 @@ export default function HabitsList({
   // minutes saved under the time habit's date (one-time habits add up every day's minutes)
   const timeLoggedFor = (habit: HabitWithStatus) => getIncrementAmount(habit, incrementDateFor(habit));
 
-  // adds (or, when negative, removes) minutes. the popup keeps it within the goal and above 0
-  const handleLogTime = (deltaMinutes: number) => {
-    if (!liveTimeLogHabit || !onIncrementUpdate) return;
-    const newAmount = Math.max(0, timeLoggedFor(liveTimeLogHabit) + deltaMinutes);
-    onIncrementUpdate(liveTimeLogHabit.id, newAmount);
+  // adds (or, when negative, removes) minutes. the popup keeps it within the goal and above 0.
+  // a timer going on this habit stops, and its unsaved minutes go in the same save, so the
+  // total is written once and nothing gets out of step
+  const handleLogTime = async (deltaMinutes: number) => {
+    const habit = liveTimeLogHabit;
+    if (!habit || !onIncrementUpdate) return;
+
+    let unsaved = 0;
+    const timer = await getActiveTimer();
+    if (timer?.habitId === habit.id) {
+      unsaved = Math.max(0, elapsedMinutes(timer) - timer.savedMinutes);
+      await clearTimer();
+    }
+
+    const amount = timeLoggedFor(habit);
+    const room = Math.max(0, (habit.incrementGoal ?? 0) - getTimeProgress(habit, dateStr, incrementDateFor(habit)));
+    const change = Math.min(unsaved + deltaMinutes, room);
+    onIncrementUpdate(habit.id, Math.max(0, amount + change));
   };
 
   // already active-only from applyHabitsUpdate

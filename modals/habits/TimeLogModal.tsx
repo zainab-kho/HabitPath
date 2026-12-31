@@ -1,23 +1,28 @@
 // @/modals/habits/TimeLogModal.tsx
 //
-// Modal for logging time (hours + minutes) toward a weekly time-tracking habit.
-// Shows current weekly progress with a progress bar.
+// Modal for adding or removing time (hours + minutes) on a time-tracking habit.
+// Shows progress toward the day's or the week's goal. Adding stops at the goal,
+// and removing can't take the day below 0.
 
 import React, { useState } from 'react';
-import { Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 
-import { BUTTON_COLORS, COLORS, HABIT_COLORS, PAGE } from '@/colors';
+import { BUTTON_COLORS, COLORS, HABIT_COLORS } from '@/colors';
 import { fontStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
+import Stepper from '@/ui/Stepper';
 import { formatMinutesAsTime } from '@/utils/dateUtils';
 
 interface TimeLogModalProps {
   visible: boolean;
   onClose: () => void;
   habitName: string;
-  weeklyTotal: number;    // minutes already logged this week
-  weeklyGoal: number;     // goal in minutes (e.g. 600 for 10h)
+  total: number;          // minutes already logged today, or this week for weekly goals
+  dayAmount: number;      // minutes logged on the day being changed: the most Remove can take off
+  goal: number;           // goal in minutes (e.g. 600 for 10h)
+  period: 'day' | 'week'; // which one the goal is for
   habitColor?: string;
+  // minutes to add, or a negative number to remove
   onLogTime: (minutes: number) => void;
 }
 
@@ -25,33 +30,44 @@ export default function TimeLogModal({
   visible,
   onClose,
   habitName,
-  weeklyTotal,
-  weeklyGoal,
+  total,
+  dayAmount,
+  goal,
+  period,
   habitColor = HABIT_COLORS.Progress,
   onLogTime,
 }: TimeLogModalProps) {
-  const [hours, setHours] = useState('0');
-  const [minutes, setMinutes] = useState('30');
+  const [hours, setHours] = useState(0);
+  const [minutes, setMinutes] = useState(30);
 
-  const remaining = Math.max(0, weeklyGoal - weeklyTotal);
-  const progressPct = weeklyGoal > 0 ? Math.min((weeklyTotal / weeklyGoal) * 100, 100) : 0;
-  const isGoalReached = weeklyTotal >= weeklyGoal && weeklyGoal > 0;
+  // 60 minutes or more rolls over into the hours
+  const handleMinutes = (next: number) => {
+    if (next >= 60) setHours(h => h + Math.floor(next / 60));
+    setMinutes(next % 60);
+  };
 
-  const handleLog = () => {
-    const h = parseInt(hours) || 0;
-    const m = parseInt(minutes) || 0;
-    const totalMinutes = h * 60 + m;
-    if (totalMinutes <= 0) return;
+  const remaining = Math.max(0, goal - total);
+  const progressPct = goal > 0 ? Math.min((total / goal) * 100, 100) : 0;
+  const isGoalReached = total >= goal && goal > 0;
 
-    onLogTime(totalMinutes);
-    setHours('0');
-    setMinutes('30');
+  const entered = hours * 60 + minutes;
+  const canAdd = entered > 0 && remaining > 0;
+  const canRemove = entered > 0 && dayAmount > 0;
+
+  const finish = (delta: number) => {
+    onLogTime(delta);
+    setHours(0);
+    setMinutes(30);
     onClose();
   };
 
+  // adding stops at the goal, removing stops at 0
+  const handleAdd = () => { if (canAdd) finish(Math.min(entered, remaining)); };
+  const handleRemove = () => { if (canRemove) finish(-Math.min(entered, dayAmount)); };
+
   const handleClose = () => {
-    setHours('0');
-    setMinutes('30');
+    setHours(0);
+    setMinutes(30);
     onClose();
   };
 
@@ -75,11 +91,11 @@ export default function TimeLogModal({
               {habitName}
             </Text>
             <Text style={[fontStyles.label, { textAlign: 'center', opacity: 0.6 }]}>
-              LOG TIME
+              ADD TIME
             </Text>
           </View>
 
-          {/* weekly progress bar */}
+          {/* progress bar */}
           <View style={{ paddingHorizontal: 20, marginBottom: 15 }}>
             <View style={{
               borderRadius: 20,
@@ -111,7 +127,7 @@ export default function TimeLogModal({
                   zIndex: 3,
                 }}>
                   <Text style={{ fontSize: 11, fontFamily: 'label', fontWeight: '600' }}>
-                    {formatMinutesAsTime(weeklyTotal)} / {formatMinutesAsTime(weeklyGoal)}
+                    {formatMinutesAsTime(total)} / {formatMinutesAsTime(goal)}
                   </Text>
                 </View>
               </View>
@@ -124,109 +140,24 @@ export default function TimeLogModal({
               fontSize: 11,
             }]}>
               {isGoalReached
-                ? 'Weekly goal reached!'
-                : `${formatMinutesAsTime(remaining)} left this week`}
+                ? (period === 'week' ? 'Weekly goal reached' : 'Goal reached for today')
+                : `${formatMinutesAsTime(remaining)} left ${period === 'week' ? 'this week' : 'today'}`}
+              {period === 'week' && dayAmount > 0 ? `  ·  ${formatMinutesAsTime(dayAmount)} logged today` : ''}
             </Text>
           </View>
 
-          {/* time input */}
-          <View style={{
-            flexDirection: 'row',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: 12,
-            paddingHorizontal: 20,
-            marginBottom: 20,
-          }}>
-            {/* hours */}
-            <View style={{ alignItems: 'center', gap: 6 }}>
-              <Text style={[fontStyles.label, { fontSize: 10 }]}>HOURS</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <ShadowBox shadowColor={COLORS.Accent}>
-                  <Pressable
-                    onPress={() => setHours(prev => String(Math.max(0, (parseInt(prev) || 0) - 1)))}
-                    style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                  >
-                    <Text style={fontStyles.body}>-</Text>
-                  </Pressable>
-                </ShadowBox>
-
-                <ShadowBox shadowColor={COLORS.Accent}>
-                  <View style={{
-                    borderWidth: 2,
-                    borderColor: COLORS.Primary,
-                    width: 60,
-                    borderRadius: 20,
-                    justifyContent: 'center',
-                  }}>
-                    <TextInput
-                      style={[fontStyles.body, { textAlign: 'center', paddingVertical: 4 }]}
-                      keyboardType="numeric"
-                      value={hours}
-                      onChangeText={setHours}
-                      selectTextOnFocus
-                    />
-                  </View>
-                </ShadowBox>
-
-                <ShadowBox shadowColor={COLORS.Accent}>
-                  <Pressable
-                    onPress={() => setHours(prev => String((parseInt(prev) || 0) + 1))}
-                    style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                  >
-                    <Text style={fontStyles.body}>+</Text>
-                  </Pressable>
-                </ShadowBox>
-              </View>
-            </View>
-
-            <Text style={[fontStyles.h2, { marginTop: 16 }]}>:</Text>
-
-            {/* minutes */}
-            <View style={{ alignItems: 'center', gap: 6 }}>
-              <Text style={[fontStyles.label, { fontSize: 10 }]}>MINUTES</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <ShadowBox shadowColor={COLORS.Accent}>
-                  <Pressable
-                    onPress={() => setMinutes(prev => {
-                      const val = (parseInt(prev) || 0) - 15;
-                      return String(val < 0 ? 0 : val);
-                    })}
-                    style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                  >
-                    <Text style={fontStyles.body}>-</Text>
-                  </Pressable>
-                </ShadowBox>
-
-                <ShadowBox shadowColor={COLORS.Accent}>
-                  <View style={{
-                    borderWidth: 2,
-                    borderColor: COLORS.Primary,
-                    width: 60,
-                    borderRadius: 20,
-                    justifyContent: 'center',
-                  }}>
-                    <TextInput
-                      style={[fontStyles.body, { textAlign: 'center', paddingVertical: 4 }]}
-                      keyboardType="numeric"
-                      value={minutes}
-                      onChangeText={setMinutes}
-                      selectTextOnFocus
-                    />
-                  </View>
-                </ShadowBox>
-
-                <ShadowBox shadowColor={COLORS.Accent}>
-                  <Pressable
-                    onPress={() => setMinutes(prev => String((parseInt(prev) || 0) + 15))}
-                    style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                  >
-                    <Text style={fontStyles.body}>+</Text>
-                  </Pressable>
-                </ShadowBox>
-              </View>
-            </View>
+          {/* hours and minutes side by side (minutes in steps of 15), same steppers as New Habit */}
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 14, paddingHorizontal: 20, marginBottom: 20 }}>
+            <Stepper value={hours} onChange={setHours} unit="hr" width={66} gap={6} />
+            <Stepper value={minutes} onChange={handleMinutes} step={15} unit="min" width={66} gap={6} />
           </View>
+
+          {/* more than the goal has left: say Add will stop at the goal */}
+          {entered > remaining && remaining > 0 && (
+            <Text style={[fontStyles.label, { textAlign: 'center', opacity: 0.5, fontSize: 11, marginTop: -10, marginBottom: 15 }]}>
+              Add will log {formatMinutesAsTime(remaining)}, the rest of your goal
+            </Text>
+          )}
 
           {/* action buttons */}
           <View style={{ flexDirection: 'row', borderTopWidth: 1, padding: 10, gap: 10 }}>
@@ -243,14 +174,28 @@ export default function TimeLogModal({
               </ShadowBox>
             </Pressable>
 
-            <Pressable onPress={handleLog} style={{ flex: 1 }}>
+            {/* grey and untappable when there's nothing to remove or no room left in the goal */}
+            <Pressable onPress={handleRemove} style={{ flex: 1 }} disabled={!canRemove}>
               <ShadowBox
-                contentBackgroundColor={BUTTON_COLORS.Save}
+                contentBackgroundColor={canRemove ? '#FFE0E0' : BUTTON_COLORS.Disabled}
                 shadowBorderRadius={15}
               >
                 <View style={{ paddingVertical: 6 }}>
                   <Text style={[fontStyles.body, { textAlign: 'center' }]}>
-                    Log
+                    Remove
+                  </Text>
+                </View>
+              </ShadowBox>
+            </Pressable>
+
+            <Pressable onPress={handleAdd} style={{ flex: 1 }} disabled={!canAdd}>
+              <ShadowBox
+                contentBackgroundColor={canAdd ? BUTTON_COLORS.Save : BUTTON_COLORS.Disabled}
+                shadowBorderRadius={15}
+              >
+                <View style={{ paddingVertical: 6 }}>
+                  <Text style={[fontStyles.body, { textAlign: 'center' }]}>
+                    Add
                   </Text>
                 </View>
               </ShadowBox>

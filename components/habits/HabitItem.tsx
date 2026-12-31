@@ -1,6 +1,10 @@
 // @/components/habits/HabitItem.tsx
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
+import { useRouter } from 'expo-router';
+
+import { useActiveTimer } from '@/hooks/useActiveTimer';
+import { elapsedMs, pauseTimer, saveTimerToHabit } from '@/lib/habitTimer';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Swipeable, { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { SharedValue } from 'react-native-reanimated';
@@ -11,8 +15,8 @@ import { fontStyles, uiStyles } from '@/styles';
 import ShadowBox from '@/ui/ShadowBox';
 import SwipeActionSlide from '@/ui/SwipeActionSlide';
 import { HabitWithStatus } from '@/hooks/useHabits';
-import { formatMinutesAsTime } from '@/utils/dateUtils';
-import { getHabitCycleStart, getIncrementAmount, isTimeTrackingHabit, getWeeklyTimeTotal } from '@/utils/habitUtils';
+import { formatMinutesAsTime, getHabitDate } from '@/utils/dateUtils';
+import { getHabitCycleStart, getIncrementAmount, getTimeProgress, isTimeTrackingHabit } from '@/utils/habitUtils';
 import UnskipHabitModal from '@/modals/habits/UnskipHabit';
 
 interface HabitItemProps {
@@ -55,6 +59,10 @@ export default function HabitItem({
   statusBadge,
   checkedSubtaskCount = 0,
 }: HabitItemProps) {
+  const router = useRouter();
+  // this habit's timer, while it's counting
+  const activeTimer = useActiveTimer();
+  const timerRunning = !!activeTimer?.runningSince && activeTimer.habitId === habit.id;
   const swipeableRef = useRef<SwipeableMethods>(null);
   const habitIconFile = HABIT_ICONS[habit.icon];
   const habitColor = habit.pathColor || COLORS.Primary;
@@ -83,10 +91,21 @@ export default function HabitItem({
   // bucket — snoozing scatters their increments across dates)
   const currentAmount = getIncrementAmount(habit, effectiveDateStr);
 
-  // weekly total for time-tracking habits
-  const weeklyTimeTotal = isTimeTracking
-    ? getWeeklyTimeTotal(habit.incrementHistory, dateStr)
-    : 0;
+  // time-tracking habits: the week's total or the day's, depending on the goal. while this
+  // habit's timer runs, the bar counts along with it (refreshed every few seconds)
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!timerRunning) return;
+    const id = setInterval(() => setTick(t => t + 1), 5000);
+    return () => clearInterval(id);
+  }, [timerRunning]);
+  const savedTime = isTimeTracking ? getTimeProgress(habit, dateStr, effectiveDateStr) : 0;
+  // the timer's own total while it's going or paused, so pausing doesn't flash the older saved
+  // total for the moment before the list reloads
+  const timerForHabit = activeTimer?.habitId === habit.id ? activeTimer : null;
+  const timeTotal = timerForHabit
+    ? Math.max(savedTime, (timerForHabit.loggedBefore ?? savedTime) + elapsedMs(timerForHabit) / 60000)
+    : savedTime;
 
   // step size from increment_step
   const step = habit.incrementStep && habit.incrementStep > 0 ? habit.incrementStep : 1;
@@ -107,14 +126,15 @@ export default function HabitItem({
   const hasGoal = goalAmount > 0;
   const incrementType = habit.incrementType;
 
-  // For time-tracking habits, use weekly total for goal comparison
-  const effectiveAmount = isTimeTracking ? weeklyTimeTotal : currentAmount;
+  const effectiveAmount = isTimeTracking ? timeTotal : currentAmount;
   const isGoalReached = isIncrement && hasGoal && effectiveAmount >= goalAmount;
   const effectivelyCompleted = isCompleted || isGoalReached;
 
   // subtasks: a completed habit always reads as every step done
   const subtaskTotal = habit.subtasks?.length ?? 0;
   const subtaskDone = effectivelyCompleted ? subtaskTotal : Math.min(checkedSubtaskCount, subtaskTotal);
+  // increment habits with a goal already show a bar; their steps get a badge instead
+  const hasProgressBar = isIncrement && hasGoal;
 
   const progressPercentage = useMemo(() => {
     if (!isIncrement || !hasGoal || goalAmount <= 0) return 0;
@@ -147,9 +167,16 @@ export default function HabitItem({
       return;
     }
 
-    // time-tracking habits: open the time log modal
+    // time-tracking habits: play starts the timer (for today only), and pause pauses it
+    // while it runs. once the goal is reached, or on another day, it opens add time instead
     if (isTimeTracking) {
-      onOpenTimeLog?.(habit);
+      if (timerRunning && activeTimer) {
+        pauseTimer(activeTimer).then(paused => saveTimerToHabit(paused));
+        return;
+      }
+      const isToday = dateStr === getHabitDate(new Date(), resetTime.hour, resetTime.minute);
+      if (effectivelyCompleted || !isToday) onOpenTimeLog?.(habit);
+      else router.push({ pathname: '/(tabs)/habits/Timer', params: { habitId: habit.id, habitData: JSON.stringify(habit), resume: '1', color: habit.pathColor || COLORS.Primary } });
       return;
     }
 
@@ -358,8 +385,16 @@ export default function HabitItem({
                     </View>
                   )}
 
+                  {/* subtasks badge, when the habit already has a progress bar (time goes first) */}
+                  {!!subtaskTotal && hasProgressBar && (
+                    <View style={[uiStyles.badge, styles.subtasksBadge]}>
+                      <Image source={SYSTEM_ICONS.list} style={uiStyles.badgeIcon} />
+                      <Text style={uiStyles.badgeText}>{subtaskDone}/{subtaskTotal}</Text>
+                    </View>
+                  )}
+
                   {/* subtasks bar: same look as the increment bar, filled by steps checked */}
-                  {!!subtaskTotal && (
+                  {!!subtaskTotal && !hasProgressBar && (
                     <View style={styles.progressBarContainer}>
                       <View
                         style={[
@@ -399,7 +434,7 @@ export default function HabitItem({
 
                         <Text style={styles.incrementBadgeText}>
                           {isTimeTracking
-                            ? `${formatMinutesAsTime(effectiveAmount)} / ${formatMinutesAsTime(goalAmount)}`
+                            ? `${formatMinutesAsTime(Math.floor(effectiveAmount))} / ${formatMinutesAsTime(goalAmount)}`
                             : incrementType && incrementType !== 'None'
                               ? `${goalAmount - currentAmount} ${incrementType.toLowerCase()} left`
                               : `${currentAmount} / ${goalAmount}`}
@@ -426,13 +461,18 @@ export default function HabitItem({
                 shadowBorderRadius={8}
                 contentBorderRadius={8}
                 contentBorderColor={habit.keepUntil ? COLORS.Primary : '#000'}
-                contentBackgroundColor="#fff"
+                // a running timer fills the box, like the skipped checkbox
+                contentBackgroundColor={timerRunning ? COLORS.Primary : '#fff'}
                 shadowColor={habit.keepUntil ? COLORS.Primary : '#000'}
                 shadowBorderColor={habit.keepUntil ? COLORS.Primary : '#000'}
                 shadowOffset={{ x: 0, y: 1 }}
               >
                 <View style={styles.checkbox}>
-                  {isIncrement ? (
+                  {isTimeTracking && timerRunning ? (
+                    <Image source={SYSTEM_ICONS.pause} style={styles.playIcon} tintColor="#fff" />
+                  ) : isTimeTracking && !effectivelyCompleted ? (
+                    <Image source={SYSTEM_ICONS.play} style={styles.playIcon} tintColor={COLORS.Primary} />
+                  ) : isIncrement ? (
                     <Text
                       style={[
                         styles.rightTextDone,
@@ -508,6 +548,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: REWARD_COLORS.Accent,
   },
+  subtasksBadge: {
+    backgroundColor: '#fff',
+  },
   streak: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -528,6 +571,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 
+  playIcon: {
+    width: 12,
+    height: 12,
+  },
   checkbox: {
     width: 28,
     height: 28,

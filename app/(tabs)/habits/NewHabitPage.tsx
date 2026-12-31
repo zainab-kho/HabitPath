@@ -35,6 +35,7 @@ import ShadowBox from '@/ui/ShadowBox';
 import Calendar from '@/ui/Calendar';
 import { useGradientForTime } from '@/utils/gradients';
 import { LinearGradient } from 'expo-linear-gradient';
+import Stepper from '@/ui/Stepper';
 import ToggleRow from '@/ui/ToggleRow';
 
 
@@ -258,21 +259,50 @@ export default function NewHabitPage() {
     const [reminderTime, setReminderTime] = useState(editHabit?.reminderTime ?? DEFAULT_REMINDER_TIME);
     const [showReminderModal, setShowReminderModal] = useState(false);
     const [keepUntil, setKeepUntil] = useState(editHabit?.keepUntil ?? false);
-    const [increment, setIncrement] = useState(editHabit?.increment ?? false);
+    // a time goal is saved as increment_type 'Time', but it has its own toggle on the page
+    const [increment, setIncrement] = useState(!!editHabit?.increment && editHabit?.incrementType !== 'Time');
+    const [timeGoal, setTimeGoal] = useState(editHabit?.incrementType === 'Time');
+
+    // increments and a time goal are two ways to track the same habit, so only one can be on
+    const handleIncrementChange = (on: boolean) => {
+        setIncrement(on);
+        if (on) setTimeGoal(false);
+    };
+    const handleTimeGoalChange = (on: boolean) => {
+        setTimeGoal(on);
+        if (on) setIncrement(false);
+    };
     const [incrementStep, setincrementStep] = useState(editHabit?.incrementStep ?? 1);
     const [incrementGoal, setIncrementGoal] = useState(() => {
         if (editHabit?.incrementType === 'Time') return 0;
         return editHabit?.incrementGoal ?? 0;
     });
-    const [incrementType, setIncrementType] = useState<Habit['incrementType']>(editHabit?.incrementType ?? 'None');
+    const [incrementType, setIncrementType] = useState<Habit['incrementType']>(
+        editHabit?.incrementType && editHabit.incrementType !== 'Time' ? editHabit.incrementType : 'None'
+    );
+    // Minutes is no longer offered, but a habit that already uses it keeps it when edited
+    const incrementTypeOptions = ['None', 'Miles', 'Glasses', ...(incrementType === 'Minutes' ? ['Minutes'] : [])];
     const [timeGoalHours, setTimeGoalHours] = useState(() => {
         if (editHabit?.incrementType === 'Time' && editHabit?.incrementGoal) return Math.floor(editHabit.incrementGoal / 60);
-        return 10;
+        return 1;
     });
     const [timeGoalMinutes, setTimeGoalMinutes] = useState(() => {
         if (editHabit?.incrementType === 'Time' && editHabit?.incrementGoal) return editHabit.incrementGoal % 60;
         return 0;
     });
+
+    // Time habits made before daily goals existed add up over the week and show every
+    // day. editing one keeps it that way, unless it's turned into a week goal
+    const isOldWeeklyTime = editHabit?.incrementType === 'Time'
+        && editHabit?.timeGoalPeriod !== 'day'
+        && editHabit?.frequency !== 'Weekly Goal';
+    const isWeeklyTime = timeGoal && (isWeeklyGoal || isOldWeeklyTime);
+
+    // 60 minutes or more rolls over into the hours
+    const handleTimeGoalMinutes = (minutes: number) => {
+        if (minutes >= 60) setTimeGoalHours(h => h + Math.floor(minutes / 60));
+        setTimeGoalMinutes(minutes % 60);
+    };
 
     // paths
     interface PathOption { id: string; name: string; color: string; }
@@ -424,17 +454,19 @@ export default function NewHabitPage() {
             })();
 
             // For time-tracking habits, convert hours+minutes to total minutes for the goal
-            const finalIncrementGoal = incrementType === 'Time'
+            const finalIncrementGoal = timeGoal
                 ? (timeGoalHours * 60 + timeGoalMinutes)
                 : incrementGoal;
 
-            // Time-tracking habits should be Daily frequency so they show every day
-            const finalFrequency = incrementType === 'Time' ? 'Daily' : isWeeklyGoal ? 'Weekly Goal' : selectedFrequency;
+            // older weekly Time habits stay Daily so they keep showing every day.
+            // new Time habits follow the schedule like any habit (a week goal for weekly totals)
+            const keepOldWeeklyTime = timeGoal && isOldWeeklyTime && !isWeeklyGoal;
+            const finalFrequency = keepOldWeeklyTime ? 'Daily' : isWeeklyGoal ? 'Weekly Goal' : selectedFrequency;
             // a Monthly frequency, OR a week goal with Monthly picked (a "monthly goal" that
             // only appears in the week containing its anchor day), carries a monthly anchor
             const usesMonthly = finalFrequency === 'Monthly'
                 || (finalFrequency === 'Weekly Goal' && selectedFrequency === 'Monthly');
-            const finalSelectedDays = incrementType === 'Time'
+            const finalSelectedDays = keepOldWeeklyTime
                 ? []
                 : (selectedFrequency === 'Weekly' || (selectedFrequency === 'Custom' && customType === 'weekly'))
                     ? selectedDays
@@ -463,11 +495,13 @@ export default function NewHabitPage() {
                 keep_until: keepUntil,
                 remind_me: remindMe,
                 reminder_time: remindMe ? reminderTime : null,
-                increment,
-                increment_step: incrementType === 'Time' ? 1 : incrementStep,
-                increment_type: incrementType,
+                increment: increment || timeGoal,
+                increment_step: timeGoal ? 1 : incrementStep,
+                increment_type: timeGoal ? 'Time' : incrementType,
                 increment_goal: finalIncrementGoal,
+                time_goal_period: isWeeklyTime ? 'week' : 'day',
                 // empty steps are dropped. increment habits have their own tracker, so no steps
+                // (time goal habits do get them, as a checklist)
                 subtasks: increment
                     ? []
                     : subtasks.map(t => ({ ...t, title: t.title.trim() })).filter(t => t.title),
@@ -803,8 +837,8 @@ export default function NewHabitPage() {
                         )}
                     </View>
 
-                    {/* subtasks: steps the habit needs before it counts as done.
-                        increment habits track their own progress, so they don't get them */}
+                    {/* subtasks: steps the habit needs before it counts as done (for time goal habits,
+                        a checklist). increment habits track their own progress, so they don't get them */}
                     {!increment && (
                         <View style={{ gap: 10 }}>
                             <Text style={fontStyles.label}>
@@ -1304,7 +1338,7 @@ export default function NewHabitPage() {
                                     <ToggleRow
                                         label="Track in increments?"
                                         value={increment}
-                                        onValueChange={setIncrement}
+                                        onValueChange={handleIncrementChange}
                                         color={COLORS.Accent}
                                         style={{ marginBottom: 10 }}
                                     />
@@ -1316,7 +1350,7 @@ export default function NewHabitPage() {
 
                                                 <Text style={fontStyles.label}>INCREMENT TYPE</Text>
                                                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                                                    {['None', 'Time', 'Minutes', 'Miles', 'Sips'].map((type) => (
+                                                    {incrementTypeOptions.map((type) => (
                                                         <Pressable key={type} onPress={() => setIncrementType(type as Habit['incrementType'])}>
                                                             <ShadowBox
                                                                 contentBackgroundColor={incrementType === type ? COLORS.Accent : '#fff'}
@@ -1333,108 +1367,6 @@ export default function NewHabitPage() {
                                                 </View>
                                             </View>
 
-                                            {/* Weekly time goal (only for Time type) */}
-                                            {incrementType === 'Time' && (
-                                                <View style={{ gap: 10 }}>
-                                                    <Text style={fontStyles.label}>WEEKLY TIME GOAL</Text>
-                                                    <Text style={[fontStyles.label, { opacity: 0.5, fontSize: 11 }]}>
-                                                        Set the total hours and minutes you want to log each week.
-                                                    </Text>
-
-                                                    <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 5 }}>
-                                                        {/* hours */}
-                                                        <View style={{ alignItems: 'center', gap: 6 }}>
-                                                            <Text style={[fontStyles.label, { fontSize: 10 }]}>HOURS</Text>
-                                                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                                                <ShadowBox shadowColor={COLORS.Accent}>
-                                                                    <Pressable
-                                                                        onPress={() => setTimeGoalHours(prev => Math.max(0, prev - 1))}
-                                                                        style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                                                                    >
-                                                                        <Text style={fontStyles.body}>-</Text>
-                                                                    </Pressable>
-                                                                </ShadowBox>
-
-                                                                <ShadowBox shadowColor={COLORS.Accent}>
-                                                                    <View style={{
-                                                                        borderWidth: 2,
-                                                                        borderColor: COLORS.Primary,
-                                                                        width: 60,
-                                                                        borderRadius: 20,
-                                                                        justifyContent: 'center',
-                                                                    }}>
-                                                                        <TextInput
-                                                                            style={[fontStyles.body, { textAlign: 'center' }]}
-                                                                            keyboardType="numeric"
-                                                                            value={timeGoalHours.toString()}
-                                                                            onChangeText={text => setTimeGoalHours(Number(text) || 0)}
-                                                                            onFocus={scrollToFocusedInput}
-                                                                        />
-                                                                    </View>
-                                                                </ShadowBox>
-
-                                                                <ShadowBox shadowColor={COLORS.Accent}>
-                                                                    <Pressable
-                                                                        onPress={() => setTimeGoalHours(prev => prev + 1)}
-                                                                        style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                                                                    >
-                                                                        <Text style={fontStyles.body}>+</Text>
-                                                                    </Pressable>
-                                                                </ShadowBox>
-                                                            </View>
-                                                        </View>
-
-                                                        <Text style={[fontStyles.h2, { marginTop: 16 }]}>:</Text>
-
-                                                        {/* minutes */}
-                                                        <View style={{ alignItems: 'center', gap: 6 }}>
-                                                            <Text style={[fontStyles.label, { fontSize: 10 }]}>MINUTES</Text>
-                                                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                                                <ShadowBox shadowColor={COLORS.Accent}>
-                                                                    <Pressable
-                                                                        onPress={() => setTimeGoalMinutes(prev => {
-                                                                            const val = prev - 15;
-                                                                            return val < 0 ? 0 : val;
-                                                                        })}
-                                                                        style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                                                                    >
-                                                                        <Text style={fontStyles.body}>-</Text>
-                                                                    </Pressable>
-                                                                </ShadowBox>
-
-                                                                <ShadowBox shadowColor={COLORS.Accent}>
-                                                                    <View style={{
-                                                                        borderWidth: 2,
-                                                                        borderColor: COLORS.Primary,
-                                                                        width: 60,
-                                                                        borderRadius: 20,
-                                                                        justifyContent: 'center',
-                                                                    }}>
-                                                                        <TextInput
-                                                                            style={[fontStyles.body, { textAlign: 'center' }]}
-                                                                            keyboardType="numeric"
-                                                                            value={timeGoalMinutes.toString()}
-                                                                            onChangeText={text => setTimeGoalMinutes(Number(text) || 0)}
-                                                                            onFocus={scrollToFocusedInput}
-                                                                        />
-                                                                    </View>
-                                                                </ShadowBox>
-
-                                                                <ShadowBox shadowColor={COLORS.Accent}>
-                                                                    <Pressable
-                                                                        onPress={() => setTimeGoalMinutes(prev => prev + 15)}
-                                                                        style={{ paddingVertical: 4, paddingHorizontal: 10 }}
-                                                                    >
-                                                                        <Text style={fontStyles.body}>+</Text>
-                                                                    </Pressable>
-                                                                </ShadowBox>
-                                                            </View>
-                                                        </View>
-                                                    </View>
-                                                </View>
-                                            )}
-
-                                            {incrementType !== 'Time' && (
                                                 <View style={{ gap: 30 }}>
                                                     <View style={{ gap: 30 }}>
                                                         <Text style={fontStyles.label}>INCREMENT AMOUNT</Text>
@@ -1534,9 +1466,53 @@ export default function NewHabitPage() {
                                                         </View>
                                                     </View>
                                                 </View>
-                                            )}
                                         </View>
                                     )}
+
+                                    {/* time goal toggle. saved like the old Time increment type, so the
+                                        progress math and the log-time popup work the same */}
+                                    <ToggleRow
+                                        label="Add a time goal?"
+                                        value={timeGoal}
+                                        onValueChange={handleTimeGoalChange}
+                                        color={COLORS.Accent}
+                                        style={{ marginBottom: 10 }}
+                                    />
+
+                                    {timeGoal && (
+                                        <View style={{ gap: 10 }}>
+                                            <Text style={fontStyles.label}>
+                                                {isWeeklyTime ? 'WEEKLY TIME GOAL' : 'TIME GOAL'}
+                                            </Text>
+                                            <Text style={[fontStyles.label, { opacity: 0.5, fontSize: 11 }]}>
+                                                {isWeeklyTime
+                                                    ? 'Set the total hours and minutes you want to log each week.'
+                                                    : 'Set the hours and minutes you want to log for this habit.'}
+                                            </Text>
+
+                                            {/* hours and minutes side by side (minutes in steps of 15). same steppers as the new reward page */}
+                                            <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 14, marginTop: 5 }}>
+                                                <Stepper
+                                                    value={timeGoalHours}
+                                                    onChange={setTimeGoalHours}
+                                                    unit="hr"
+                                                    width={66}
+                                                    gap={6}
+                                                    onFocus={scrollToFocusedInput}
+                                                />
+                                                <Stepper
+                                                    value={timeGoalMinutes}
+                                                    onChange={handleTimeGoalMinutes}
+                                                    step={15}
+                                                    unit="min"
+                                                    width={66}
+                                                    gap={6}
+                                                    onFocus={scrollToFocusedInput}
+                                                />
+                                            </View>
+                                        </View>
+                                    )}
+
                                 </View>
                             </>
                         )}

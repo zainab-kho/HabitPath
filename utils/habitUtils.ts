@@ -14,6 +14,23 @@ export const isTimeTrackingHabit = (habit: Habit): boolean =>
   !!habit.increment && habit.incrementType === 'Time';
 
 /**
+ * True for Time habits whose goal adds up over the week (the older kind, and
+ * Time habits made as week goals). Daily Time habits reset each day.
+ */
+export const isWeeklyTimeHabit = (habit: Habit): boolean =>
+  isTimeTrackingHabit(habit) && habit.timeGoalPeriod !== 'day';
+
+/**
+ * Minutes logged toward a Time habit's goal: the week's total for weekly goals,
+ * or the day's amount for daily ones. `effectiveDateStr` is the date the day's
+ * progress is filed under (snoozedFrom, cycle start...), `dateStr` the day viewed.
+ */
+export const getTimeProgress = (habit: Habit, dateStr: string, effectiveDateStr: string): number =>
+  isWeeklyTimeHabit(habit)
+    ? getWeeklyTimeTotal(habit.incrementHistory, dateStr)
+    : getIncrementAmount(habit, effectiveDateStr);
+
+/**
  * Sums incrementHistory entries across all days of the week containing `dateStr`.
  * Returns total minutes logged for that week.
  */
@@ -78,6 +95,42 @@ export function getIncrementAmount(habit: Habit, effectiveDate: string): number 
     return Object.values(habit.incrementHistory ?? {}).reduce((s, n) => s + (n ?? 0), 0);
   }
   return habit.incrementHistory?.[effectiveDate] ?? 0;
+}
+
+/**
+ * The date a check-off is filed under in completionHistory (and subtaskHistory), for the day
+ * being viewed. keepUntil: the cycle start. snoozed: snoozedFrom (only while active; increment
+ * habits include the arrival day). Weekly Goal: an existing record wherever it sits in the
+ * viewed week, otherwise the week's monday.
+ */
+export function getCompletionDate(habit: Habit, viewingDate: Date, resetHour: number, resetMinute: number): string {
+  const rawDs = getHabitDate(viewingDate, resetHour, resetMinute);
+  if (habit.frequency === 'Weekly Goal') {
+    const weekDays = getWeekDatesForDate(rawDs);
+    return weekDays.find(d => habit.completionHistory?.includes(d)) ?? weekDays[0];
+  }
+  if (habit.keepUntil) {
+    return getHabitCycleStart(habit, viewingDate, resetHour, resetMinute);
+  }
+  const snoozeDay = habit.snoozedUntil?.slice(0, 10);
+  const isSnoozedNow = habit.snoozedFrom && snoozeDay &&
+    (habit.increment ? rawDs <= snoozeDay : rawDs < snoozeDay);
+  return isSnoozedNow ? habit.snoozedFrom! : rawDs;
+}
+
+/**
+ * The date an increment habit's progress is saved under, for the day being viewed.
+ * Matches useHabits' updateIncrement: the cycle start for keepUntil and Weekly Goal
+ * habits, and snoozedFrom through the snooze's arrival day (<=), so new progress joins
+ * what was logged before the snooze.
+ */
+export function getIncrementDate(habit: Habit, viewingDate: Date, resetHour: number, resetMinute: number): string {
+  const dateStr = getHabitDate(viewingDate, resetHour, resetMinute);
+  if (habit.keepUntil || habit.frequency === 'Weekly Goal') {
+    return getHabitCycleStart(habit, viewingDate, resetHour, resetMinute);
+  }
+  const snoozeDay = habit.snoozedUntil?.slice(0, 10);
+  return habit.snoozedFrom && snoozeDay && dateStr <= snoozeDay ? habit.snoozedFrom : dateStr;
 }
 
 /**
@@ -629,9 +682,9 @@ export const getHabitStatus = (
 
   // completed via increment goal reached
   if (habit.increment) {
-    // Time-tracking habits: check weekly total instead of daily
+    // Time habits: the week's total or the day's, depending on the goal
     const amount = isTimeTrackingHabit(habit)
-      ? getWeeklyTimeTotal(habit.incrementHistory, dateStr)
+      ? getTimeProgress(habit, dateStr, effectiveDateStr)
       : getIncrementAmount(habit, effectiveDateStr);
 
     // goal logic must match HabitItem:
@@ -847,7 +900,7 @@ export const getProgressUnitsForDay = (
             : dateStr;
 
       const currentAmount = isTimeTrackingHabit(h)
-        ? getWeeklyTimeTotal(h.incrementHistory, dateStr)
+        ? getTimeProgress(h, dateStr, effectiveDate)
         : getIncrementAmount(h, effectiveDate);
       const goal = h.keepUntil
         ? (h.incrementGoal && h.incrementGoal > 0 ? h.incrementGoal : 1)

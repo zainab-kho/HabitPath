@@ -3,11 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useAuth } from '@/contexts/AuthContext';
 import { Habit } from '@/types/Habit';
-import { formatLocalDate, getHabitDate, getWeekDatesForDate, parseLocalDate } from '@/utils/dateUtils';
+import { formatLocalDate, getHabitDate, parseLocalDate } from '@/utils/dateUtils';
 import { syncHabitReminders } from '@/lib/notifications';
 import { getResetTime } from '@/lib/supabase/queries';
 import {
   addStatusToHabits,
+  getCompletionDate,
   getHabitCycleStart,
   getProgressUnitsForDay,
   HabitWithStatus,
@@ -24,6 +25,7 @@ import {
   getCheckedSteps,
   persistHabitCompletion,
   persistHabitIncrement,
+  persistSubtaskHistory,
   skipHabit as skipHabitService,
   unskipHabit as unskipHabitService,
   snoozeHabit as snoozeHabitService,
@@ -200,20 +202,7 @@ export function useHabits(viewingDate: Date = new Date()) {
   // Weekly Goal: week-scoped — an existing record wherever it sits in the viewed
   // week, otherwise the week's monday
   const completionDateFor = useCallback(
-    (target: Habit): string => {
-      const rawDs = getHabitDate(viewingDate, resetTime.hour, resetTime.minute);
-      if (target.frequency === 'Weekly Goal') {
-        const weekDays = getWeekDatesForDate(rawDs);
-        return weekDays.find(d => target.completionHistory?.includes(d)) ?? weekDays[0];
-      }
-      if (target.keepUntil) {
-        return getHabitCycleStart(target, viewingDate, resetTime.hour, resetTime.minute);
-      }
-      const snoozeDay = target.snoozedUntil?.slice(0, 10);
-      const isSnoozedNow = target.snoozedFrom && snoozeDay &&
-        (target.increment ? rawDs <= snoozeDay : rawDs < snoozeDay);
-      return isSnoozedNow ? target.snoozedFrom! : rawDs;
-    },
+    (target: Habit): string => getCompletionDate(target, viewingDate, resetTime.hour, resetTime.minute),
     [viewingDate, resetTime]
   );
 
@@ -282,7 +271,13 @@ export function useHabits(viewingDate: Date = new Date()) {
         applyHabitsUpdate(updatedHabits, resetTime);
 
         const updatedTarget = updatedHabits.find(h => h.id === habitId);
-        if (updatedTarget) await trackSave(() => persistHabitCompletion(updatedTarget, user.id));
+        // a time habit's steps don't change its completion, so only the steps are saved
+        const isTime = target.increment && target.incrementType === 'Time';
+        if (updatedTarget) {
+          await trackSave(() => isTime
+            ? persistSubtaskHistory(updatedTarget, user.id)
+            : persistHabitCompletion(updatedTarget, user.id));
+        }
 
         const [streak, total] = await Promise.all([
           updateAppStreak(updatedHabits, resetTime.hour, resetTime.minute),

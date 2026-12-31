@@ -243,6 +243,11 @@ export const SYSTEM_ICONS = {
   duplicate: require('@/assets/icons/system/duplicate.png'),
   pin: require('@/assets/icons/system/pin.png'),
 
+  // the habit timer
+  play: require('@/assets/icons/system/play.png'),
+  pause: require('@/assets/icons/system/pause.png'),
+  stop: require('@/assets/icons/system/stop.png'),
+
   // general buttons
   plus: require('@/assets/icons/system/plus.png'),
   write: require('@/assets/icons/system/write.png'),

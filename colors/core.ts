@@ -15,6 +15,8 @@ export const OPACITY = {
   Disabled: 0.25,
   // whole cards that are tucked away but still readable, like archived paths and past countdowns
   Archived: 0.6,
+  // very strong opacity
+  Strong: 0.8,
 } as const;
 
 export const COLORS = {

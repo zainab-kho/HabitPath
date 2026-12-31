@@ -16,7 +16,7 @@ import { Assignment } from '@/types/Assignment';
 import { Countdown } from '@/types/Countdown';
 import { loadHabitsFromSupabase } from '@/lib/supabase/queries/habit';
 import { Habit } from '@/types/Habit';
-import { getHabitDate, getWeekDatesForDate, parseLocalDate } from '@/utils/dateUtils';
+import { formatMinutesAsTime, getHabitDate, getWeekDatesForDate, parseLocalDate } from '@/utils/dateUtils';
 import { isHabitActiveToday } from '@/utils/habitUtils';
 
 const ID_PREFIX = 'habit-reminder:';
@@ -483,4 +483,42 @@ export async function clearAllReminders(): Promise<void> {
     await AsyncStorage.removeItem(STORAGE_KEYS.ASSIGNMENTS_CACHE);
     if (!isSupported) return;
     await Notifications.cancelAllScheduledNotificationsAsync();
+}
+
+/* ============================================================================
+   HABIT TIMER
+============================================================================ */
+
+// one notification for the running habit timer, kept apart from the reminders above so a
+// reminder resync never cancels it. it takes one of the spare slots under MAX_SCHEDULED
+const TIMER_ID = 'habit-timer';
+
+// fires when the running timer will reach its goal, even with the app closed.
+// replaces any earlier one; a time already passed just cancels it
+export async function scheduleTimerGoalAlert(habitName: string, goalMinutes: number, fireAt: Date): Promise<void> {
+    if (!isSupported) return;
+    await cancelTimerGoalAlert();
+    if (fireAt.getTime() <= Date.now()) return;
+
+    const { granted } = await Notifications.getPermissionsAsync();
+    if (!granted) return;
+
+    await Notifications.scheduleNotificationAsync({
+        identifier: TIMER_ID,
+        content: {
+            title: habitName,
+            body: `${formatMinutesAsTime(goalMinutes)} goal reached`,
+            sound: true,
+        },
+        trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.DATE,
+            date: fireAt,
+            channelId: ANDROID_CHANNEL_ID,
+        },
+    });
+}
+
+export async function cancelTimerGoalAlert(): Promise<void> {
+    if (!isSupported) return;
+    await Notifications.cancelScheduledNotificationAsync(TIMER_ID).catch(() => {});
 }

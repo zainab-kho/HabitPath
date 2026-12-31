@@ -39,6 +39,9 @@ export const STORAGE_KEYS = {
   // + a user id: says the journal was unlocked on THIS install, not one that was deleted
   JOURNAL_UNLOCKED_HERE: '@journal_unlocked_here_',
 
+  // the running habit timer, saved as timestamps so it survives leaving or closing the app
+  ACTIVE_TIMER: '@active_timer',
+
   // which meal sections (breakfast, lunch...) show on the meal plan
   MEAL_PLAN_SECTIONS: '@meal_plan_sections',
 
@@ -67,4 +70,5 @@ export const USER_CACHE_KEYS = [
   STORAGE_KEYS.TOTAL_POINTS,
   STORAGE_KEYS.REDEEMED_POINTS,
   STORAGE_KEYS.EXCHANGE_RATE,
+  STORAGE_KEYS.ACTIVE_TIMER,
 ]

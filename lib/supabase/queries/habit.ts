@@ -91,8 +91,10 @@ export function mapHabitRow(row: any): Habit {
     incrementAmount: row.increment_amount || 0,
     incrementGoal: row.increment_goal || undefined,
     incrementStep: row.increment_step || 1,
-    incrementType: row.increment_type || undefined,
+    // Sips was renamed to Glasses
+    incrementType: row.increment_type === 'Sips' ? 'Glasses' : row.increment_type || undefined,
     incrementHistory: row.increment_history || {},
+    timeGoalPeriod: row.time_goal_period === 'day' ? 'day' : 'week',
     subtasks: row.subtasks || [],
     subtaskHistory: row.subtask_history || {},
     path: row.path,
@@ -165,6 +167,11 @@ export function applySubtaskToggle(
       ? checked.filter(id => id !== subtaskId)
       : [...checked, subtaskId];
 
+    // time habits are done by their time goal, so their steps are only a checklist
+    if (habit.increment && habit.incrementType === 'Time') {
+      return { ...habit, subtaskHistory: withCheckedSteps(habit, dateStr, nextChecked, !!carryFromDate) };
+    }
+
     const allDone = (habit.subtasks ?? []).every(t => nextChecked.includes(t.id));
     const history = habit.completionHistory || [];
     const wasCompleted = history.includes(dateStr);
@@ -181,6 +188,16 @@ export function applySubtaskToggle(
         : undefined,
     };
   });
+}
+
+// saves only the checked steps (for time habits, whose completion the steps don't change)
+export async function persistSubtaskHistory(target: Habit, userId: string): Promise<void> {
+  const { error } = await supabase
+    .from('habits')
+    .update({ subtask_history: target.subtaskHistory ?? {} })
+    .eq('id', target.id)
+    .eq('user_id', userId);
+  if (error) throw new Error(`Failed to update habit steps: ${error.message}`);
 }
 
 // the steps checked on a date, ignoring any that were deleted from the habit since.
